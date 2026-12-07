@@ -38,9 +38,9 @@ function save() {
   } catch (e) { console.warn('commit xato:', String(e.message).split('\n')[0]); return; }
   for (let k = 1; k <= 4; k++) {
     try {
-      git('pull', '--rebase', '-q'); git('push', '-q'); console.log('push OK');
+      git('pull', '--rebase', '--autostash', '-q'); git('push', '-q'); console.log('push OK');
       // Sayt (Pages) ham darhol yangilansin: GITHUB_TOKEN push'i workflow'ni o'zi ishga tushirmaydi
-      if (process.env.GH_TOKEN) {
+      if (process.env.GIT_PUSH === '1') {
         try { execFileSync('gh', ['workflow', 'run', 'live.yml'], { cwd: root, stdio: 'pipe' }); console.log('Pages yangilash buyrug\'i berildi'); }
         catch (e) { console.warn('live.yml ishga tushmadi:', String(e.message).split('\n')[0]); }
       }
