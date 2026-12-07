@@ -33,7 +33,15 @@ function save() {
       'commit', '-m', 'Donatlar yangilandi [skip ci]');
   } catch (e) { console.warn('commit xato:', String(e.message).split('\n')[0]); return; }
   for (let k = 1; k <= 4; k++) {
-    try { git('pull', '--rebase', '-q'); git('push', '-q'); console.log('push OK'); return; }
+    try {
+      git('pull', '--rebase', '-q'); git('push', '-q'); console.log('push OK');
+      // Sayt (Pages) ham darhol yangilansin: GITHUB_TOKEN push'i workflow'ni o'zi ishga tushirmaydi
+      if (process.env.GH_TOKEN) {
+        try { execFileSync('gh', ['workflow', 'run', 'live.yml'], { cwd: root, stdio: 'pipe' }); console.log('Pages yangilash buyrug\'i berildi'); }
+        catch (e) { console.warn('live.yml ishga tushmadi:', String(e.message).split('\n')[0]); }
+      }
+      return;
+    }
     catch (e) { console.warn('push urinish', k, 'xato'); }
   }
 }
@@ -60,17 +68,17 @@ function onItems(items) {
 function connect() {
   if (Date.now() >= deadline) { console.log('vaqt tugadi'); process.exit(0); }
   const ws = new WebSocket('wss://api.taps.so/widgets?token=' + encodeURIComponent(token));
-  let ping;
-  ws.onopen = () => { ws.send('{"protocol":"json","version":1}' + RS); ping = setInterval(() => ws.readyState === 1 && ws.send('{"type":6}' + RS), 15000); };
+  let ping, gotClose = false, openedAt = 0;
+  ws.onopen = () => { openedAt = Date.now(); console.log('ulandi'); ws.send('{"protocol":"json","version":1}' + RS); ping = setInterval(() => ws.readyState === 1 && ws.send('{"type":6}' + RS), 15000); };
   ws.onmessage = ev => {
     for (const part of String(ev.data).split(RS).filter(Boolean)) {
       let m; try { m = JSON.parse(part); } catch { continue; }
-      if (m.type === 7) { console.error('Taps yopdi:', m.error || ''); process.exit(2); }
+      if (m.type === 7) { console.error('Taps yopdi:', JSON.stringify(m).slice(0, 300)); gotClose = true; try { ws.close(); } catch {} return; }
       if (m.type === 1 && m.target === 'statistics-refresh') onItems(m.arguments?.[0]?.items || []);
     }
   };
-  ws.onerror = () => console.error('WebSocket xato');
-  ws.onclose = () => { clearInterval(ping); setTimeout(connect, 5000); };
+  ws.onerror = e => console.error('WebSocket xato', e?.message || '');
+  ws.onclose = ev => { clearInterval(ping); console.log('yopildi', ev?.code, ev?.reason || ''); setTimeout(connect, gotClose ? 30000 : 5000); };
   setTimeout(() => { try { ws.close(); } catch {} }, Math.max(1000, deadline - Date.now()));
 }
 connect();

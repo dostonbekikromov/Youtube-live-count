@@ -14,6 +14,7 @@ jobs:
     timeout-minutes: 16
     permissions:
       contents: write
+      actions: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -23,5 +24,6 @@ jobs:
         env:
           TAPS_TOKEN: ${{ secrets.TAPS_TOKEN }}
           GIT_PUSH: '1'
+          GH_TOKEN: ${{ github.token }}
           LISTEN_MIN: '13'
         run: node donations.mjs
