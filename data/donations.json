@@ -1,6 +1,15 @@
 {
- "updated": "2026-12-07T19:23:59.377Z",
+ "updated": "2026-12-07T20:14:33.286Z",
  "items": [
+  {
+   "id": "c9a71439-0b6b-4ded-9974-0a264af7b3fc",
+   "name": "&&&",
+   "anonymous": false,
+   "amount": 5000,
+   "currency": "UZS",
+   "message": "Assalomu aleykum efirga omad",
+   "time": "2026-12-07T20:12:49"
+  },
   {
    "id": "8ca8da55-414b-4a1f-973a-2adbadeb207b",
    "name": "@@@",
