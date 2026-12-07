@@ -1,61 +1,81 @@
-// YouTube Data API v3 orqali data/channels.json ni yangilaydi.
+// YouTube Data API v3 orqali data/live.json ni yangilaydi (kanal sonlari, TOP 50, o'sish tezligi).
 // Ishlatish:  YT_API_KEY=... node update.mjs        (Windows: $env:YT_API_KEY='...'; node update.mjs)
-// Har bir kanalda "ytid" (UC...) maydoni bo'lishi kerak. Kalit faqat muhit o'zgaruvchisida turadi.
-// Eslatma: API 1000+ sonlarni 3 ta muhim raqamgacha yaxlitlaydi, "rate" esa o'zgarishlardan baholanadi.
+// Kalit faqat muhit o'zgaruvchisida turadi, hech qayerga yozilmaydi.
+// Ixtiyoriy muhit o'zgaruvchilari:
+//   PRIOR_URL  — oldingi live.json manzili (GitHub Pages'da holatni saqlab qolish uchun)
+//   API_BASE   — API manzili (sinov uchun soxta server)
+//
+// Eslatma: API 1000+ sonlarni 3 ta muhim raqamgacha PASTGA yaxlitlaydi (masalan 529 437 990 -> 529 000 000).
+// Natija "zinapoya" bo'lib o'zgaradi. Zinapoya o'zgargan ikki lahza orasidagi vaqtdan sekundiga o'sish
+// tezligi (rate) baholanadi: rate = farq / o'tgan vaqt. Birinchi o'zgarish faqat boshlang'ich nuqta bo'ladi.
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
-const file = path.join(root, 'data', 'channels.json');
-const stateFile = path.join(root, 'data', '.state.json'); // git'ga qo'shilmaydi
+const dataDir = path.join(root, 'data');
+const liveFile = path.join(dataDir, 'live.json'); // hosil bo'ladi, git'ga qo'shilmaydi
 const key = process.env.YT_API_KEY;
-if (!key) { console.error('YT_API_KEY o\'rnatilmagan'); process.exit(1); }
+if (!key) { console.error("YT_API_KEY o'rnatilmagan"); process.exit(1); }
+const API = process.env.API_BASE || 'https://www.googleapis.com/youtube/v3';
 
-const liveFile = path.join(root, 'data', 'live.json'); // server yozadi, git'ga qo'shilmaydi
-const data = JSON.parse(await fs.readFile(file, 'utf8')); // seed + own sozlamalari
-const old = await fs.readFile(liveFile, 'utf8').then(JSON.parse, () => null);
-if (old) data.channels = old.channels;
-const state = await fs.readFile(stateFile, 'utf8').then(JSON.parse, () => ({}));
+const readJson = async f => JSON.parse(await fs.readFile(f, 'utf8'));
+const seed = await readJson(path.join(dataDir, 'channels.json')); // own sozlamalari + zaxira ro'yxat
+const cand = await readJson(path.join(dataDir, 'candidates.json')); // nomzod UC... ID'lar
+
+// Oldingi holat: mahalliy live.json, bo'lmasa PRIOR_URL
+let old = await readJson(liveFile).catch(() => null);
+if (!old && process.env.PRIOR_URL) {
+  try { const r = await fetch(process.env.PRIOR_URL, { cache: 'no-store' }); if (r.ok) old = await r.json(); }
+  catch (e) { console.warn('PRIOR_URL o\'qilmadi:', e.message); }
+}
+const state = old?.state || {};
+const prev = Object.fromEntries((old?.channels || seed.channels || []).map(c => [c.id, c]));
 const now = Date.now();
 
-// Nomzodlar (67 ta) ichidan eng kattalari TOP 50 ga tanlanadi.
-const cand = JSON.parse(await fs.readFile(path.join(root, 'data', 'candidates.json'), 'utf8'));
-const prev = Object.fromEntries(data.channels.map(c => [c.id, c]));
-const withId = cand.map(id => ({ ytid: id, id, rate: prev[id]?.rate || 0, avatar: prev[id]?.avatar }));
+// API: 50 tadan ketma-ket
 const stats = {};
-for (let i = 0; i < withId.length; i += 50) {
-  const ids = withId.slice(i, i + 50).map(c => c.ytid).join(',');
-  const res = await fetch(`https://www.googleapis.com/youtube/v3/channels?part=statistics,snippet&id=${ids}&key=${key}`);
-  if (!res.ok) { console.error('API xatosi', res.status, (await res.text()).slice(0, 200)); process.exit(1); }
+for (let i = 0; i < cand.length; i += 50) {
+  const ids = cand.slice(i, i + 50).join(',');
+  const res = await fetch(`${API}/channels?part=statistics,snippet&id=${ids}&key=${key}`);
+  if (!res.ok) {
+    // Xato matnida kalit bo'lmasligi uchun faqat kod va qisqa xabar
+    let msg = ''; try { msg = (await res.json()).error?.message || ''; } catch {}
+    console.error('API xatosi', res.status, msg.slice(0, 160)); process.exit(1);
+  }
   for (const it of (await res.json()).items || []) stats[it.id] = it;
 }
 
 let changed = 0;
-for (const c of withId) {
-  const it = stats[c.ytid];
-  if (!it || it.statistics.hiddenSubscriberCount) continue;
+const list = [];
+for (const id of cand) {
+  const it = stats[id];
+  if (!it || it.statistics?.hiddenSubscriberCount) continue;
   const subs = Number(it.statistics.subscriberCount);
-  const st = state[c.ytid];
-  if (!st) state[c.ytid] = { subs, t: now, rate: c.rate || 0 };
-  else if (subs !== st.subs) {
-    const dt = (now - st.t) / 1000;
-    if (dt >= 300) { // kamida 5 daqiqa: yaxlitlash sakrashidan sekundiga o'sishni baholash
-      const r = Math.max(0, (subs - st.subs) / dt);
+  const st = state[id] || (state[id] = { subs, t: now, rate: prev[id]?.rate || 0, anchored: false });
+  if (subs !== st.subs) {
+    changed++;
+    if (st.anchored && subs > st.subs) {
+      const r = (subs - st.subs) / ((now - st.t) / 1000);
       st.rate = st.rate ? st.rate * 0.5 + r * 0.5 : r;
     }
-    st.subs = subs; st.t = now; changed++;
+    st.subs = subs; st.t = now; st.anchored = true; // endi zinapoya chegarasida turibmiz
   }
-  c.subs = subs;
-  c.rate = Math.round((state[c.ytid].rate || 0) * 1000) / 1000;
-  c.name = it.snippet?.title || c.id;
-  c.avatar = it.snippet?.thumbnails?.default?.url || c.avatar;
+  list.push({
+    id, name: it.snippet?.title || id, subs,
+    rate: Math.round((st.rate || 0) * 1000) / 1000,
+    avatar: it.snippet?.thumbnails?.default?.url || prev[id]?.avatar,
+  });
 }
-data.channels = withId.filter(c => c.name).sort((a, b) => b.subs - a.subs).slice(0, 50)
-  .map(({ id, name, subs, rate, avatar }) => ({ id, name, subs, rate, avatar }));
-data.updated = new Date(now).toISOString();
-data.source = 'YouTube Data API v3 (3 ta muhim raqamgacha yaxlitlangan)';
-await fs.writeFile(liveFile + '.tmp', JSON.stringify(data, null, 2));
+if (list.length < 10) { console.error(`Juda kam kanal qaytdi (${list.length}), yozilmadi`); process.exit(1); }
+
+const out = {
+  updated: new Date(now).toISOString(),
+  source: 'YouTube Data API v3 (3 ta muhim raqamgacha yaxlitlangan)',
+  own: seed.own,
+  channels: list.sort((a, b) => b.subs - a.subs).slice(0, 50),
+  state,
+};
+await fs.writeFile(liveFile + '.tmp', JSON.stringify(out, null, 2));
 await fs.rename(liveFile + '.tmp', liveFile);
-await fs.writeFile(stateFile, JSON.stringify(state));
-console.log(`Yangilandi: ${withId.length} nomzoddan TOP ${data.channels.length}, o'zgargan: ${changed}`);
+console.log(`Yangilandi: ${cand.length} nomzoddan TOP ${out.channels.length}, zinapoya o'zgargan: ${changed}`);

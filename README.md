@@ -14,7 +14,20 @@ GitHub (kod + sozlama)  ──git pull──►  Ubuntu server
 - Sonlar **YouTube Data API v3** dan olinadi. API 1000 dan katta sonlarni 3 ta muhim raqamgacha yaxlitlaydi, shuning uchun sahifa o'sish tezligini (`rate`) o'zgarishlardan baholab, raqamlarni silliq o'stiradi. Bu taxminiy jonli ko'rinish, aniq hisoblagich emas.
 - `data/candidates.json` — nomzod kanallar (UC… ID). Eng kattalari orasidan TOP 50 avtomatik tanlanadi.
 - `data/channels.json` — seed (zaxira ma'lumot) va `own` bo'limi: sizning kanalingiz, maqsad (`goal`), qo'llab-quvvatlash havolasi.
-- `data/live.json` — serverda hosil bo'ladi, git'ga tushmaydi.
+- `data/live.json` — `update.mjs` hosil qiladi (TOP 50, `rate`, ichida baholash holati), git'ga tushmaydi.
+
+## Serversiz variant: GitHub Pages
+
+`.github/workflows/live.yml` har ~10 daqiqada API'dan sonlarni yangilab, sahifani GitHub Pages'ga chiqaradi (server shart emas):
+`https://dostonbekikromov.github.io/Youtube-live-count/`
+
+Yoqish (bir marta, repo Settings'da):
+1. **Settings → Pages → Source: GitHub Actions**.
+2. **Settings → Secrets and variables → Actions → New repository secret**: nomi `YT_API_KEY`, qiymati — API kalit.
+3. **Actions** bo'limida "Top 50 jonli sahifa" → Run workflow.
+
+Server bo'lsa, `PAGE_URL` ga shu manzilni qo'yish ham mumkin (u holda serverda faqat Chrome + ffmpeg kerak).
+Sinov: `node test/mock-api.mjs` — soxta API bilan `update.mjs` ni tekshiradi (kalit kerak emas).
 
 ## Uydan yoki ishxonadan boshqarish
 
