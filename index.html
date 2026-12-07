@@ -1,8 +1,20 @@
 <!DOCTYPE html>
-<html lang="uz" translate="no" class="notranslate">
+<html lang="en" translate="no" class="notranslate">
 <head>
 <meta charset="utf-8">
 <meta name="google" content="notranslate">
+<meta http-equiv="Content-Language" content="en">
+<script>
+// Serverdagi Chrome'ning eski "Google Translate" oynasi qayta yuklashda yopilmaydi (efirda ko'rinib qoladi).
+// Brauzer sessiyasida BIR MARTA yangi navigatsiya qilamiz: eski oyna yopiladi, notranslate esa yangisini chiqarmaydi.
+try {
+  if (!sessionStorage.getItem('navfix')) {
+    sessionStorage.setItem('navfix', '1');
+    const u = new URL(location.href); u.searchParams.set('r', Date.now());
+    location.replace(u.toString());
+  }
+} catch (e) {}
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Top 50 — YouTube obunachilar soni (jonli)</title>
 <style>
@@ -580,7 +592,12 @@ slowTick();
   const get = async () => (await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' })).text();
   let first; try { first = await get(); } catch {}
   setInterval(async () => {
-    try { const now = await get(); if (first && now !== first) location.reload(); } catch {}
+    try {
+      const now = await get();
+      if (first && now !== first) {              // yangi versiya: to'liq yangi navigatsiya (oynalar qolib ketmasin)
+        const u = new URL(location.href); u.searchParams.set('r', Date.now()); location.replace(u.toString());
+      }
+    } catch {}
   }, 60000);
 })();
 </script>
