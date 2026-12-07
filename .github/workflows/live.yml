@@ -43,7 +43,7 @@ jobs:
         run: |
           mkdir -p _site/data
           cp index.html _site/
-          cp data/channels.json _site/data/
+          cp data/channels.json data/donat.json _site/data/
           [ -f data/live.json ] && cp data/live.json _site/data/ || true
 
       - uses: actions/configure-pages@v5
