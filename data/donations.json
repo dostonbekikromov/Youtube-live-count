@@ -1,6 +1,15 @@
 {
- "updated": "2026-12-07T20:59:10.708Z",
+ "updated": "2026-12-07T21:03:52.015Z",
  "items": [
+  {
+   "id": "559e0b25-558e-44bb-820d-f8f3ebf73283",
+   "name": "www",
+   "anonymous": false,
+   "amount": 5000,
+   "currency": "UZS",
+   "message": "",
+   "time": "2026-12-07T21:01:45"
+  },
   {
    "id": "9600631d-47ed-46bf-bf97-dc2e077cc1ec",
    "name": "Simple",
