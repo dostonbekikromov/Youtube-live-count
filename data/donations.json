@@ -1,6 +1,24 @@
 {
- "updated": "2026-12-07T20:14:33.286Z",
+ "updated": "2026-12-07T20:59:10.708Z",
  "items": [
+  {
+   "id": "9600631d-47ed-46bf-bf97-dc2e077cc1ec",
+   "name": "Simple",
+   "anonymous": false,
+   "amount": 5000,
+   "currency": "UZS",
+   "message": "Live",
+   "time": "2026-12-07T20:55:38"
+  },
+  {
+   "id": "934dc708-aefb-45d5-8343-77a40f1d013d",
+   "name": "Anonim",
+   "anonymous": true,
+   "amount": 5000,
+   "currency": "UZS",
+   "message": "",
+   "time": "2026-12-07T20:27:01"
+  },
   {
    "id": "c9a71439-0b6b-4ded-9974-0a264af7b3fc",
    "name": "&&&",
