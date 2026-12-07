@@ -1,8 +1,8 @@
 name: Donatlar
 
 # Taps tokeni GitHub Secret'da (TAPS_TOKEN), omborda yo'q.
-# Har 15 daqiqada ishga tushadi, 13 daqiqa Taps'ga ulanib turadi va yangi donat kelsa
-# data/donations.json ga yozib push qiladi. Server har 60 soniyada git pull qiladi.
+# Ish ~13 daqiqa Taps'ga ulanib turadi, tugagach O'ZINI qayta ishga tushiradi (uzluksiz ulanish).
+# Cron — zaxira: zanjir uzilsa 15 daqiqada qayta yoqadi. Bir vaqtda bitta ish ishlaydi (concurrency).
 on:
   schedule:
     - cron: '*/15 * * * *'
@@ -15,15 +15,24 @@ jobs:
     permissions:
       contents: write
       actions: write
+    concurrency:
+      group: donations
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - name: Taps donatlarini olish
+        id: poll
         env:
           TAPS_TOKEN: ${{ secrets.TAPS_TOKEN }}
           GIT_PUSH: '1'
           GH_TOKEN: ${{ github.token }}
           LISTEN_MIN: '13'
         run: node donations.mjs
+      - name: Keyingi ishni navbatga qo'yish
+        if: steps.poll.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run donations.yml --repo "$GITHUB_REPOSITORY"
