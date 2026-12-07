@@ -10,8 +10,12 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const file = path.join(root, 'data', 'donations.json');
-const token = process.env.TAPS_TOKEN;
-if (!token) { console.error("TAPS_TOKEN o'rnatilmagan"); process.exit(1); }
+// Token: muhit o'zgaruvchisi yoki mahalliy .env (git'ga kirmaydi) ichidagi TAPS_TOKEN=...
+let token = process.env.TAPS_TOKEN;
+if (!token) {
+  try { token = fs.readFileSync(path.join(root, '.env'), 'utf8').match(/^\s*TAPS_TOKEN\s*=\s*(\S+)/m)?.[1]; } catch {}
+}
+if (!token) { console.error("TAPS_TOKEN topilmadi (muhit o'zgaruvchisi yoki .env)"); process.exit(1); }
 const deadline = Date.now() + (Number(process.env.LISTEN_MIN) || 13) * 60000;
 const RS = '\x1e';
 

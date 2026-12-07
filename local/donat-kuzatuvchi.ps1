@@ -1,0 +1,17 @@
+# Taps donatlarini doimiy kuzatadi: yangi donat kelsa data/donations.json ga yozib GitHub'ga push qiladi
+# (va Pages'ni yangilaydi). Server/efir sahifasi shu fayldan oladi.
+# Kerak: Node.js, git, gh (GitHub'ga kirilgan) va loyiha papkasida .env (TAPS_TOKEN=...; git'ga kirmaydi).
+# Ishga tushirish: local\DONAT-YOQISH.bat  (Windows boshlanganda o'zi yonishi uchun Startup yorlig'i bor).
+$ErrorActionPreference = 'Continue'
+$root = Split-Path -Parent $PSScriptRoot
+Set-Location $root
+$log = Join-Path $PSScriptRoot 'donat-kuzatuvchi.log'
+$env:GIT_PUSH = '1'
+$env:LISTEN_MIN = '100000'
+while ($true) {
+  "$(Get-Date -Format s) node donations.mjs boshlandi" | Add-Content $log
+  node donations.mjs *>> $log
+  "$(Get-Date -Format s) to'xtadi (kod $LASTEXITCODE), 15 s dan keyin qayta" | Add-Content $log
+  if ((Get-Item $log).Length -gt 1MB) { Get-Content $log -Tail 200 | Set-Content $log }
+  Start-Sleep 15
+}
