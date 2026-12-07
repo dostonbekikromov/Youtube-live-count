@@ -27,7 +27,7 @@ jobs:
           done
 
       - name: JS sintaksis
-        run: node --check update.mjs && node --check serve.mjs
+        run: node --check update.mjs && node --check serve.mjs && node --check donations.mjs
 
       - name: index.html ichidagi skriptlar
         run: |

@@ -1,0 +1,23 @@
+{
+ "updated": "2026-12-07T19:09:14.185Z",
+ "items": [
+  {
+   "id": "9c8f1a86-7238-4f44-bfd4-a04af54abd0a",
+   "name": "🔥",
+   "anonymous": false,
+   "amount": 5000,
+   "currency": "UZS",
+   "message": "Ishlarga omad Let’s goooo",
+   "time": "2026-12-05T06:50:28"
+  },
+  {
+   "id": "aac5f651-be14-46f4-b56b-7afdeb571350",
+   "name": "Anonim",
+   "anonymous": true,
+   "amount": 5000,
+   "currency": "UZS",
+   "message": "",
+   "time": "2026-12-04T17:02:40"
+  }
+ ]
+}

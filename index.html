@@ -1,7 +1,8 @@
 <!DOCTYPE html>
-<html lang="uz">
+<html lang="uz" translate="no" class="notranslate">
 <head>
 <meta charset="utf-8">
+<meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Top 50 — YouTube obunachilar soni (jonli)</title>
 <style>
@@ -26,9 +27,11 @@ html,body{height:100%;background:var(--bg);overflow:hidden;color:var(--txt);
 .live i{width:14px;height:14px;border-radius:50%;background:#fff;animation:pulse 1.2s infinite}
 @keyframes pulse{50%{opacity:.25;transform:scale(.7)}}
 .title{flex:1;min-width:0}
-.title h1{font-size:46px;font-weight:900;letter-spacing:.5px;white-space:nowrap}
+.title h1{font-size:40px;font-weight:900;letter-spacing:.5px;white-space:nowrap}
 .title h1 b{color:var(--gold)}
-.title p{color:var(--mut);font-size:18px;margin-top:4px}
+.title p{color:var(--mut);font-size:18px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.title p .gl{color:var(--green);font-weight:700}
+.live{flex:none;white-space:nowrap}
 .stat{flex:none;min-width:300px;white-space:nowrap;padding:10px 18px;border-radius:14px;background:rgba(5,8,40,.7);border:1px solid var(--line);text-align:center}
 .stat small{display:block;font-size:12px;letter-spacing:1.5px;color:var(--mut);font-weight:700;text-transform:uppercase}
 .stat strong{display:block;font-size:30px;font-weight:900;font-variant-numeric:tabular-nums;margin-top:2px}
@@ -64,9 +67,11 @@ html,body{height:100%;background:var(--bg);overflow:hidden;color:var(--txt);
   overflow:hidden;border:2px solid rgba(255,255,255,.25);background:#223}
 .av img{width:100%;height:100%;object-fit:cover}
 .meta{flex:1;min-width:0;line-height:1.1}
-.meta .n{font-size:16px;font-weight:700;color:#d6dcff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta .n{font-size:16px;font-weight:700;color:#d6dcff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
 .meta .row{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.meta .g{flex:none}
 .meta .g{font-size:13px;color:var(--green);font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.meta .g::before{content:"▲ "}
 .num{font-size:29px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:.3px;color:#fff;
   transition:color .7s;flex:none}
 .num.flash{color:var(--green);transition:none}
@@ -75,8 +80,9 @@ html,body{height:100%;background:var(--bg);overflow:hidden;color:var(--txt);
 #foot{height:130px;margin-top:10px;display:grid;grid-template-columns:.95fr 1.25fr 200px;gap:14px}
 .box{border-radius:18px;background:var(--panel);border:1px solid var(--line);padding:14px 20px;display:flex;flex-direction:column;justify-content:center}
 .own{flex-direction:row;align-items:center;gap:18px;border-color:rgba(255,214,10,.55)}
-.own .logo{width:84px;height:84px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:900;font-size:28px;
+.own .logo{width:84px;height:84px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:900;font-size:28px;overflow:hidden;
   background:linear-gradient(135deg,#ff9f1a,#6c3bff);border:3px solid #fff3}
+.own .logo img{width:100%;height:100%;object-fit:cover;display:block}
 .own .info{flex:1;min-width:0}
 .own .lbl{font-size:13px;font-weight:800;letter-spacing:1.5px;color:var(--gold)}
 .own h2{font-size:30px;font-weight:900;line-height:1.1}
@@ -86,19 +92,22 @@ html,body{height:100%;background:var(--bg);overflow:hidden;color:var(--txt);
 .bar{height:10px;border-radius:8px;background:rgba(255,255,255,.12);margin-top:5px;overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),#ff8a00);border-radius:8px;transition:width 1s}
 /* donat paneli */
-.sup{gap:7px;border-color:rgba(61,220,132,.45);background:linear-gradient(135deg,rgba(61,220,132,.13),rgba(255,214,10,.06)),var(--panel)}
+.sup{flex-direction:row;align-items:center;gap:16px;padding:12px 18px 12px 12px;border-color:rgba(61,220,132,.45);background:linear-gradient(135deg,rgba(61,220,132,.13),rgba(255,214,10,.06)),var(--panel)}
+.sup .qr{flex:none;width:104px;height:104px;background:#fff;border-radius:12px;padding:6px;box-shadow:0 0 0 3px var(--green),0 0 22px rgba(61,220,132,.45)}
+.sup .qr svg{width:100%;height:100%;display:block}
+.sup .sbody{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
 .sup .gh{display:flex;align-items:baseline;gap:14px}
-.sup .gt{font-size:15px;font-weight:800;letter-spacing:1px;color:var(--green);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sup .u{font-size:17px;font-weight:800;color:var(--gold);white-space:nowrap}
-.sup .gv{font-size:26px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sup .gt{font-size:15px;font-weight:800;letter-spacing:.5px;color:var(--green);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sup .u{font-size:15px;font-weight:800;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sup .gv{font-size:24px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
 .sup .gv small{font-size:15px;color:var(--mut);font-weight:700}
-.sup .gb{height:20px;border-radius:10px;background:rgba(0,0,0,.4);position:relative;overflow:hidden}
+.sup .gb{height:18px;border-radius:10px;background:rgba(0,0,0,.4);position:relative;overflow:hidden}
 .sup .gb i{display:block;height:100%;width:4%;border-radius:10px;background:linear-gradient(90deg,#3ddc84,#00d4a8 60%,#ffd60a);transition:width 1.5s ease}
 .sup .gb em{position:absolute;inset:0;font-style:normal}
 .sup .gb em b{position:absolute;top:0;bottom:0;width:2px;background:rgba(255,255,255,.35)}
 .sup .gb em b.ok{background:rgba(255,255,255,.9)}
 .sup .gb span{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;font-weight:900;letter-spacing:1px;text-shadow:0 1px 3px #000}
-.sup .sw{height:28px;overflow:hidden;position:relative;white-space:nowrap}
+.sup .sw{height:26px;overflow:hidden;position:relative;white-space:nowrap}
 .sup .sr{display:inline-flex;gap:10px;position:absolute;left:0;top:0}
 .sup .sr.run{animation:marq var(--dur,30s) linear infinite}
 @keyframes marq{to{transform:translateX(-50%)}}
@@ -115,6 +124,9 @@ html,body{height:100%;background:var(--bg);overflow:hidden;color:var(--txt);
 #donthx .dh{font-size:88px;font-weight:900;white-space:nowrap;background:linear-gradient(90deg,#e9fff1,#3ddc84,#00b36b);-webkit-background-clip:text;background-clip:text;color:transparent}
 #donthx .da{font-size:76px;font-weight:900;color:var(--gold);text-shadow:0 0 30px rgba(255,214,10,.6)}
 #donthx .ds{font-size:34px;font-weight:700;margin-top:6px}
+#donthx .dm{display:inline-block;max-width:1300px;font-size:34px;font-weight:700;font-style:italic;color:#fff;margin-top:14px;padding:10px 26px;border-radius:16px;background:rgba(255,255,255,.1)}
+#donthx .qb{display:inline-block;width:250px;height:250px;margin-top:18px;padding:12px;background:#fff;border-radius:18px;box-shadow:0 0 0 5px var(--green),0 0 40px rgba(61,220,132,.6)}
+#donthx .qb svg{width:100%;height:100%;display:block}
 #donthx .dq{font-size:26px;font-weight:700;color:#c9f7dc;margin-top:18px}
 #donthx .dq b{color:var(--gold)}
 #board,#head,#ticker,#foot{transition:filter .5s}
@@ -132,20 +144,20 @@ html,body{height:100%;background:var(--bg);overflow:hidden;color:var(--txt);
 <body>
 <div id="stage">
   <div id="head">
-    <div class="live"><i></i>JONLI</div>
+    <div class="live"><i></i>JONLI · LIVE</div>
     <div class="title">
-      <h1>TOP <b>50</b> — YOUTUBE OBUNACHILAR SONI</h1>
-      <p id="subtitle">Dunyodagi eng katta kanallar · real vaqt reytingi</p>
+      <h1>TOP <b>50</b> — YOUTUBE OBUNACHILAR · SUBSCRIBERS</h1>
+      <p id="subtitle">Dunyodagi eng katta kanallar · World's biggest channels &nbsp;|&nbsp; <span class="gl">▲ yashil raqam · green = kunlik o'sish · daily growth</span></p>
     </div>
-    <div class="stat gold"><small>Top 50 jami</small><strong id="total">—</strong></div>
+    <div class="stat gold"><small>Top 50 jami · total</small><strong id="total">—</strong></div>
   </div>
-  <div id="ticker"><span class="tag">KURASH</span><span id="tickerText">Ma'lumot yuklanmoqda…</span><span id="promo"></span></div>
+  <div id="ticker"><span class="tag">KURASH · BATTLE</span><span id="tickerText">Ma'lumot yuklanmoqda…</span><span id="promo"></span></div>
   <div id="board"></div>
   <div id="foot">
     <div class="box own">
       <div class="logo" id="ownLogo">SL</div>
       <div class="info">
-        <div class="lbl">SHU KANAL · THIS CHANNEL</div>
+        <div class="lbl">SHU KANAL · THIS CHANNEL — OBUNA BO'LING · SUBSCRIBE</div>
         <h2><span id="ownName">Simple Life</span><small id="ownHandle"></small></h2>
         <div class="big" id="ownSubs">—</div>
         <div class="bar"><i id="ownBar"></i></div>
@@ -153,21 +165,26 @@ html,body{height:100%;background:var(--bg);overflow:hidden;color:var(--txt);
       </div>
     </div>
     <div class="box sup">
-      <div class="gh"><div class="gt" id="supT">KANAL RIVOJI UCHUN</div><div class="u" id="supU"></div>
-        <div class="gv"><span id="dzRaised">0</span> <small>/ <span id="dzGoal">0</span> so'm</small></div></div>
-      <div class="gb"><i id="dzbar"></i><em id="dzticks"></em><span id="dzpct"></span></div>
-      <div class="sw"><div class="sr" id="dzsr"></div></div>
+      <div class="qr" id="qr"></div>
+      <div class="sbody">
+        <div class="gh"><div class="gt" id="supT">KANAL RIVOJI UCHUN</div>
+          <div class="gv"><span id="dzRaised">0</span> <small>/ <span id="dzGoal">0</span> so'm · UZS</small></div></div>
+        <div class="u" id="supU"></div>
+        <div class="gb"><i id="dzbar"></i><em id="dzticks"></em><span id="dzpct"></span></div>
+        <div class="sw"><div class="sr" id="dzsr"></div></div>
+      </div>
     </div>
     <div class="box clock">
-      <small>TOSHKENT VAQTI</small>
+      <small>TOSHKENT VAQTI<br>TASHKENT TIME</small>
       <div class="c" id="clock">--:--:--</div>
-      <div class="sync" id="sync">—</div>
+      <div class="sync" id="sync">UTC+5</div>
     </div>
   </div>
   <div id="donthx"></div>
   <div id="demoTag">DEMO — soxta harakat</div>
 </div>
 
+<script src="qr.js"></script>
 <script>
 (() => {
 'use strict';
@@ -180,6 +197,7 @@ const MAX_EXTRAP_S = 900;                        // eski ma'lumotdan ko'pi bilan
 
 const COLS = 5, ROWS = 10, CW = 363, CH = 64, GX = 14, GY = 8;
 const fmt = n => Math.floor(n).toLocaleString('en-US');
+const shortNum = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M' : n >= 1e3 ? (n / 1e3).toFixed(n >= 1e5 ? 0 : 1).replace(/\.0$/, '') + 'K' : String(Math.round(n));
 const hash = s => { let h = 0; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
 const pos = rank => [Math.floor(rank / ROWS) * (CW + GX), (rank % ROWS) * (CH + GY)];
 
@@ -214,7 +232,7 @@ function makeChan(d) {
   el.innerHTML =
     '<div class="rank"><span class="rk"></span><span class="mv"></span></div>' +
     '<div class="av"></div>' +
-    '<div class="meta"><div class="n"></div><div class="row"><div class="num">0</div><div class="g"></div></div></div>';
+    '<div class="meta"><div class="row"><div class="n"></div><div class="g"></div></div><div class="num">0</div></div>';
   board.appendChild(el);
   const c = { id: d.id, el, rank: null, shown: null, lastInt: null, startVal: null,
               offset: 0, offsetT: 0, moveUntil: 0, swapUntil: 0,
@@ -250,6 +268,7 @@ function applySnapshot(j) {
     c.name = d.name;
     c.base = d.subs; c.baseT = t;
     c.rate = DEMO && !d.rate ? demoRate(d.id) : (d.rate || 0);
+    c.gainTxt = c.rate > 0 ? '+' + shortNum(c.rate * 86400) + '/kun' : '';   // kunlik o'sish (taxminiy)
     if (prev != null) { c.offset = prev - value(c, now, true); c.offsetT = now; }
     c.$n.textContent = d.name;
     setAvatar(c, d);
@@ -261,8 +280,18 @@ function applySnapshot(j) {
     own.rate = DEMO && !j.own.rate ? 0.02 : (j.own.rate || 0);
     $('#ownName').textContent = own.name || '';
     $('#ownHandle').textContent = own.handle || '';
-    $('#ownLogo').textContent = (own.name || 'SL').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
-    $('#supU').textContent = own.supportUrl || '';
+    const lg = $('#ownLogo');
+    if (own.avatar) {
+      if (lg.dataset.src !== own.avatar) {
+        lg.dataset.src = own.avatar; lg.textContent = '';
+        const im = new Image(); im.alt = ''; im.referrerPolicy = 'no-referrer';
+        im.onerror = () => { lg.dataset.src = ''; lg.textContent = initials(); };
+        im.src = own.avatar; lg.appendChild(im);
+      }
+    } else lg.textContent = initials();
+    function initials() { return (own.name || 'SL').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase(); }
+    $('#supU').textContent = own.supportUrl ? '📱 Skanerlang · Scan to donate: ' + own.supportUrl : '';
+    drawQr();
   }
 }
 
@@ -275,7 +304,7 @@ async function sync() {
     if (!r.ok && !params.get('data') && DATA_URL === 'data/live.json') r = await get('data/channels.json');
     if (!r.ok) throw new Error(r.status);
     applySnapshot(await r.json());
-    loadDonat();
+    await loadDonat(); await loadDonations();
     lastSyncOk = Date.now(); syncFailed = false;
   } catch (e) { syncFailed = true; console.warn('sync xato', e); }
 }
@@ -284,10 +313,10 @@ async function sync() {
 let battle = [], battleIdx = 0, battleAt = 0;
 function etaText(sec) {
   if (!isFinite(sec) || sec <= 0) return '';
-  if (sec < 90) return Math.round(sec) + ' soniya';
-  if (sec < 5400) return Math.round(sec / 60) + ' daqiqa';
-  if (sec < 172800) return (sec / 3600).toFixed(1) + ' soat';
-  if (sec < 86400 * 365 * 3) return Math.round(sec / 86400) + ' kun';
+  if (sec < 90) return Math.round(sec) + ' soniya · sec';
+  if (sec < 5400) return Math.round(sec / 60) + ' daqiqa · min';
+  if (sec < 172800) return (sec / 3600).toFixed(1) + ' soat · hours';
+  if (sec < 86400 * 365 * 3) return Math.round(sec / 86400) + ' kun · days';
   return '';
 }
 function updateBattle(sorted, now) {
@@ -310,8 +339,8 @@ function updateBattle(sorted, now) {
   const closing = b.rate - a.rate;
   const eta = closing > 0 ? etaText(gap / closing) : '';
   $('#tickerText').innerHTML =
-    `#${i + 1} <span class="v">${esc(a.name)}</span> ⚔ #${i + 2} <span class="v">${esc(b.name)}</span> — farq <span class="v">${fmt(gap)}</span>` +
-    (eta ? ` · quvib o'tishi taxminan <span class="v">${eta}</span>` : '');
+    `#${i + 1} <span class="v">${esc(a.name)}</span> ⚔ #${i + 2} <span class="v">${esc(b.name)}</span> — farq · gap <span class="v">${fmt(gap)}</span>` +
+    (eta ? ` · quvib o'tishi · overtakes in ≈ <span class="v">${eta}</span>` : '');
 }
 const esc = s => String(s).replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
 
@@ -349,9 +378,8 @@ function tick() {
       }
       c.lastInt = n;
       c.$num.textContent = fmt(n);
-      const gain = n - c.startVal;
-      c.$g.textContent = gain > 0 ? '+' + fmt(gain) : '';
     }
+    if (c.gainTxt !== c.gainShown) { c.gainShown = c.gainTxt; c.$g.textContent = c.gainTxt; }
     c.el.classList.toggle('up', now < c.moveUntil && c.moveDir === 'up');
     c.el.classList.toggle('down', now < c.moveUntil && c.moveDir === 'down');
     c.el.classList.toggle('swap', now < c.swapUntil);
@@ -365,8 +393,8 @@ function tick() {
     const goal = own.goal || 0;
     if (goal) {
       $('#ownBar').style.width = Math.min(100, o / goal * 100).toFixed(2) + '%';
-      $('#ownGoal').textContent = o >= goal ? `Maqsad ${fmt(goal)} bajarildi! 🎉`
-        : `Maqsad: ${fmt(goal)} · qoldi ${fmt(goal - o)}`;
+      $('#ownGoal').textContent = o >= goal ? `Maqsad · Goal ${fmt(goal)} bajarildi · reached! 🎉`
+        : `Maqsad · Goal: ${fmt(goal)} · qoldi · left ${fmt(goal - o)}`;
     }
   }
 }
@@ -377,17 +405,28 @@ function slowTick() {
   $('#clock').textContent = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Tashkent', hour12: false,
     hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(now);
   const el = $('#sync');
-  if (syncFailed) { el.textContent = 'Aloqa yo\'q — oxirgi ma\'lumot'; el.className = 'sync bad'; }
-  else {
-    const left = Math.max(0, Math.round((lastSyncTry + SYNC_MS - Date.now()) / 1000));
-    el.textContent = 'Keyingi sinxron: ' + left + ' s'; el.className = 'sync';
-  }
+  if (syncFailed) { el.textContent = 'Aloqa yo\'q · offline'; el.className = 'sync bad'; }
+  else { el.textContent = 'UTC+5'; el.className = 'sync'; }
 }
 
-/* ---------------- donat: maqsad paneli, "Rahmat" e'loni, Taps ulanishi ---------------- */
-// Taps tokeni omborda SAQLANMAYDI: sahifa manziliga ?taps=TOKEN qo'shiladi (serverdagi PAGE_URL ichida).
-const TAPS_TOKEN = params.get('taps') || '';
-const D = { goalTitle: '', goal: 0, raised: 0, supporters: [], milestones: [], announceEveryMin: 0, promoMin: 20000, promo: [] };
+/* ---------------- donat: maqsad paneli, "Rahmat" e'loni, QR ---------------- */
+// Donatlar data/donations.json dan keladi. Uni GitHub Actions ("Donatlar") Taps'dan oladi — token omborda emas, Secret'da.
+const D = { goalTitle: '', goal: 0, raised: 0, countFrom: '', supporters: [], milestones: [], announceEveryMin: 0, promoMin: 20000, promo: [] };
+// Donat sahifasi QR kodi (taps.uz/... havolasi)
+let qrFor = '';
+function qrSvg(url) {
+  if (typeof qrcode !== 'function' || !url) return '';
+  try {
+    const q = qrcode(0, 'M'); q.addData(url); q.make();
+    return q.createSvgTag({ cellSize: 4, margin: 12, scalable: true }).replace(/(width|height)="\d+px?"/g, '');
+  } catch (e) { return ''; }
+}
+const donUrlFull = () => /^https?:/.test(own?.supportUrl || '') ? own.supportUrl : 'https://' + (own?.supportUrl || '');
+function drawQr() {
+  if (!own?.supportUrl || qrFor === own.supportUrl) return;
+  const s = qrSvg(donUrlFull()); if (!s) return;
+  qrFor = own.supportUrl; $('#qr').innerHTML = s;
+}
 // Homiy kanal: "@kanal" nomi bilan promoMin yoki undan ko'p donat qilgan kanal 24 soat ekranda turadi.
 // Qo'lda qo'shish (data/donat.json → promo): ["@kanal", "2026-12-05 14:00" (Toshkent vaqti), "Homiy ismi"]
 const PROMO_MS = 24 * 3600 * 1000;
@@ -408,14 +447,38 @@ function renderPromo(now) {
   el.style.display = 'block';
   el.innerHTML = `📺 HOMIY KANAL · SPONSOR: <b>${esc(p[0])}</b>` + (p[2] ? `<small>${esc(p[2])}</small>` : '') + `<small>${left} soat</small>`;
 }
-// Yangi donatlar [ism, summa]; localStorage'da saqlanadi — sahifa qayta yuklansa (yangi versiya) jami yo'qolmaydi
-let fresh = [];
-try { fresh = JSON.parse(localStorage.getItem('donFresh') || '[]'); } catch {}
-const saveFresh = () => { if (!DEMO) try { localStorage.setItem('donFresh', JSON.stringify(fresh.slice(-500))); } catch {} };
-let donatLoaded = false, lastPct = null;
+// Jamiga sanaladigan donatlar [ism, summa] — har safar data/donations.json dan qayta hisoblanadi (sahifa qayta yuklansa ham yo'qolmaydi)
+let dons = [], demoFresh = [];
+let donatLoaded = false, lastPct = null, firstIngest = true;
 const logKey = 'donLog';
 const seenLog = () => { try { return JSON.parse(localStorage.getItem(logKey) || '[]'); } catch { return []; } };
-const rememberLog = id => { try { const l = seenLog(); l.push(id); localStorage.setItem(logKey, JSON.stringify(l.slice(-400))); } catch {} };
+const saveSeen = l => { try { localStorage.setItem(logKey, JSON.stringify(l.slice(-400))); } catch {} };
+
+async function loadDonations() {
+  try {
+    const r = await fetch('data/donations.json?t=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) return;
+    ingest((await r.json()).items || []);
+  } catch (e) { /* donations.json hali yo'q */ }
+}
+// items: yangisi birinchi. Jamiga faqat D.countFrom dan keyingi donatlar qo'shiladi; yangi kelganlari e'lon qilinadi.
+function ingest(items) {
+  const from = D.countFrom || '', seen = new Set(seenLog()), news = [], list = [];
+  for (const it of items) {
+    const id = it.id || it.donationId; if (!id) continue;
+    const counted = !!from && String(it.time || '') >= from;
+    const name = it.anonymous || it.isAnonymous ? 'Anonim' : String(it.name || 'Anonim').slice(0, 40);
+    const amt = Number(it.amount) || 0;
+    if (counted) list.push([name, amt]);
+    if (!seen.has('t:' + id)) {
+      seen.add('t:' + id);
+      if (!firstIngest && counted) news.push({ name, amt, msg: String(it.message || '').slice(0, 140) });
+    }
+  }
+  saveSeen([...seen]);
+  dons = list; firstIngest = false; renderDz();
+  for (const n of news.reverse()) newDonation(n.name, n.amt, n.msg);   // eskisidan yangisiga
+}
 
 async function loadDonat() {
   try {
@@ -425,7 +488,7 @@ async function loadDonat() {
     donatLoaded = true; renderDz();
   } catch (e) { /* donat.json yo'q bo'lsa panel faqat havolani ko'rsatadi */ }
 }
-const donTotal = () => (D.raised || 0) + fresh.reduce((s, f) => s + f[1], 0);
+const donTotal = () => (D.raised || 0) + [...dons, ...demoFresh].reduce((s, f) => s + f[1], 0);
 function renderDz() {
   if (!donatLoaded) return;
   const raised = donTotal(), goal = D.goal || 1;
@@ -434,11 +497,11 @@ function renderDz() {
   $('#dzRaised').textContent = fmt(raised); $('#dzGoal').textContent = fmt(D.goal || 0);
   $('#dzbar').style.width = Math.max(4, pct) + '%';
   const next = (D.milestones || []).find(m => pct < m[0]);
-  $('#dzpct').textContent = `DONAT MAQSADI · GOAL — ${Math.floor(pct)}%` + (next ? ` · 🎯 keyingi: ${next[0]}%` : '');
+  $('#dzpct').textContent = `DONAT MAQSADI · GOAL — ${pct < 10 ? pct.toFixed(1) : Math.floor(pct)}%` + (next ? ` · 🎯 keyingi · next: ${next[0]}%` : '');
   $('#dzticks').innerHTML = (D.milestones || []).map(m => `<b style="left:${m[0]}%" class="${pct >= m[0] ? 'ok' : ''}"></b>`).join('');
   // homiylar: ismlar bo'yicha yig'iladi
   const map = new Map();
-  for (const [n, a] of [...(D.supporters || []), ...fresh]) map.set(n, (map.get(n) || 0) + a);
+  for (const [n, a] of [...(D.supporters || []), ...dons, ...demoFresh]) map.set(n, (map.get(n) || 0) + a);
   const top = [...map.entries()].sort((a, b) => b[1] - a[1]).slice(0, 20);
   const chips = top.map(([n, a], i) => `<span class="chip${i < 3 ? ' top' : ''}">${i === 0 ? '👑 ' : '💚 '}${esc(n)}<b>${fmt(a)}</b></span>`).join('');
   const sr = $('#dzsr');
@@ -452,7 +515,7 @@ function renderDz() {
   }
   // maqsad bosqichi: birinchi chizishda e'lon qilinmaydi
   if (lastPct != null) for (const m of D.milestones || []) if (lastPct < m[0] && pct >= m[0])
-    announce(`<div class="de">🎯🏆🎯</div><div class="dh">MAQSAD ${m[0]}% BAJARILDI!</div><div class="ds">${esc(m[1])}</div>`);
+    announce(`<div class="de">🎯🏆🎯</div><div class="dh">MAQSAD · GOAL ${m[0]}%!</div><div class="ds">Bajarildi · Reached! Rahmat · Thank you!</div><div class="ds">🎁 ${esc(m[1])}</div>`);
   lastPct = pct;
 }
 
@@ -477,8 +540,8 @@ function confetti(n) {
     st.appendChild(p); setTimeout(() => p.remove(), 7500);
   }
 }
-function newDonation(name, amount) {
-  fresh.push([name, amount]); saveFresh(); renderDz();
+function newDonation(name, amount, msg, demo) {
+  if (demo) { demoFresh.push([name, amount]); renderDz(); }
   const isPromo = /^@\S+/.test(name) && amount >= (D.promoMin || 20000);
   if (isPromo) {
     livePromos = livePromos.filter(p => p[0] !== name && p[1] > Date.now());
@@ -486,51 +549,22 @@ function newDonation(name, amount) {
     if (!DEMO) try { localStorage.setItem('promoLive', JSON.stringify(livePromos)); } catch {}
     renderPromo(Date.now());
   }
-  announce(`<div class="de">💚🎉💚</div><div class="dh">RAHMAT, ${esc(name)}!</div><div class="da">+${fmt(amount)} so'm</div>` +
+  announce(`<div class="de">💚🎉💚</div><div class="dh">RAHMAT · THANK YOU, ${esc(name)}!</div><div class="da">+${fmt(amount)} so'm · UZS</div>` +
     `<div class="ds">Donat uchun katta rahmat! · Thank you for the donation!</div>` +
+    (msg ? `<div class="dm">“${esc(msg)}”</div>` : '') +
     (isPromo ? `<div class="dp">📺 Kanalingiz 24 soat ekranda! · Your channel is on screen for 24h!</div>` : '') +
-    (own?.supportUrl ? `<div class="dq">Siz ham qo'llab-quvvatlang · Support too: <b>${esc(own.supportUrl)}</b></div>` : ''));
+    (own?.supportUrl ? `<div class="dq">Siz ham qo'llab-quvvatlang · Support too: <b>${esc(own.supportUrl)}</b></div>` : ''), 10000);
 }
 
-// Taps "Statistika" vidjeti: SignalR (JSON) WebSocket, faqat o'qiladi
-let firstTaps = true;
-function connectTaps() {
-  if (!TAPS_TOKEN) return;
-  const RS = '\x1e'; let ws, ping;
-  const retry = ms => { clearInterval(ping); setTimeout(connectTaps, ms); };
-  try { ws = new WebSocket('wss://api.taps.so/widgets?token=' + encodeURIComponent(TAPS_TOKEN)); } catch { return retry(10000); }
-  ws.onopen = () => { ws.send('{"protocol":"json","version":1}' + RS); ping = setInterval(() => ws.readyState === 1 && ws.send('{"type":6}' + RS), 15000); };
-  ws.onmessage = ev => {
-    for (const part of String(ev.data).split(RS).filter(Boolean)) {
-      let m; try { m = JSON.parse(part); } catch { continue; }
-      if (m.type === 7) { console.warn('Taps yopdi:', m.error); ws.close(); return retry(60000); }
-      if (m.type === 1 && m.target === 'statistics-refresh') handleItems(m.arguments?.[0]?.items || []);
-    }
-  };
-  ws.onclose = () => retry(10000);
-  ws.onerror = () => { try { ws.close(); } catch {} };
-}
-function handleItems(items) {
-  const seen = new Set(seenLog());
-  for (const it of [...items].reverse()) {            // eskisidan yangisiga
-    if (!it.donationId) continue;
-    const key = 't:' + it.donationId;
-    if (seen.has(key)) continue;
-    seen.add(key); rememberLog(key);
-    const name = it.isAnonymous ? 'Anonim' : (it.name || 'Anonim');
-    if (firstTaps) continue;                          // birinchi yuklanishdagi eski donatlar e'lonsiz yoziladi
-    newDonation(name, Number(it.amount) || 0);
-  }
-  firstTaps = false;
-}
-connectTaps();
-// Demo: soxta donat (token kerak emas)
+setInterval(loadDonations, 20000);   // yangi donatlar (GitHub'dan git pull orqali serverga tushadi)
+// Demo: soxta donat
 if (DEMO) { const names = ['Aziz', 'Madina', '@DemoKanal', 'Anonim']; let k = 0;
-  setTimeout(function f() { newDonation(names[k++ % 4], 10000 + (k * 7000)); setTimeout(f, 40000); }, 7000); }
-// Har N daqiqada "Donat qiling" e'loni
+  setTimeout(function f() { newDonation(names[k++ % 4], 10000 + (k * 7000), k % 2 ? 'Omad tilayman! · Good luck!' : '', true); setTimeout(f, 40000); }, 7000); }
+// Har N daqiqada "Donat qiling" e'loni (QR kod bilan)
 setInterval(() => { if (D.announceEveryMin > 0 && own?.supportUrl && Date.now() - lastAnn > D.announceEveryMin * 60000) {
   lastAnn = Date.now();
-  announce(`<div class="de">💚</div><div class="dh">DONAT QILING · DONATE</div><div class="ds">${esc(D.goalTitle || '')}</div><div class="dq"><b>${esc(own.supportUrl)}</b></div>`, 8000); } }, 5000);
+  announce(`<div class="de">💚</div><div class="dh">DONAT QILING · DONATE</div><div class="ds">${esc(D.goalTitle || '')}</div>` +
+    `<div class="qb">${qrSvg(donUrlFull())}</div><div class="ds">📱 QR kodni skanerlang · Scan the QR code</div><div class="dq"><b>${esc(own.supportUrl)}</b></div>`, 9000); } }, 5000);
 let lastAnn = Date.now();
 
 if (DEMO) { $('#demoTag').style.display = 'block'; }

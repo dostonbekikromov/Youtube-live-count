@@ -1,0 +1,37 @@
+name: Donatlar (Taps -> data/donations.json)
+
+# Taps tokeni GitHub Secret'da (TAPS_TOKEN), omborda yo'q. Har ~15 daqiqada ishga tushadi, ~13 daqiqa
+# Taps'ga ulanib turadi va yangi donat kelsa data/donations.json ga yozib push qiladi.
+# Server har 60 soniyada git pull qiladi, sahifa fayl'ni har 20 soniyada o'qiydi.
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: donations
+  cancel-in-progress: false
+
+jobs:
+  poll:
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Taps'dan donatlarni olish
+        env:
+          TAPS_TOKEN: ${{ secrets.TAPS_TOKEN }}
+          GIT_PUSH: '1'
+          LISTEN_MIN: '13'
+        run: |
+          if [ -z "$TAPS_TOKEN" ]; then
+            echo "::warning::TAPS_TOKEN secret qo'shilmagan"
+          else
+            node donations.mjs
+          fi

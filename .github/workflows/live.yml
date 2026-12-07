@@ -42,8 +42,9 @@ jobs:
       - name: Sayt papkasini yig'ish
         run: |
           mkdir -p _site/data
-          cp index.html _site/
+          cp index.html qr.js _site/
           cp data/channels.json data/donat.json _site/data/
+          [ -f data/donations.json ] && cp data/donations.json _site/data/ || true
           [ -f data/live.json ] && cp data/live.json _site/data/ || true
 
       - uses: actions/configure-pages@v5

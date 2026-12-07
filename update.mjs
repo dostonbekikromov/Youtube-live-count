@@ -93,6 +93,8 @@ if (oi && !oi.statistics?.hiddenSubscriberCount) {
   const t = track(ownId, Number(oi.statistics.subscriberCount));
   own.subs = t.est; own.rate = t.rate;
   own.name = own.name || oi.snippet?.title;
+  const th = oi.snippet?.thumbnails;
+  own.avatar = th?.medium?.url || th?.default?.url || own.avatar;   // kanal logotipi
 }
 
 const out = {
