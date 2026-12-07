@@ -16,6 +16,15 @@ GitHub (kod + sozlama)  ──git pull──►  Ubuntu server
 - `data/channels.json` — seed (zaxira ma'lumot) va `own` bo'limi: sizning kanalingiz, maqsad (`goal`), qo'llab-quvvatlash havolasi.
 - `data/live.json` — `update.mjs` hosil qiladi (TOP 50, `rate`, ichida baholash holati), git'ga tushmaydi.
 
+## Donat (maqsad paneli va "Rahmat" e'loni)
+
+- Pastdagi o'rta panel — donat maqsadi, bosqichlar va homiylar ro'yxati. Sozlamalar `data/donat.json`da (maqsad, boshlang'ich summa, qo'lda homiylar, bosqichlar, "Donat qiling" e'loni oralig'i).
+- Yangi donat kelganda butun ekranda "RAHMAT, ism!" e'loni chiqadi; maqsad bosqichiga yetilganda ham e'lon bo'ladi.
+- Donatlar Taps "Statistika" vidjetidan jonli (WebSocket) olinadi. **Token omborda saqlanmaydi**: sahifa manziliga `?taps=TOKEN` qo'shiladi. Serverda bu `/etc/livecount.env` ichidagi `PAGE_URL` (namuna `server/livecount.env.example`da).
+- Sahifa ochilganda Taps'dagi eski donatlar e'lonsiz yoziladi va jamiga qo'shilmaydi: ularni `data/donat.json` → `raised` ga qo'lda qo'shing. Faqat sahifa ochiq paytda kelgan donatlar jamiga qo'shiladi.
+- Ommaviy GitHub Pages manzilida token ko'rinib qoladi, shuning uchun Pages'da `?taps=` ishlatmang, donat bildirishnomasi faqat serverdagi efirda ishlasin.
+- Sinash: `?demo=1` — har 40 soniyada soxta donat.
+
 ## Serversiz variant: GitHub Pages
 
 `.github/workflows/live.yml` har ~10 daqiqada API'dan sonlarni yangilab, sahifani GitHub Pages'ga chiqaradi (server shart emas):

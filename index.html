@@ -68,7 +68,7 @@ html,body{height:100%;background:var(--bg);overflow:hidden;color:var(--txt);
 .num.flash{color:var(--green);transition:none}
 
 /* ---------- footer ---------- */
-#foot{height:130px;margin-top:10px;display:grid;grid-template-columns:1.25fr 1fr 220px;gap:14px}
+#foot{height:130px;margin-top:10px;display:grid;grid-template-columns:.95fr 1.25fr 200px;gap:14px}
 .box{border-radius:18px;background:var(--panel);border:1px solid var(--line);padding:14px 20px;display:flex;flex-direction:column;justify-content:center}
 .own{flex-direction:row;align-items:center;gap:18px;border-color:rgba(255,214,10,.55)}
 .own .logo{width:84px;height:84px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:900;font-size:28px;
@@ -81,9 +81,42 @@ html,body{height:100%;background:var(--bg);overflow:hidden;color:var(--txt);
 .own .goal{font-size:14px;color:var(--mut);margin-top:6px;font-weight:600}
 .bar{height:10px;border-radius:8px;background:rgba(255,255,255,.12);margin-top:5px;overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),#ff8a00);border-radius:8px;transition:width 1s}
-.sup .t{font-size:13px;font-weight:800;letter-spacing:1.5px;color:var(--mut)}
-.sup .u{font-size:30px;font-weight:900;color:var(--gold);margin-top:6px;word-break:break-all}
-.sup .s{font-size:15px;color:var(--mut);margin-top:6px}
+/* donat paneli */
+.sup{gap:7px;border-color:rgba(61,220,132,.45);background:linear-gradient(135deg,rgba(61,220,132,.13),rgba(255,214,10,.06)),var(--panel)}
+.sup .gh{display:flex;align-items:baseline;gap:14px}
+.sup .gt{font-size:15px;font-weight:800;letter-spacing:1px;color:var(--green);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sup .u{font-size:17px;font-weight:800;color:var(--gold);white-space:nowrap}
+.sup .gv{font-size:26px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sup .gv small{font-size:15px;color:var(--mut);font-weight:700}
+.sup .gb{height:20px;border-radius:10px;background:rgba(0,0,0,.4);position:relative;overflow:hidden}
+.sup .gb i{display:block;height:100%;width:4%;border-radius:10px;background:linear-gradient(90deg,#3ddc84,#00d4a8 60%,#ffd60a);transition:width 1.5s ease}
+.sup .gb em{position:absolute;inset:0;font-style:normal}
+.sup .gb em b{position:absolute;top:0;bottom:0;width:2px;background:rgba(255,255,255,.35)}
+.sup .gb em b.ok{background:rgba(255,255,255,.9)}
+.sup .gb span{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;font-weight:900;letter-spacing:1px;text-shadow:0 1px 3px #000}
+.sup .sw{height:28px;overflow:hidden;position:relative;white-space:nowrap}
+.sup .sr{display:inline-flex;gap:10px;position:absolute;left:0;top:0}
+.sup .sr.run{animation:marq var(--dur,30s) linear infinite}
+@keyframes marq{to{transform:translateX(-50%)}}
+.chip{padding:3px 12px;border-radius:20px;font-size:15px;font-weight:700;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);white-space:nowrap}
+.chip b{color:var(--gold);margin-left:8px}
+.chip.top{background:linear-gradient(135deg,rgba(255,214,10,.35),rgba(255,157,0,.18));border-color:rgba(255,214,10,.7)}
+/* katta e'lon (rahmat / maqsad / donat qiling) */
+#donthx{position:absolute;inset:0;z-index:17;pointer-events:none;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 50% 50%,rgba(20,160,90,.55),rgba(5,10,30,.88) 72%);opacity:0;transition:opacity .5s}
+#donthx.show{opacity:1}
+#donthx .bx{text-align:center;max-width:1600px;transform:scale(.5);transition:transform .8s cubic-bezier(.2,.9,.3,1.4)}
+#donthx.show .bx{transform:scale(1)}
+#donthx .de{font-size:110px}
+#donthx .dh{font-size:88px;font-weight:900;white-space:nowrap;background:linear-gradient(90deg,#e9fff1,#3ddc84,#00b36b);-webkit-background-clip:text;background-clip:text;color:transparent}
+#donthx .da{font-size:76px;font-weight:900;color:var(--gold);text-shadow:0 0 30px rgba(255,214,10,.6)}
+#donthx .ds{font-size:34px;font-weight:700;margin-top:6px}
+#donthx .dq{font-size:26px;font-weight:700;color:#c9f7dc;margin-top:18px}
+#donthx .dq b{color:var(--gold)}
+#board,#head,#ticker,#foot{transition:filter .5s}
+#stage.annon #board,#stage.annon #head,#stage.annon #ticker,#stage.annon #foot{filter:brightness(.4) blur(3px)}
+.cf{position:absolute;top:-30px;width:12px;height:18px;z-index:18;pointer-events:none;animation:cfall linear forwards}
+@keyframes cfall{to{transform:translateY(1150px) rotate(720deg)}}
 .clock{align-items:center;text-align:center}
 .clock .c{font-size:46px;font-weight:900;font-variant-numeric:tabular-nums}
 .clock small{font-size:12px;letter-spacing:1.5px;color:var(--mut);font-weight:700}
@@ -117,9 +150,10 @@ html,body{height:100%;background:var(--bg);overflow:hidden;color:var(--txt);
       </div>
     </div>
     <div class="box sup">
-      <div class="t" id="supT">KANAL RIVOJI UCHUN</div>
-      <div class="u" id="supU">—</div>
-      <div class="s">Qo'llab-quvvatlaganingiz uchun rahmat!</div>
+      <div class="gh"><div class="gt" id="supT">KANAL RIVOJI UCHUN</div><div class="u" id="supU"></div>
+        <div class="gv"><span id="dzRaised">0</span> <small>/ <span id="dzGoal">0</span> so'm</small></div></div>
+      <div class="gb"><i id="dzbar"></i><em id="dzticks"></em><span id="dzpct"></span></div>
+      <div class="sw"><div class="sr" id="dzsr"></div></div>
     </div>
     <div class="box clock">
       <small>TOSHKENT VAQTI</small>
@@ -127,6 +161,7 @@ html,body{height:100%;background:var(--bg);overflow:hidden;color:var(--txt);
       <div class="sync" id="sync">—</div>
     </div>
   </div>
+  <div id="donthx"></div>
   <div id="demoTag">DEMO — soxta harakat</div>
 </div>
 
@@ -224,7 +259,6 @@ function applySnapshot(j) {
     $('#ownName').textContent = own.name || '';
     $('#ownHandle').textContent = own.handle || '';
     $('#ownLogo').textContent = (own.name || 'SL').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
-    $('#supT').textContent = (own.supportText || 'Kanal rivoji uchun').toUpperCase();
     $('#supU').textContent = own.supportUrl || '';
   }
 }
@@ -238,6 +272,7 @@ async function sync() {
     if (!r.ok && !params.get('data') && DATA_URL === 'data/live.json') r = await get('data/channels.json');
     if (!r.ok) throw new Error(r.status);
     applySnapshot(await r.json());
+    loadDonat();
     lastSyncOk = Date.now(); syncFailed = false;
   } catch (e) { syncFailed = true; console.warn('sync xato', e); }
 }
@@ -346,6 +381,124 @@ function slowTick() {
     el.textContent = 'Keyingi sinxron: ' + left + ' s'; el.className = 'sync';
   }
 }
+
+/* ---------------- donat: maqsad paneli, "Rahmat" e'loni, Taps ulanishi ---------------- */
+// Taps tokeni omborda SAQLANMAYDI: sahifa manziliga ?taps=TOKEN qo'shiladi (serverdagi PAGE_URL ichida).
+const TAPS_TOKEN = params.get('taps') || '';
+const D = { goalTitle: '', goal: 0, raised: 0, supporters: [], milestones: [], announceEveryMin: 0 };
+let fresh = [];                 // shu sahifa ochilgandan keyin kelgan yangi donatlar [ism, summa]
+let donatLoaded = false, lastPct = null;
+const logKey = 'donLog';
+const seenLog = () => { try { return JSON.parse(localStorage.getItem(logKey) || '[]'); } catch { return []; } };
+const rememberLog = id => { try { const l = seenLog(); l.push(id); localStorage.setItem(logKey, JSON.stringify(l.slice(-400))); } catch {} };
+
+async function loadDonat() {
+  try {
+    const r = await fetch('data/donat.json?t=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) return;
+    Object.assign(D, await r.json());
+    donatLoaded = true; renderDz();
+  } catch (e) { /* donat.json yo'q bo'lsa panel faqat havolani ko'rsatadi */ }
+}
+const donTotal = () => (D.raised || 0) + fresh.reduce((s, f) => s + f[1], 0);
+function renderDz() {
+  if (!donatLoaded) return;
+  const raised = donTotal(), goal = D.goal || 1;
+  const pct = Math.min(100, raised / goal * 100);
+  $('#supT').innerHTML = '🎯 ' + esc(D.goalTitle || '');
+  $('#dzRaised').textContent = fmt(raised); $('#dzGoal').textContent = fmt(D.goal || 0);
+  $('#dzbar').style.width = Math.max(4, pct) + '%';
+  const next = (D.milestones || []).find(m => pct < m[0]);
+  $('#dzpct').textContent = `DONAT MAQSADI · GOAL — ${Math.floor(pct)}%` + (next ? ` · 🎯 keyingi: ${next[0]}%` : '');
+  $('#dzticks').innerHTML = (D.milestones || []).map(m => `<b style="left:${m[0]}%" class="${pct >= m[0] ? 'ok' : ''}"></b>`).join('');
+  // homiylar: ismlar bo'yicha yig'iladi
+  const map = new Map();
+  for (const [n, a] of [...(D.supporters || []), ...fresh]) map.set(n, (map.get(n) || 0) + a);
+  const top = [...map.entries()].sort((a, b) => b[1] - a[1]).slice(0, 20);
+  const chips = top.map(([n, a], i) => `<span class="chip${i < 3 ? ' top' : ''}">${i === 0 ? '👑 ' : '💚 '}${esc(n)}<b>${fmt(a)}</b></span>`).join('');
+  const sr = $('#dzsr');
+  if (sr.dataset.k !== chips) {
+    sr.dataset.k = chips; sr.classList.remove('run'); sr.innerHTML = chips;
+    if (sr.scrollWidth > sr.parentElement.clientWidth) {
+      sr.innerHTML = chips + chips;
+      sr.style.setProperty('--dur', Math.max(12, sr.scrollWidth / 2 / 45) + 's'); // ~45 px/s
+      sr.classList.add('run');
+    }
+  }
+  // maqsad bosqichi: birinchi chizishda e'lon qilinmaydi
+  if (lastPct != null) for (const m of D.milestones || []) if (lastPct < m[0] && pct >= m[0])
+    announce(`<div class="de">🎯🏆🎯</div><div class="dh">MAQSAD ${m[0]}% BAJARILDI!</div><div class="ds">${esc(m[1])}</div>`);
+  lastPct = pct;
+}
+
+// e'lonlar navbati (bir vaqtda bittadan)
+const annQ = []; let annBusy = false;
+function announce(html, ms = 9000) { annQ.push([html, ms]); nextAnn(); }
+function nextAnn() {
+  if (annBusy || !annQ.length) return;
+  annBusy = true;
+  const [html, ms] = annQ.shift(), el = $('#donthx');
+  el.innerHTML = '<div class="bx">' + html + '</div>';
+  $('#stage').classList.add('annon'); el.classList.add('show'); confetti(160);
+  setTimeout(() => { el.classList.remove('show'); $('#stage').classList.remove('annon');
+    setTimeout(() => { annBusy = false; nextAnn(); }, 700); }, ms);
+}
+function confetti(n) {
+  const st = $('#stage'), cols = ['#3ddc84', '#ffd60a', '#5b8cff', '#ff5d6c', '#fff'];
+  for (let i = 0; i < n; i++) {
+    const p = document.createElement('i'); p.className = 'cf';
+    p.style.left = Math.random() * 100 + '%'; p.style.background = cols[i % cols.length];
+    p.style.animationDuration = (3 + Math.random() * 3) + 's'; p.style.animationDelay = Math.random() * 1.2 + 's';
+    st.appendChild(p); setTimeout(() => p.remove(), 7500);
+  }
+}
+function newDonation(name, amount) {
+  fresh.push([name, amount]); renderDz();
+  announce(`<div class="de">💚🎉💚</div><div class="dh">RAHMAT, ${esc(name)}!</div><div class="da">+${fmt(amount)} so'm</div>` +
+    `<div class="ds">Donat uchun katta rahmat! · Thank you for the donation!</div>` +
+    (own?.supportUrl ? `<div class="dq">Siz ham qo'llab-quvvatlang · Support too: <b>${esc(own.supportUrl)}</b></div>` : ''));
+}
+
+// Taps "Statistika" vidjeti: SignalR (JSON) WebSocket, faqat o'qiladi
+let firstTaps = true;
+function connectTaps() {
+  if (!TAPS_TOKEN) return;
+  const RS = '\x1e'; let ws, ping;
+  const retry = ms => { clearInterval(ping); setTimeout(connectTaps, ms); };
+  try { ws = new WebSocket('wss://api.taps.so/widgets?token=' + encodeURIComponent(TAPS_TOKEN)); } catch { return retry(10000); }
+  ws.onopen = () => { ws.send('{"protocol":"json","version":1}' + RS); ping = setInterval(() => ws.readyState === 1 && ws.send('{"type":6}' + RS), 15000); };
+  ws.onmessage = ev => {
+    for (const part of String(ev.data).split(RS).filter(Boolean)) {
+      let m; try { m = JSON.parse(part); } catch { continue; }
+      if (m.type === 7) { console.warn('Taps yopdi:', m.error); ws.close(); return retry(60000); }
+      if (m.type === 1 && m.target === 'statistics-refresh') handleItems(m.arguments?.[0]?.items || []);
+    }
+  };
+  ws.onclose = () => retry(10000);
+  ws.onerror = () => { try { ws.close(); } catch {} };
+}
+function handleItems(items) {
+  const seen = new Set(seenLog());
+  for (const it of [...items].reverse()) {            // eskisidan yangisiga
+    if (!it.donationId) continue;
+    const key = 't:' + it.donationId;
+    if (seen.has(key)) continue;
+    seen.add(key); rememberLog(key);
+    const name = it.isAnonymous ? 'Anonim' : (it.name || 'Anonim');
+    if (firstTaps) continue;                          // birinchi yuklanishdagi eski donatlar e'lonsiz yoziladi
+    newDonation(name, Number(it.amount) || 0);
+  }
+  firstTaps = false;
+}
+connectTaps();
+// Demo: soxta donat (token kerak emas)
+if (DEMO) { const names = ['Aziz', 'Madina', 'Sardor', 'Anonim']; let k = 0;
+  setTimeout(function f() { newDonation(names[k++ % 4], 10000 + (k * 7000)); setTimeout(f, 40000); }, 7000); }
+// Har N daqiqada "Donat qiling" e'loni
+setInterval(() => { if (D.announceEveryMin > 0 && own?.supportUrl && Date.now() - lastAnn > D.announceEveryMin * 60000) {
+  lastAnn = Date.now();
+  announce(`<div class="de">💚</div><div class="dh">DONAT QILING · DONATE</div><div class="ds">${esc(D.goalTitle || '')}</div><div class="dq"><b>${esc(own.supportUrl)}</b></div>`, 8000); } }, 5000);
+let lastAnn = Date.now();
 
 if (DEMO) { $('#demoTag').style.display = 'block'; }
 sync().then(() => { setInterval(sync, SYNC_MS); });
