@@ -9,5 +9,7 @@
     [75, "Yangi musiqa uslublari · New music styles"],
     [100, "Yangi live: MrBeast vs T-Series · New live: MrBeast vs T-Series"]
   ],
-  "announceEveryMin": 10
+  "announceEveryMin": 10,
+  "promoMin": 20000,
+  "promo": []
 }
