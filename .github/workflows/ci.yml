@@ -1,0 +1,56 @@
+name: CI va production
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: promote
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: JSON fayllar
+        run: |
+          for f in data/*.json; do
+            node -e "JSON.parse(require('fs').readFileSync('$f','utf8'))" && echo "OK $f"
+          done
+
+      - name: JS sintaksis
+        run: node --check update.mjs && node --check serve.mjs
+
+      - name: index.html ichidagi skriptlar
+        run: |
+          node -e '
+          const h = require("fs").readFileSync("index.html", "utf8");
+          const s = [...h.matchAll(/<script(?![^>]*src)[^>]*>([\s\S]*?)<\/script>/g)].map(m => m[1]);
+          s.forEach((c, i) => { try { new Function(c) } catch (e) { console.error("skript", i, e.message); process.exit(1) } });
+          console.log(s.length, "ta skript OK");'
+
+      - name: Shell skriptlar
+        run: bash -n server/*.sh
+
+      - name: Soxta API bilan sinov
+        run: node test/mock-api.mjs
+
+  promote:
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: production branch'ini yangilash
+        run: git push origin HEAD:refs/heads/production
