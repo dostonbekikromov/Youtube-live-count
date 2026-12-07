@@ -1,0 +1,53 @@
+# YouTube Top 50 — jonli obunachilar soni
+
+Bitta sahifali (`index.html`) jonli reyting. Serverda Chrome + ffmpeg orqali YouTube'ga 24/7 efir bo'lib uzatiladi, kompyuter o'chiq bo'lsa ham ishlaydi.
+
+## Qanday ishlaydi
+
+```
+GitHub (kod + sozlama)  ──git pull──►  Ubuntu server
+                                         ├ livecount-data : har 60 s git pull + node update.mjs → data/live.json
+                                         ├ livecount-web  : serve.mjs (127.0.0.1:5173)
+                                         └ livecount      : Chrome (kiosk) → ffmpeg → YouTube RTMP
+```
+
+- Sonlar **YouTube Data API v3** dan olinadi. API 1000 dan katta sonlarni 3 ta muhim raqamgacha yaxlitlaydi, shuning uchun sahifa o'sish tezligini (`rate`) o'zgarishlardan baholab, raqamlarni silliq o'stiradi. Bu taxminiy jonli ko'rinish, aniq hisoblagich emas.
+- `data/candidates.json` — nomzod kanallar (UC… ID). Eng kattalari orasidan TOP 50 avtomatik tanlanadi.
+- `data/channels.json` — seed (zaxira ma'lumot) va `own` bo'limi: sizning kanalingiz, maqsad (`goal`), qo'llab-quvvatlash havolasi.
+- `data/live.json` — serverda hosil bo'ladi, git'ga tushmaydi.
+
+## Uydan yoki ishxonadan boshqarish
+
+Boshqarish bitta joyda — shu GitHub ombori. Istalgan kompyuterdan (yoki github.com saytida, qalam tugmasi bilan) o'zgartirib commit qiling, server 1–2 daqiqada o'zi oladi. Qayta ishga tushirish kerak emas.
+
+| Nima | Qayerda |
+|---|---|
+| Nomzod kanal qo'shish/olib tashlash | `data/candidates.json` |
+| Maqsad, havola, o'z kanal | `data/channels.json` → `own` |
+| Ko'rinish/kod | `index.html` |
+| API va efir kalitlari | **faqat** serverda `/etc/livecount.env` (git'da yo'q) |
+
+Serverga SSH orqali kirib: `sudo systemctl restart livecount` (efirni qayta yoqish), `sudo journalctl -u livecount -f` (log).
+
+## Serverni o'rnatish (bir marta)
+
+1. Google Cloud Console'da **YouTube Data API v3** ni yoqib, API kalit oling.
+2. YouTube Studio → Efir → oqim kaliti (Stream key).
+3. Serverda:
+```
+git clone https://github.com/dostonbekikromov/Youtube-live-count.git
+sudo bash Youtube-live-count/server/setup.sh
+sudo nano /etc/livecount.env          # YT_API_KEY va STREAM_KEY
+sudo systemctl start livecount-data livecount
+```
+
+## Mahalliy sinash (Windows/Mac)
+
+```
+node serve.mjs
+```
+`http://localhost:5173/` — oddiy rejim. `?demo=1` — sun'iy o'sish (efirga qo'ymang). `YT_API_KEY` o'rnatib `node update.mjs` ishga tushirsangiz `data/live.json` yangilanadi.
+
+## Maxfiylik
+
+API kalit va stream key'ni omborga **qo'ymang**. Ular faqat serverdagi `/etc/livecount.env` da turadi. Kalit ommaviy bo'lib qolsa, Google Cloud va YouTube Studio'da darhol yangisini yarating.

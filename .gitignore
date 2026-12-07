@@ -1,0 +1,6 @@
+.env
+*.key
+node_modules/
+data/.state.json
+data/live.json
+data/live.json.tmp
