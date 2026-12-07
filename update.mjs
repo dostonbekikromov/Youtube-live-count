@@ -32,11 +32,17 @@ if (!old && process.env.PRIOR_URL) {
 const state = old?.state || {};
 const prev = Object.fromEntries((old?.channels || seed.channels || []).map(c => [c.id, c]));
 const now = Date.now();
+// Boshlang'ich (taxminiy) o'sish tezligi: kuniga nechta obunachi. O'lchangan tezlik paydo bo'lguncha ishlatiladi.
+const priors = await readJson(path.join(dataDir, 'rates.json')).catch(() => ({}));
+// API 1000+ sonni 3 ta muhim raqamgacha pastga yaxlitlaydi: bitta "zinapoya" balandligi
+const stepOf = n => n < 1000 ? 1 : Math.pow(10, String(Math.floor(n)).length - 3);
 
-// API: 50 tadan ketma-ket
+// API: 50 tadan ketma-ket (o'z kanalimiz ham shu so'rovga qo'shiladi)
+const ownId = seed.own?.id;
+const allIds = ownId ? [...cand, ownId] : cand;
 const stats = {};
-for (let i = 0; i < cand.length; i += 50) {
-  const ids = cand.slice(i, i + 50).join(',');
+for (let i = 0; i < allIds.length; i += 50) {
+  const ids = allIds.slice(i, i + 50).join(',');
   const res = await fetch(`${API}/channels?part=statistics,snippet&id=${ids}&key=${key}`);
   if (!res.ok) {
     // Xato matnida kalit bo'lmasligi uchun faqat kod va qisqa xabar
@@ -48,10 +54,10 @@ for (let i = 0; i < cand.length; i += 50) {
 
 let changed = 0;
 const list = [];
-for (const id of cand) {
-  const it = stats[id];
-  if (!it || it.statistics?.hiddenSubscriberCount) continue;
-  const subs = Number(it.statistics.subscriberCount);
+// Bitta kanal uchun: holatni yangilaydi va hozirgi TAXMINIY haqiqiy sonni (est) hamda tezlikni qaytaradi.
+// est = zinapoya o'zgargan paytdagi son + tezlik * o'tgan vaqt (keyingi zinapoyadan oshmaydi).
+function track(id, subs) {
+  const step = stepOf(subs);
   const st = state[id] || (state[id] = { subs, t: now, rate: prev[id]?.rate || 0, anchored: false });
   if (subs !== st.subs) {
     changed++;
@@ -61,18 +67,38 @@ for (const id of cand) {
     }
     st.subs = subs; st.t = now; st.anchored = true; // endi zinapoya chegarasida turibmiz
   }
+  const prior = (priors[id] || 0) / 86400;                // kuniga -> soniyasiga
+  const rate = st.rate > 0 ? st.rate : prior;
+  // Zinapoya aniq chegarada turgan bo'lsa (anchored) — son subs ga teng; bo'lmasa — zinapoya o'rtasi
+  const v0 = st.anchored ? st.subs : st.subs + step / 2;
+  const est = Math.min(v0 + rate * Math.max(0, now - st.t) / 1000, st.subs + step - 1);
+  return { est: Math.round(est), rate: Math.round(rate * 1000) / 1000 };
+}
+for (const id of cand) {
+  const it = stats[id];
+  if (!it || it.statistics?.hiddenSubscriberCount) continue;
+  const subs = Number(it.statistics.subscriberCount);
+  const { est, rate } = track(id, subs);
   list.push({
-    id, name: it.snippet?.title || id, subs,
-    rate: Math.round((st.rate || 0) * 1000) / 1000,
+    id, name: it.snippet?.title || id, subs: est, api: subs, rate,
     avatar: it.snippet?.thumbnails?.default?.url || prev[id]?.avatar,
   });
 }
 if (list.length < 10) { console.error(`Juda kam kanal qaytdi (${list.length}), yozilmadi`); process.exit(1); }
 
+// O'z kanal: API'dan jonli son (kanal kichik — son deyarli aniq)
+const own = { ...seed.own };
+const oi = ownId && stats[ownId];
+if (oi && !oi.statistics?.hiddenSubscriberCount) {
+  const t = track(ownId, Number(oi.statistics.subscriberCount));
+  own.subs = t.est; own.rate = t.rate;
+  own.name = own.name || oi.snippet?.title;
+}
+
 const out = {
   updated: new Date(now).toISOString(),
-  source: 'YouTube Data API v3 (3 ta muhim raqamgacha yaxlitlangan)',
-  own: seed.own,
+  source: 'YouTube Data API v3 (3 ta muhim raqamgacha yaxlitlangan; oraliq qiymatlar taxminiy)',
+  own,
   channels: list.sort((a, b) => b.subs - a.subs).slice(0, 50),
   state,
 };

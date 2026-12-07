@@ -29,7 +29,7 @@ html,body{height:100%;background:var(--bg);overflow:hidden;color:var(--txt);
 .title h1{font-size:46px;font-weight:900;letter-spacing:.5px;white-space:nowrap}
 .title h1 b{color:var(--gold)}
 .title p{color:var(--mut);font-size:18px;margin-top:4px}
-.stat{min-width:230px;padding:10px 18px;border-radius:14px;background:rgba(5,8,40,.7);border:1px solid var(--line);text-align:center}
+.stat{flex:none;min-width:300px;white-space:nowrap;padding:10px 18px;border-radius:14px;background:rgba(5,8,40,.7);border:1px solid var(--line);text-align:center}
 .stat small{display:block;font-size:12px;letter-spacing:1.5px;color:var(--mut);font-weight:700;text-transform:uppercase}
 .stat strong{display:block;font-size:30px;font-weight:900;font-variant-numeric:tabular-nums;margin-top:2px}
 .stat.gold strong{color:var(--gold)}
@@ -138,7 +138,6 @@ html,body{height:100%;background:var(--bg);overflow:hidden;color:var(--txt);
       <p id="subtitle">Dunyodagi eng katta kanallar · real vaqt reytingi</p>
     </div>
     <div class="stat gold"><small>Top 50 jami</small><strong id="total">—</strong></div>
-    <div class="stat"><small>Ma'lumot vaqti</small><strong id="dataTime">—</strong></div>
   </div>
   <div id="ticker"><span class="tag">KURASH</span><span id="tickerText">Ma'lumot yuklanmoqda…</span><span id="promo"></span></div>
   <div id="board"></div>
@@ -377,8 +376,6 @@ function slowTick() {
   const now = new Date();
   $('#clock').textContent = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Tashkent', hour12: false,
     hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(now);
-  if (meta.updated) $('#dataTime').textContent = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Tashkent', hour12: false,
-    day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).format(new Date(meta.updated));
   const el = $('#sync');
   if (syncFailed) { el.textContent = 'Aloqa yo\'q — oxirgi ma\'lumot'; el.className = 'sync bad'; }
   else {
@@ -411,7 +408,10 @@ function renderPromo(now) {
   el.style.display = 'block';
   el.innerHTML = `📺 HOMIY KANAL · SPONSOR: <b>${esc(p[0])}</b>` + (p[2] ? `<small>${esc(p[2])}</small>` : '') + `<small>${left} soat</small>`;
 }
-let fresh = [];                 // shu sahifa ochilgandan keyin kelgan yangi donatlar [ism, summa]
+// Yangi donatlar [ism, summa]; localStorage'da saqlanadi — sahifa qayta yuklansa (yangi versiya) jami yo'qolmaydi
+let fresh = [];
+try { fresh = JSON.parse(localStorage.getItem('donFresh') || '[]'); } catch {}
+const saveFresh = () => { if (!DEMO) try { localStorage.setItem('donFresh', JSON.stringify(fresh.slice(-500))); } catch {} };
 let donatLoaded = false, lastPct = null;
 const logKey = 'donLog';
 const seenLog = () => { try { return JSON.parse(localStorage.getItem(logKey) || '[]'); } catch { return []; } };
@@ -478,7 +478,7 @@ function confetti(n) {
   }
 }
 function newDonation(name, amount) {
-  fresh.push([name, amount]); renderDz();
+  fresh.push([name, amount]); saveFresh(); renderDz();
   const isPromo = /^@\S+/.test(name) && amount >= (D.promoMin || 20000);
   if (isPromo) {
     livePromos = livePromos.filter(p => p[0] !== name && p[1] > Date.now());
