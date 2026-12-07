@@ -3,6 +3,10 @@
 # Kerak: Node.js, git, gh (GitHub'ga kirilgan) va loyiha papkasida .env (TAPS_TOKEN=...; git'ga kirmaydi).
 # Ishga tushirish: local\DONAT-YOQISH.bat  (Windows boshlanganda o'zi yonishi uchun Startup yorlig'i bor).
 $ErrorActionPreference = 'Continue'
+# Faqat bitta nusxa ishlasin
+$created = $false
+$mutex = New-Object System.Threading.Mutex($true, 'Global\YoutubeLiveCountDonat', [ref]$created)
+if (-not $created) { exit 0 }
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
 $log = Join-Path $PSScriptRoot 'donat-kuzatuvchi.log'
