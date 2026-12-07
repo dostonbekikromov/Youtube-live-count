@@ -40,7 +40,11 @@ html,body{height:100%;background:var(--bg);overflow:hidden;color:var(--txt);
   font-size:21px;font-weight:700;white-space:nowrap;overflow:hidden}
 #ticker .tag{background:var(--gold);color:#111;border-radius:8px;padding:2px 12px;font-weight:900;font-size:16px;letter-spacing:1px}
 #ticker span.v{color:var(--gold)}
-#tickerText{transition:opacity .4s}
+#tickerText{transition:opacity .4s;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#promo{display:none;flex:none;max-width:620px;overflow:hidden;text-overflow:ellipsis;padding:2px 14px;border-radius:10px;font-size:19px;font-weight:800;
+  background:rgba(61,220,132,.16);border:1px solid rgba(61,220,132,.6);color:#eafff2}
+#promo b{color:var(--gold)} #promo small{color:var(--mut);font-weight:700;margin-left:6px}
+#donthx .dp{display:inline-block;margin-top:14px;font-size:30px;font-weight:800;padding:10px 22px;border-radius:16px;background:rgba(61,220,132,.18);border:2px solid #3ddc84}
 
 /* ---------- board ---------- */
 #board{position:relative;height:712px;margin-top:10px}
@@ -136,7 +140,7 @@ html,body{height:100%;background:var(--bg);overflow:hidden;color:var(--txt);
     <div class="stat gold"><small>Top 50 jami</small><strong id="total">—</strong></div>
     <div class="stat"><small>Ma'lumot vaqti</small><strong id="dataTime">—</strong></div>
   </div>
-  <div id="ticker"><span class="tag">KURASH</span><span id="tickerText">Ma'lumot yuklanmoqda…</span></div>
+  <div id="ticker"><span class="tag">KURASH</span><span id="tickerText">Ma'lumot yuklanmoqda…</span><span id="promo"></span></div>
   <div id="board"></div>
   <div id="foot">
     <div class="box own">
@@ -369,6 +373,7 @@ function tick() {
 }
 
 function slowTick() {
+  renderPromo(Date.now());
   const now = new Date();
   $('#clock').textContent = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Tashkent', hour12: false,
     hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(now);
@@ -385,7 +390,27 @@ function slowTick() {
 /* ---------------- donat: maqsad paneli, "Rahmat" e'loni, Taps ulanishi ---------------- */
 // Taps tokeni omborda SAQLANMAYDI: sahifa manziliga ?taps=TOKEN qo'shiladi (serverdagi PAGE_URL ichida).
 const TAPS_TOKEN = params.get('taps') || '';
-const D = { goalTitle: '', goal: 0, raised: 0, supporters: [], milestones: [], announceEveryMin: 0 };
+const D = { goalTitle: '', goal: 0, raised: 0, supporters: [], milestones: [], announceEveryMin: 0, promoMin: 20000, promo: [] };
+// Homiy kanal: "@kanal" nomi bilan promoMin yoki undan ko'p donat qilgan kanal 24 soat ekranda turadi.
+// Qo'lda qo'shish (data/donat.json → promo): ["@kanal", "2026-12-05 14:00" (Toshkent vaqti), "Homiy ismi"]
+const PROMO_MS = 24 * 3600 * 1000;
+const loadPromos = () => { try { return JSON.parse(localStorage.getItem('promoLive') || '[]'); } catch { return []; } };
+let livePromos = loadPromos();
+function activePromos(now) {
+  const manual = (D.promo || []).map(([h, t, by]) => {
+    const s = Date.parse(String(t).replace(' ', 'T') + ':00+05:00');
+    return [h, s + PROMO_MS, by || '', s];
+  }).filter(p => p[3] <= now && now < p[1]);
+  return [...manual, ...livePromos.filter(p => p[1] > now)];
+}
+function renderPromo(now) {
+  const list = activePromos(now), el = $('#promo');
+  if (!list.length) { el.style.display = 'none'; return; }
+  const p = list[Math.floor(now / 8000) % list.length];
+  const left = Math.max(1, Math.ceil((p[1] - now) / 3600000));
+  el.style.display = 'block';
+  el.innerHTML = `📺 HOMIY KANAL · SPONSOR: <b>${esc(p[0])}</b>` + (p[2] ? `<small>${esc(p[2])}</small>` : '') + `<small>${left} soat</small>`;
+}
 let fresh = [];                 // shu sahifa ochilgandan keyin kelgan yangi donatlar [ism, summa]
 let donatLoaded = false, lastPct = null;
 const logKey = 'donLog';
@@ -454,8 +479,16 @@ function confetti(n) {
 }
 function newDonation(name, amount) {
   fresh.push([name, amount]); renderDz();
+  const isPromo = /^@\S+/.test(name) && amount >= (D.promoMin || 20000);
+  if (isPromo) {
+    livePromos = livePromos.filter(p => p[0] !== name && p[1] > Date.now());
+    livePromos.push([name, Date.now() + PROMO_MS, '']);
+    if (!DEMO) try { localStorage.setItem('promoLive', JSON.stringify(livePromos)); } catch {}
+    renderPromo(Date.now());
+  }
   announce(`<div class="de">💚🎉💚</div><div class="dh">RAHMAT, ${esc(name)}!</div><div class="da">+${fmt(amount)} so'm</div>` +
     `<div class="ds">Donat uchun katta rahmat! · Thank you for the donation!</div>` +
+    (isPromo ? `<div class="dp">📺 Kanalingiz 24 soat ekranda! · Your channel is on screen for 24h!</div>` : '') +
     (own?.supportUrl ? `<div class="dq">Siz ham qo'llab-quvvatlang · Support too: <b>${esc(own.supportUrl)}</b></div>` : ''));
 }
 
@@ -492,7 +525,7 @@ function handleItems(items) {
 }
 connectTaps();
 // Demo: soxta donat (token kerak emas)
-if (DEMO) { const names = ['Aziz', 'Madina', 'Sardor', 'Anonim']; let k = 0;
+if (DEMO) { const names = ['Aziz', 'Madina', '@DemoKanal', 'Anonim']; let k = 0;
   setTimeout(function f() { newDonation(names[k++ % 4], 10000 + (k * 7000)); setTimeout(f, 40000); }, 7000); }
 // Har N daqiqada "Donat qiling" e'loni
 setInterval(() => { if (D.announceEveryMin > 0 && own?.supportUrl && Date.now() - lastAnn > D.announceEveryMin * 60000) {
