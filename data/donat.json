@@ -1,0 +1,13 @@
+{
+  "goalTitle": "Kanal rivoji uchun · For channel growth",
+  "goal": 500000,
+  "raised": 5000,
+  "supporters": [["Anonim", 5000]],
+  "milestones": [
+    [25, "Yangi vizual effektlar · New visual effects"],
+    [50, "Top 100 rejimi · Top 100 mode"],
+    [75, "Yangi musiqa uslublari · New music styles"],
+    [100, "Yangi live: MrBeast vs T-Series · New live: MrBeast vs T-Series"]
+  ],
+  "announceEveryMin": 10
+}
