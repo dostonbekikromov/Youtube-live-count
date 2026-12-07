@@ -11,7 +11,7 @@ $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
 $log = Join-Path $PSScriptRoot 'donat-kuzatuvchi.log'
 $env:GIT_PUSH = '1'
-$env:LISTEN_MIN = '100000'
+$env:LISTEN_MIN = '720'   # 12 soat (Node'da setTimeout 24 kundan oshmasin); tugagach sikl qayta ulanadi
 while ($true) {
   "$(Get-Date -Format s) node donations.mjs boshlandi" | Add-Content $log
   node donations.mjs *>> $log
