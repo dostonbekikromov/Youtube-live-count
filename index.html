@@ -53,7 +53,7 @@ html,body{height:100%;background:var(--bg);overflow:hidden;color:var(--txt);
 #ticker{height:44px;margin-top:10px;border-radius:12px;display:flex;align-items:center;gap:14px;padding:0 20px;
   background:linear-gradient(90deg,rgba(255,214,10,.14),rgba(91,140,255,.10));border:1px solid rgba(255,214,10,.35);
   font-size:21px;font-weight:700;white-space:nowrap;overflow:hidden}
-#ticker .tag{background:var(--gold);color:#111;border-radius:8px;padding:2px 12px;font-weight:900;font-size:16px;letter-spacing:1px}
+#ticker .tag{transition:opacity .35s;white-space:nowrap;flex:none;background:var(--gold);color:#111;border-radius:8px;padding:2px 12px;font-weight:900;font-size:16px;letter-spacing:1px}
 #ticker span.v{color:var(--gold)}
 #tickerText{transition:opacity .4s;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
 #promo{display:none;flex:none;max-width:620px;overflow:hidden;text-overflow:ellipsis;padding:2px 14px;border-radius:10px;font-size:19px;font-weight:800;
@@ -161,7 +161,7 @@ html,body{height:100%;background:var(--bg);overflow:hidden;color:var(--txt);
     </div>
     <div class="stat gold"><small>Top 50 jami · total</small><strong id="total">—</strong></div>
   </div>
-  <div id="ticker"><span class="tag">KURASH · BATTLE</span><span id="tickerText">Ma'lumot yuklanmoqda…</span><span id="promo"></span></div>
+  <div id="ticker"><span class="tag">⚔ KURASH · BATTLE</span><span id="tickerText">Ma'lumot yuklanmoqda…</span><span id="promo"></span></div>
   <div id="board"></div>
   <div id="foot">
     <div class="box own">
@@ -329,30 +329,46 @@ function etaText(sec) {
   if (sec < 86400 * 365 * 3) return Math.round(sec / 86400) + ' kun · days';
   return '';
 }
-let battleDraw = 0;
+// Pastki yo'l: har 8 soniyada almashadigan qiziqarli xabarlar (kurash, tezlik, yetakchi, obuna/like/donat chaqiruvi ...)
+let tkIdx = -1, tkAt = 0, tkDraw = 0, tkKind = -1;
+const V = s => '<span class="v">' + s + '</span>';
+const tickerSlides = [
+  /* 0 kurash */ s => { if (s.length < 2) return null; const pairs = [];
+    for (let i = 0; i < s.length - 1; i++) pairs.push({ i, ratio: (s[i].shown - s[i + 1].shown) / Math.max(s[i].shown, 1) });
+    pairs.sort((x, y) => x.ratio - y.ratio); const top3 = pairs.slice(0, 3).map(p => p.i), i = top3[Math.floor(Date.now() / 24000) % top3.length];
+    const x = s[i], y = s[i + 1], gap = x.shown - y.shown, cl = y.rate - x.rate, eta = cl > 0 ? etaText(gap / cl) : '';
+    return ['⚔ KURASH · BATTLE', '#' + (i + 1) + ' ' + V(esc(x.name)) + ' ⚔ #' + (i + 2) + ' ' + V(esc(y.name)) + ' — farq · gap ' + V(fmt(gap)) + (eta ? ' · quvib o\'tishi · overtakes in ≈ ' + V(eta) : '')]; },
+  /* 1 eng tez */ s => { const c = [...chans].sort((p, q) => q.rate - p.rate)[0]; if (!c || !(c.rate > 0)) return null;
+    return ['🚀 ENG TEZ · FASTEST', V(esc(c.name)) + ' — soatiga · per hour ≈ +' + V(fmt(c.rate * 3600)) + ' obunachi · subscribers']; },
+  /* 2 yetakchi */ s => { if (s.length < 2) return null; return ['👑 №1', V(esc(s[0].name)) + ' — ' + V(fmt(s[0].shown)) + ' · ' + esc(s[1].name) + ' dan ' + V(fmt(s[0].shown - s[1].shown)) + ' oldinda · ahead']; },
+  /* 3 obuna */ s => own ? ['🔔 OBUNA · SUBSCRIBE', V(esc(own.name || '')) + ' — poygani kuzatish uchun obuna bo\'ling · Subscribe to follow the race 🔔'] : null,
+  /* 4 jami o'sish */ s => { const t = chans.reduce((x, c) => x + c.rate, 0); if (!(t > 0)) return null;
+    return ['🌍 TOP ' + s.length, 'Hozir har soniyada · every second ≈ +' + V(t.toFixed(0)) + ' yangi obunachi · new subscribers (jami · total ' + fmt(s.reduce((x, c) => x + c.shown, 0)) + ')']; },
+  /* 5 like */ s => ['👍 LIKE', 'Efir yoqdimi? Like bosing · Enjoying the live? Hit ' + V('LIKE') + ' 👍 va do\'stlarga ulashing · and share it'],
+  /* 6 tomoshabin */ s => { if (!(evViewers > 0) && !(evLikes > 0)) return null;
+    return ['👀 EFIRDA · LIVE', (evViewers > 0 ? 'Hozir · now ' + V(fmt(evViewers)) + ' tomoshabin · viewers' : '') + (evViewers > 0 && evLikes > 0 ? ' · ' : '') + (evLikes > 0 ? V(fmt(evLikes)) + ' 👍' : '')]; },
+  /* 7 donat */ s => { if (!donatLoaded || !D.goal) return null; const p = Math.min(100, donTotal() / D.goal * 100);
+    return ['💚 DONAT · DONATE', esc(D.goalTitle || '') + ' — ' + V(p < 10 ? p.toFixed(1) : Math.floor(p)) + '% · ' + (own?.supportUrl ? 'QR yoki · or ' + V(esc(own.supportUrl)) : '')]; },
+  /* 8 so'nggi soatlar */ s => { const t = [...chans].map(c => [c, gained(c)]).sort((p, q) => q[1] - p[1])[0]; if (!t || !(t[1] > 0)) return null;
+    return ['📈 SO\'NGGI ' + hrsAgo() + ' SOAT · LAST ' + hrsAgo() + 'H', V(esc(t[0].name)) + ' eng ko\'p qo\'shdi · gained most: +' + V(fmt(t[1]))]; },
+  /* 9 maqsad */ s => { if (!own || !own.goal) return null; const o = ownNow(); if (o >= own.goal) return null;
+    return ['🎯 MAQSAD · GOAL', V(esc(own.name || '')) + ' ' + V(fmt(o)) + ' / ' + fmt(own.goal) + ' — yana · only ' + V(fmt(own.goal - o)) + ' obuna kerak · subs to go']; },
+];
 function updateBattle(sorted, now) {
   if (sorted.length < 2) return;
-  if (now - battleAt > 6000 || !battle.length) {
-    battleAt = now;
-    const pairs = [];
-    for (let i = 0; i < sorted.length - 1; i++) {
-      const gap = sorted[i].shown - sorted[i + 1].shown;
-      pairs.push({ i, gap, ratio: gap / Math.max(sorted[i].shown, 1) });
-    }
-    pairs.sort((a, b) => a.ratio - b.ratio);
-    battle = pairs.slice(0, 3).map(p => p.i);
-    battleIdx = (battleIdx + 1) % battle.length;
+  if (now - tkDraw < 1000) return; tkDraw = now;
+  const el = $('#tickerText'), tag = $('#ticker .tag');
+  if (now - tkAt > 8000 || tkIdx < 0) {                    // keyingi mavjud xabarga o'tish (silliq so'nish bilan)
+    for (let k = 1; k <= tickerSlides.length; k++) { const j = (tkIdx + k + tickerSlides.length) % tickerSlides.length;
+      let r = null; try { r = tickerSlides[j](sorted); } catch {}
+      if (r) { tkIdx = j; break; } }
+    tkAt = now; el.style.opacity = 0; tag.style.opacity = 0;
+    setTimeout(() => { el.style.opacity = 1; tag.style.opacity = 1; }, 380);
   }
-  const i = battle[battleIdx] ?? 0;
-  const a = sorted[i], b = sorted[i + 1];
-  if (!a || !b) return;
-  if (now - battleDraw < 1000) return; battleDraw = now;
-  const gap = a.shown - b.shown;
-  const closing = b.rate - a.rate;
-  const eta = closing > 0 ? etaText(gap / closing) : '';
-  $('#tickerText').innerHTML =
-    `#${i + 1} <span class="v">${esc(a.name)}</span> ⚔ #${i + 2} <span class="v">${esc(b.name)}</span> — farq · gap <span class="v">${fmt(gap)}</span>` +
-    (eta ? ` · quvib o'tishi · overtakes in ≈ <span class="v">${eta}</span>` : '');
+  let r = null; try { r = tickerSlides[tkIdx](sorted); } catch {}
+  if (!r) { tkAt = 0; return; }
+  const draw = () => { if (tag.textContent !== r[0]) tag.textContent = r[0]; el.innerHTML = r[1]; };
+  if (el.style.opacity === '0') setTimeout(draw, 360); else draw();
 }
 const esc = s => String(s).replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
 
