@@ -579,6 +579,48 @@ setInterval(() => { if (D.announceEveryMin > 0 && own?.supportUrl && Date.now() 
     `<div class="qb">${qrSvg(donUrlFull())}</div><div class="ds">📱 QR kodni skanerlang · Scan the QR code</div><div class="dq"><b>${esc(own.supportUrl)}</b></div>`, 9000); } }, 5000);
 let lastAnn = Date.now();
 
+// Har ~3 daqiqada aylanib turuvchi statistik kartalar (haqiqiy ma'lumotdan): obuna va donatga undaydi
+const STAT_EVERY_MS = 180000; let lastStat = Date.now() - STAT_EVERY_MS + 45000, statK = 0;
+const ownNow = () => own ? Math.floor(own.base + own.rate * Math.min((Date.now() - own.baseT) / 1000, MAX_EXTRAP_S)) : 0;
+const statCards = [
+  () => { if (!own) return null; const o = ownNow(), g = own.goal || 0;
+    return `<div class="de">🔔▶️🔔</div><div class="dh">OBUNA BO'LING · SUBSCRIBE</div><div class="da">${fmt(o)}</div>` +
+      `<div class="ds">${esc(own.name || '')} — obunachilar · subscribers</div>` +
+      (g > o ? `<div class="ds">🎯 Maqsad ${fmt(g)} — yana ${fmt(g - o)} kishi kerak · only ${fmt(g - o)} more to go</div>` : '') +
+      `<div class="ds">👍 Obuna + 🔔 qo'ng'iroq bosing · Tap Subscribe + the bell</div>`; },
+  () => { const c = [...chans].sort((a, b) => b.rate - a.rate)[0]; if (!c || !(c.rate > 0)) return null;
+    return `<div class="de">🚀</div><div class="dh">ENG TEZ O'SAYOTGAN · FASTEST GROWING</div><div class="da">${esc(c.name)}</div>` +
+      `<div class="ds">≈ +${fmt(c.rate * 86400)} obunachi bir kunda · subscribers per day</div><div class="ds">≈ +${fmt(c.rate * 3600)} soatiga · per hour</div>`; },
+  () => { if (!chans.length) return null; const s = [...chans].sort((a, b) => b.shown - a.shown), t = s.reduce((x, c) => x + c.shown, 0);
+    return `<div class="de">👑</div><div class="dh">№1 ${esc(s[0].name)}</div><div class="da">${fmt(s[0].shown)}</div>` +
+      `<div class="ds">Birinchi o'rin · First place</div><div class="ds">🌍 Top ${s.length} jami · combined: ${fmt(t)}</div>`; },
+  () => { const s = [...chans].sort((a, b) => b.shown - a.shown); let best = null;
+    for (let i = 0; i < s.length - 1; i++) { const gap = s[i].shown - s[i + 1].shown, cl = s[i + 1].rate - s[i].rate;
+      if (cl > 0 && gap / cl < 7 * 86400 && (!best || gap / cl < best[2])) best = [i, gap, gap / cl]; }
+    if (!best) return null; const a = s[best[0]], b = s[best[0] + 1], h = best[2] / 3600;
+    return `<div class="de">⚔️</div><div class="dh">KURASH · BATTLE</div><div class="da">${esc(b.name)} → #${best[0] + 1}</div>` +
+      `<div class="ds">${esc(a.name)} dan farq · gap: ${fmt(best[1])}</div><div class="ds">⏱ ≈ ${h < 1 ? Math.max(1, Math.round(h * 60)) + ' daqiqada · min' : h < 48 ? Math.round(h) + ' soatda · hours' : Math.round(h / 24) + ' kunda · days'} quvib o'tadi · overtakes</div>`; },
+  () => { if (!donatLoaded || !D.goal) return null; const raised = donTotal(), pct = Math.min(100, raised / D.goal * 100);
+    const m = new Map(); for (const [n, a] of [...(D.supporters || []), ...dons, ...demoFresh]) m.set(n, (m.get(n) || 0) + a);
+    const top = [...m.entries()].sort((a, b) => b[1] - a[1])[0];
+    return `<div class="de">💚</div><div class="dh">DONAT MAQSADI · GOAL</div><div class="da">${fmt(raised)} / ${fmt(D.goal)}</div>` +
+      `<div class="ds">${pct < 10 ? pct.toFixed(1) : Math.floor(pct)}% · ${esc(D.goalTitle || '')}</div>` +
+      (top ? `<div class="ds">👑 Eng faol · Top supporter: ${esc(top[0])} (${fmt(top[1])})</div>` : '') +
+      (own?.supportUrl ? `<div class="dq">Siz ham qo'shiling · Join: <b>${esc(own.supportUrl)}</b></div>` : ''); },
+  () => { if (!chans.length || !own) return null; const s = [...chans].sort((a, b) => b.shown - a.shown), last = s[s.length - 1], o = ownNow();
+    return `<div class="de">📈</div><div class="dh">BIZ ${esc(own.name || '')}</div><div class="da">${fmt(o)}</div>` +
+      `<div class="ds">Top ${s.length} ga kirish uchun · to enter the Top ${s.length}: ${fmt(last.shown)}</div>` +
+      `<div class="ds">Obuna bo'lib yordam bering! · Subscribe and help us grow!</div>`; },
+];
+setInterval(() => {
+  if (annBusy || annQ.length || Date.now() - lastStat < STAT_EVERY_MS || Date.now() - lastAnn < 30000) return;
+  for (let k = 0; k < statCards.length; k++) {
+    let html = null; try { html = statCards[statK++ % statCards.length](); } catch {}
+    if (html) { lastStat = Date.now(); announce(html, 9000); return; }
+  }
+}, 5000);
+if (DEMO) { lastStat = 0; }
+
 if (DEMO) { $('#demoTag').style.display = 'block'; }
 sync().then(() => { setInterval(sync, SYNC_MS); });
 setInterval(tick, 200);
