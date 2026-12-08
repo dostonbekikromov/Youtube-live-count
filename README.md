@@ -67,6 +67,17 @@ Kod va sozlamalar GitHub'da, shuning uchun ishxonada faqat shu kerak: Node.js 20
 4. Faqat kuzatuvchilarni ishxonaga ko'chirish kerak bo'lsa: avval uyda vazifani o'chiring (`Unregister-ScheduledTask -TaskName YoutubeLiveCountKuzatuvchi -Confirm:$false`) va kuzatuvchilarni to'xtating, so'ng ishxonada `.env.example` dan `.env` yarating (TAPS_TOKEN, YT_API_KEY), `gh auth login --web` qiling, `local/vazifa-yaratish.ps1` ni ishga tushiring.
 5. Kalitlar omborda yo'q. Ularni ishxonaga xavfsiz yo'l bilan olib boring (parol menejeri, USB) yoki qayta yarating: Taps → pro.taps.so/w/statistics, YouTube → Google Cloud Console.
 
+## Fon musiqasi
+
+`audio/ambient.wav` — shu loyiha uchun yaratilgan **original** sokin ambient musiqa (hech qanday tashqi yozuv ishlatilmagan, avtorlik huquqi muammosi yo'q). `audio/generate.mjs` uni qayta yaratadi (`node audio/generate.mjs`). `server/stream.sh` uni ffmpeg orqali cheksiz aylantirib efirga qo'shadi; balandlik `MUSIC_VOL`.
+
+Serverda yoqish (bir marta, serverga kirish huquqi bo'lgan odam):
+```
+cd /opt/livecount/app && git pull
+sudo install -m 755 server/stream.sh /opt/livecount/stream.sh
+sudo systemctl restart livecount
+```
+
 ## Serverni o'rnatish (bir marta)
 
 1. Google Cloud Console'da **YouTube Data API v3** ni yoqib, API kalit oling.

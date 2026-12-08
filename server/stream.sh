@@ -17,11 +17,16 @@ CPID=$!
 trap 'kill $CPID $XPID 2>/dev/null' EXIT
 sleep 15   # sahifa to'liq yuklansin
 
-# Ovozsiz audio treki ham qo'shiladi (YouTube ba'zan audiosiz efirni yoqtirmaydi)
-ffmpeg -loglevel warning -thread_queue_size 512 \
-  -f x11grab -framerate $FPS -video_size ${W}x${H} -i :99 \
-  -f lavfi -i anullsrc=channel_layout=stereo:sample_rate=44100 \
-  -c:v libx264 -preset veryfast -tune zerolatency -pix_fmt yuv420p \
-  -b:v ${VB}k -maxrate ${VB}k -bufsize $((VB*2))k -g $((FPS*2)) -r $FPS \
-  -c:a aac -b:a 64k -ar 44100 \
-  -f flv "${RTMP_URL}/${STREAM_KEY}"
+# Fon musiqasi: audio/ambient.wav (original, avtorlik huquqi muammosi yo'q) cheksiz aylantiriladi.
+# Fayl topilmasa YouTube audiosiz efirni yoqtirmasligi uchun ovozsiz trek ishlatiladi.
+AUDIO_FILE="${AUDIO_FILE:-/opt/livecount/app/audio/ambient.wav}"
+MUSIC_VOL="${MUSIC_VOL:-0.5}"      # 0.3 = sekinroq, 0.7 = balandroq
+if [ -f "$AUDIO_FILE" ]; then
+  AUD=(-re -stream_loop -1 -i "$AUDIO_FILE")
+  AF="volume=$MUSIC_VOL,aecho=0.7:0.6:700:0.2,alimiter=limit=0.9,aresample=async=1"
+else
+  AUD=(-f lavfi -i anullsrc=channel_layout=stereo:sample_rate=44100)
+  AF="anull"
+fi
+
+ffmpeg -loglevel warning -thread_queue_size 512   -f x11grab -framerate $FPS -video_size ${W}x${H} -i :99   "${AUD[@]}"   -c:v libx264 -preset veryfast -tune zerolatency -pix_fmt yuv420p   -b:v ${VB}k -maxrate ${VB}k -bufsize $((VB*2))k -g $((FPS*2)) -r $FPS   -af "$AF" -ac 2 -c:a aac -b:a 96k -ar 44100   -f flv "${RTMP_URL}/${STREAM_KEY}"
