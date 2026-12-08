@@ -610,11 +610,12 @@ setInterval(loadDonations, 20000);   // yangi donatlar (GitHub'dan git pull orqa
 let evViewers = 0, evPeak = 0, evStart = 0; let evEtag = null, evBody = null; let evLikes = null; const evSeen = new Set(); let evFirst = true;
 async function pollEvents() {
   try {
-    const r = await fetch('https://api.github.com/repos/dostonbekikromov/Youtube-live-count/contents/events.json?ref=live-events&t=' + Date.now(),
-      { headers: { Accept: 'application/vnd.github.raw', ...(evEtag ? { 'If-None-Match': evEtag } : {}) }, cache: 'no-store' });
-    if (r.status === 304) return;   // o'zgarish yo'q (bunday so'rov GitHub chegarasiga sanalmaydi)
+    // Asosiy manba: raw.githubusercontent.com (chegarasiz; noyob ?t= bilan keshsiz). Ishlamasa GitHub API zaxira sifatida.
+    let r = null;
+    try { r = await fetch('https://raw.githubusercontent.com/dostonbekikromov/Youtube-live-count/live-events/events.json?t=' + Date.now(), { cache: 'no-store' }); } catch {}
+    if (!r || !r.ok) r = await fetch('https://api.github.com/repos/dostonbekikromov/Youtube-live-count/contents/events.json?ref=live-events&t=' + Date.now(),
+      { headers: { Accept: 'application/vnd.github.raw' }, cache: 'no-store' });
     if (!r.ok) return;
-    evEtag = r.headers.get('ETag');
     const e = await r.json();
     const names = [];
     for (const c of e.chat || []) if (!evSeen.has(c.id)) { evSeen.add(c.id); if (!evFirst && c.name && !names.includes(c.name)) names.push(c.name); }
@@ -638,7 +639,7 @@ async function pollEvents() {
     evFirst = false;
   } catch {}
 }
-pollEvents(); setInterval(pollEvents, 20000);   // ETag bilan: o'zgarmasa 304, chegara sarflanmaydi
+pollEvents(); setInterval(pollEvents, 30000);
 // Demo: soxta donat
 if (DEMO) { const names = ['Aziz', 'Madina', '@DemoKanal', 'Anonim']; let k = 0;
   setTimeout(function f() { newDonation(names[k++ % 4], 10000 + (k * 7000), k % 2 ? 'Omad tilayman! · Good luck!' : '', true); setTimeout(f, 40000); }, 7000); }
