@@ -2,7 +2,8 @@
 // Sahifa uni GitHub API orqali o'qiydi (Pages qayta chiqarilishi shart emas).
 // Kerak: .env ichida YT_API_KEY, gh (GitHub'ga kirilgan). Kalit omborga yozilmaydi.
 //   VIDEO_ID     — efir video ID (default Q-_LlDZ6pMg)
-//   POLL_SEC     — so'rov oralig'i, default 90 (API kvotasini tejash uchun)
+//   POLL_SEC     — like so'rovi oralig'i, default 30 (videos.list = 1 birlik)
+//   CHAT_SEC     — chat so'rovi oralig'i, default 60 (liveChat = 5 birlik; kuniga ~10 000 kvota)
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -11,7 +12,8 @@ import { fileURLToPath } from 'node:url';
 const root = path.dirname(fileURLToPath(import.meta.url));
 const env = k => process.env[k] || (() => { try { return fs.readFileSync(path.join(root, '.env'), 'utf8').match(new RegExp('^\\s*' + k + '\\s*=\\s*(\\S+)', 'm'))?.[1]; } catch {} })();
 const KEY = env('YT_API_KEY'), VID = env('VIDEO_ID') || 'Q-_LlDZ6pMg';
-const POLL = Math.max(30, Number(env('POLL_SEC')) || 90) * 1000;
+const POLL = Math.max(30, Number(env('POLL_SEC')) || 30) * 1000;
+const CHAT_MS = Math.max(30, Number(env('CHAT_SEC')) || 60) * 1000;
 const REPO = 'dostonbekikromov/Youtube-live-count', BRANCH = 'live-events', FILE = 'events.json';
 if (!KEY) { console.error('YT_API_KEY topilmadi (.env)'); process.exit(1); }
 
@@ -19,7 +21,7 @@ const gh = (args, input) => execFileSync('gh', args, { cwd: root, input, stdio: 
 const api = async (p, q) => { const r = await fetch('https://www.googleapis.com/youtube/v3/' + p + '?' + new URLSearchParams({ ...q, key: KEY })); const j = await r.json(); if (!r.ok) throw new Error(p + ' ' + r.status + ' ' + (j.error?.errors?.[0]?.reason || '')); return j; };
 
 let state = { updated: null, likes: null, viewers: null, chat: [] };
-let sha = null, pageToken = null, firstChat = true, lastPub = 0, lastKey = '';
+let lastChat = 0, sha = null, pageToken = null, firstChat = true, lastPub = 0, lastKey = '';
 const seen = new Set();
 
 async function ensureBranch() {
@@ -44,7 +46,8 @@ async function step() {
   state.viewers = Number(v.liveStreamingDetails?.concurrentViewers ?? 0);
   let fresh = 0;
   const chatId = v.liveStreamingDetails?.activeLiveChatId;
-  if (chatId) {
+  if (chatId && Date.now() - lastChat >= CHAT_MS) {
+    lastChat = Date.now();
     const j = await api('liveChat/messages', { liveChatId: chatId, part: 'snippet,authorDetails', maxResults: '200', ...(pageToken ? { pageToken } : {}) });
     pageToken = j.nextPageToken;
     for (const m of j.items || []) {

@@ -130,11 +130,11 @@ html,body{height:100%;background:var(--bg);overflow:hidden;color:var(--txt);
 #donthx{position:absolute;inset:0;z-index:17;pointer-events:none;display:flex;align-items:center;justify-content:center;
   background:radial-gradient(circle at 50% 50%,rgba(20,160,90,.55),rgba(5,10,30,.88) 72%);opacity:0;transition:opacity .5s}
 #donthx.show{opacity:1}
-#donthx .bx{text-align:center;max-width:1600px;transform:scale(.5);transition:transform .8s cubic-bezier(.2,.9,.3,1.4)}
+#donthx .bx{text-align:center;width:1700px;max-width:1700px;transform:scale(.5);transition:transform .8s cubic-bezier(.2,.9,.3,1.4)}
 #donthx.show .bx{transform:scale(1)}
 #donthx .de{font-size:110px}
 #donthx .dh{font-size:88px;font-weight:900;white-space:nowrap;background:linear-gradient(90deg,#e9fff1,#3ddc84,#00b36b);-webkit-background-clip:text;background-clip:text;color:transparent}
-#donthx .da{font-size:76px;font-weight:900;color:var(--gold);text-shadow:0 0 30px rgba(255,214,10,.6)}
+#donthx .da{font-size:76px;white-space:nowrap;font-weight:900;color:var(--gold);text-shadow:0 0 30px rgba(255,214,10,.6)}
 #donthx .ds{font-size:34px;font-weight:700;margin-top:6px}
 #donthx .dm{display:inline-block;max-width:1300px;font-size:34px;font-weight:700;font-style:italic;color:#fff;margin-top:14px;padding:10px 26px;border-radius:16px;background:rgba(255,255,255,.1)}
 #donthx .qb{display:inline-block;width:250px;height:250px;margin-top:18px;padding:12px;background:#fff;border-radius:18px;box-shadow:0 0 0 5px var(--green),0 0 40px rgba(61,220,132,.6)}
@@ -539,6 +539,11 @@ function nextAnn() {
   annBusy = true;
   const [html, ms] = annQ.shift(), el = $('#donthx');
   el.innerHTML = '<div class="bx">' + html + '</div>';
+  el.querySelectorAll('.dh,.da,.ds,.dq,.dp').forEach(n => {   // uzun matn sig'masa kichraytiriladi (kesilib qolmasin)
+    let fs = parseFloat(getComputedStyle(n).fontSize); n.style.whiteSpace = 'nowrap';
+    while (n.scrollWidth > n.clientWidth + 1 && fs > 26) { fs -= 3; n.style.fontSize = fs + 'px'; }
+    if (n.scrollWidth > n.clientWidth + 1) { n.style.whiteSpace = 'normal'; }
+  });
   $('#stage').classList.add('annon'); el.classList.add('show'); confetti(160);
   setTimeout(() => { el.classList.remove('show'); $('#stage').classList.remove('annon');
     setTimeout(() => { annBusy = false; nextAnn(); }, 700); }, ms);
@@ -571,12 +576,14 @@ function newDonation(name, amount, msg, demo) {
 setInterval(loadDonations, 20000);   // yangi donatlar (GitHub'dan git pull orqali serverga tushadi)
 
 // Efir hodisalari: like soni va chatga yozganlar (events.mjs -> "live-events" tarmog'i). Birinchi o'qishda e'lon qilinmaydi.
-let evLikes = null; const evSeen = new Set(); let evFirst = true;
+let evEtag = null, evBody = null; let evLikes = null; const evSeen = new Set(); let evFirst = true;
 async function pollEvents() {
   try {
     const r = await fetch('https://api.github.com/repos/dostonbekikromov/Youtube-live-count/contents/events.json?ref=live-events&t=' + Date.now(),
-      { headers: { Accept: 'application/vnd.github.raw' }, cache: 'no-store' });
+      { headers: { Accept: 'application/vnd.github.raw', ...(evEtag ? { 'If-None-Match': evEtag } : {}) }, cache: 'no-store' });
+    if (r.status === 304) return;   // o'zgarish yo'q (bunday so'rov GitHub chegarasiga sanalmaydi)
     if (!r.ok) return;
+    evEtag = r.headers.get('ETag');
     const e = await r.json();
     const names = [];
     for (const c of e.chat || []) if (!evSeen.has(c.id)) { evSeen.add(c.id); if (!evFirst && c.name && !names.includes(c.name)) names.push(c.name); }
@@ -598,7 +605,7 @@ async function pollEvents() {
     evFirst = false;
   } catch {}
 }
-pollEvents(); setInterval(pollEvents, 75000);   // GitHub API: soatiga 60 so'rov chegarasi ichida
+pollEvents(); setInterval(pollEvents, 20000);   // ETag bilan: o'zgarmasa 304, chegara sarflanmaydi
 // Demo: soxta donat
 if (DEMO) { const names = ['Aziz', 'Madina', '@DemoKanal', 'Anonim']; let k = 0;
   setTimeout(function f() { newDonation(names[k++ % 4], 10000 + (k * 7000), k % 2 ? 'Omad tilayman! · Good luck!' : '', true); setTimeout(f, 40000); }, 7000); }
