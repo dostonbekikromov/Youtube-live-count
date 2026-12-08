@@ -1,0 +1,69 @@
+// Efir hodisalari: like soni va chatga yozganlar ismi -> GitHub'dagi "live-events" tarmog'iga events.json yoziladi.
+// Sahifa uni GitHub API orqali o'qiydi (Pages qayta chiqarilishi shart emas).
+// Kerak: .env ichida YT_API_KEY, gh (GitHub'ga kirilgan). Kalit omborga yozilmaydi.
+//   VIDEO_ID     — efir video ID (default Q-_LlDZ6pMg)
+//   POLL_SEC     — so'rov oralig'i, default 90 (API kvotasini tejash uchun)
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const root = path.dirname(fileURLToPath(import.meta.url));
+const env = k => process.env[k] || (() => { try { return fs.readFileSync(path.join(root, '.env'), 'utf8').match(new RegExp('^\\s*' + k + '\\s*=\\s*(\\S+)', 'm'))?.[1]; } catch {} })();
+const KEY = env('YT_API_KEY'), VID = env('VIDEO_ID') || 'Q-_LlDZ6pMg';
+const POLL = Math.max(30, Number(env('POLL_SEC')) || 90) * 1000;
+const REPO = 'dostonbekikromov/Youtube-live-count', BRANCH = 'live-events', FILE = 'events.json';
+if (!KEY) { console.error('YT_API_KEY topilmadi (.env)'); process.exit(1); }
+
+const gh = (args, input) => execFileSync('gh', args, { cwd: root, input, stdio: ['pipe', 'pipe', 'pipe'] }).toString();
+const api = async (p, q) => { const r = await fetch('https://www.googleapis.com/youtube/v3/' + p + '?' + new URLSearchParams({ ...q, key: KEY })); const j = await r.json(); if (!r.ok) throw new Error(p + ' ' + r.status + ' ' + (j.error?.errors?.[0]?.reason || '')); return j; };
+
+let state = { updated: null, likes: null, viewers: null, chat: [] };
+let sha = null, pageToken = null, firstChat = true, lastPub = 0, lastKey = '';
+const seen = new Set();
+
+async function ensureBranch() {
+  try { const o = JSON.parse(gh(['api', `repos/${REPO}/contents/${FILE}?ref=${BRANCH}`])); sha = o.sha; state = { ...state, ...JSON.parse(Buffer.from(o.content, 'base64').toString()) }; for (const c of state.chat || []) seen.add(c.id); return; }
+  catch (e) { if (!/404|Not Found|No commit found|No ref/i.test(String(e.stderr || e.message))) throw e; }
+  const main = JSON.parse(gh(['api', `repos/${REPO}/git/ref/heads/main`])).object.sha;
+  try { gh(['api', '-X', 'POST', `repos/${REPO}/git/refs`, '-f', `ref=refs/heads/${BRANCH}`, '-f', `sha=${main}`]); } catch {}
+  sha = null;
+}
+function publish() {
+  state.updated = new Date().toISOString();
+  const body = { message: 'events', branch: BRANCH, content: Buffer.from(JSON.stringify(state)).toString('base64') };
+  if (sha) body.sha = sha;
+  const out = JSON.parse(gh(['api', '-X', 'PUT', `repos/${REPO}/contents/${FILE}`, '--input', '-'], JSON.stringify(body)));
+  sha = out.content.sha; lastPub = Date.now();
+}
+
+async function step() {
+  const v = (await api('videos', { part: 'statistics,liveStreamingDetails', id: VID })).items?.[0];
+  if (!v) throw new Error('video topilmadi (private bo\'lishi mumkin)');
+  state.likes = Number(v.statistics?.likeCount ?? 0);
+  state.viewers = Number(v.liveStreamingDetails?.concurrentViewers ?? 0);
+  let fresh = 0;
+  const chatId = v.liveStreamingDetails?.activeLiveChatId;
+  if (chatId) {
+    const j = await api('liveChat/messages', { liveChatId: chatId, part: 'snippet,authorDetails', maxResults: '200', ...(pageToken ? { pageToken } : {}) });
+    pageToken = j.nextPageToken;
+    for (const m of j.items || []) {
+      if (seen.has(m.id)) continue; seen.add(m.id);
+      const a = m.authorDetails || {};
+      if (firstChat || m.snippet?.type !== 'textMessageEvent' || a.isChatOwner) continue;   // eski xabarlar va egasi o'tkazib yuboriladi
+      state.chat.push({ id: m.id, name: String(a.displayName || '').slice(0, 30), sub: !!a.isChatSponsor });
+      fresh++;
+    }
+    firstChat = false;
+    state.chat = state.chat.slice(-30);
+  }
+  const key = state.likes + '|' + state.chat.map(c => c.id).join();
+  if (key !== lastKey || Date.now() - lastPub > 600000) { publish(); lastKey = key; console.log(new Date().toISOString(), 'yozildi: like', state.likes, 'yangi chat', fresh, 'tomoshabin', state.viewers); }
+}
+
+await ensureBranch();
+console.log('events kuzatuvchi boshlandi, video', VID, 'har', POLL / 1000, 's');
+while (true) {
+  try { await step(); } catch (e) { console.warn(new Date().toISOString(), 'xato:', String(e.message).split('\n')[0]); }
+  await new Promise(r => setTimeout(r, POLL));
+}

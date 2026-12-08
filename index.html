@@ -569,6 +569,36 @@ function newDonation(name, amount, msg, demo) {
 }
 
 setInterval(loadDonations, 20000);   // yangi donatlar (GitHub'dan git pull orqali serverga tushadi)
+
+// Efir hodisalari: like soni va chatga yozganlar (events.mjs -> "live-events" tarmog'i). Birinchi o'qishda e'lon qilinmaydi.
+let evLikes = null; const evSeen = new Set(); let evFirst = true;
+async function pollEvents() {
+  try {
+    const r = await fetch('https://api.github.com/repos/dostonbekikromov/Youtube-live-count/contents/events.json?ref=live-events&t=' + Date.now(),
+      { headers: { Accept: 'application/vnd.github.raw' }, cache: 'no-store' });
+    if (!r.ok) return;
+    const e = await r.json();
+    const names = [];
+    for (const c of e.chat || []) if (!evSeen.has(c.id)) { evSeen.add(c.id); if (!evFirst && c.name && !names.includes(c.name)) names.push(c.name); }
+    if (Number.isFinite(e.likes)) {
+      if (evLikes != null && e.likes > evLikes) {
+        const d = e.likes - evLikes, big = [1000, 500, 100, 50, 25, 10].find(m => Math.floor(e.likes / m) > Math.floor(evLikes / m));
+        announce(`<div class="de">👍${big ? '🎉' : ''}👍</div><div class="dh">${big ? 'LIKE ' + fmt(e.likes) + '!' : (d > 1 ? 'YANGI LIKELAR · NEW LIKES' : 'YANGI LIKE · NEW LIKE')}</div>` +
+          `<div class="da">${d > 1 ? '+' + d + ' 👍' : '👍 ' + fmt(e.likes)}</div><div class="ds">Rahmat! · Thank you for the like!</div>` +
+          `<div class="ds">Siz ham like bosing · Hit the like button 👍</div>`, big ? 9000 : 5000);
+        if (big) confetti(120);
+      }
+      evLikes = e.likes;
+    }
+    if (names.length) {
+      const shown = names.slice(0, 6).map(esc);
+      announce(`<div class="de">👋</div><div class="dh">XUSH KELIBSIZ · WELCOME</div><div class="da">${shown.join(' · ')}${names.length > 6 ? ' +' + (names.length - 6) : ''}</div>` +
+        `<div class="ds">Chatga yozganingiz uchun rahmat! · Thanks for chatting!</div><div class="ds">🔔 Obuna bo'ling · Subscribe</div>`, 6000);
+    }
+    evFirst = false;
+  } catch {}
+}
+pollEvents(); setInterval(pollEvents, 75000);   // GitHub API: soatiga 60 so'rov chegarasi ichida
 // Demo: soxta donat
 if (DEMO) { const names = ['Aziz', 'Madina', '@DemoKanal', 'Anonim']; let k = 0;
   setTimeout(function f() { newDonation(names[k++ % 4], 10000 + (k * 7000), k % 2 ? 'Omad tilayman! · Good luck!' : '', true); setTimeout(f, 40000); }, 7000); }

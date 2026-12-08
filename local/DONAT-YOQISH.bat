@@ -1,5 +1,6 @@
 @echo off
-rem Donat kuzatuvchini yashirin oynada ishga tushiradi. Ikkinchi nusxa ochilmaydi (skript ichida tekshiriladi).
+rem Donat va efir hodisalari (like/chat) kuzatuvchilarini yashirin oynada ishga tushiradi. Ikkinchi nusxa ochilmaydi.
 start "" powershell -WindowStyle Hidden -NoProfile -ExecutionPolicy Bypass -File "%~dp0donat-kuzatuvchi.ps1"
-echo Donat kuzatuvchi ishga tushirildi. Log: %~dp0donat-kuzatuvchi.log
+start "" powershell -WindowStyle Hidden -NoProfile -ExecutionPolicy Bypass -File "%~dp0events-kuzatuvchi.ps1"
+echo Kuzatuvchilar ishga tushirildi. Loglar: %~dp0*.log
 timeout /t 3 >nul
