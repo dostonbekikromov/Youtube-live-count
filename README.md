@@ -69,7 +69,7 @@ Kod va sozlamalar GitHub'da, shuning uchun ishxonada faqat shu kerak: Node.js 20
 
 ## Fon musiqasi
 
-`audio/music.wav` — shu loyiha uchun yaratilgan **original** sokin ambient musiqa (hech qanday tashqi yozuv ishlatilmagan, avtorlik huquqi muammosi yo'q). `audio/generate.mjs` uni qayta yaratadi (`node audio/generate.mjs`). `server/stream.sh` uni ffmpeg orqali cheksiz aylantirib efirga qo'shadi; balandlik `MUSIC_VOL`.
+`audio/music.wav` — shu loyiha uchun yaratilgan **original** jonli, yengil chill-pop musiqa (≈104 BPM, uxlatmaydi) (hech qanday tashqi yozuv ishlatilmagan, avtorlik huquqi muammosi yo'q). `audio/generate.mjs` uni qayta yaratadi (`node audio/generate.mjs`). `server/stream.sh` uni ffmpeg orqali cheksiz aylantirib efirga qo'shadi; balandlik `MUSIC_VOL`.
 
 Serverda yoqish (bir marta, serverga kirish huquqi bo'lgan odam):
 ```
