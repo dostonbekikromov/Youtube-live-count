@@ -79,10 +79,10 @@ html,body{height:100%;background:var(--bg);overflow:hidden;color:var(--txt);
   overflow:hidden;border:2px solid rgba(255,255,255,.25);background:#223}
 .av img{width:100%;height:100%;object-fit:cover}
 .meta{flex:1;min-width:0;line-height:1.1}
-.meta .n{font-size:16px;font-weight:700;color:#d6dcff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.meta .n{font-size:19px;font-weight:700;color:#d6dcff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
 .meta .row{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .meta .g{flex:none}
-.meta .g{font-size:13px;color:var(--green);font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.meta .g{font-size:16px;color:var(--green);font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
 .meta .g::before{content:"▲ "}
 .num{font-size:29px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:.3px;color:#fff;
   transition:color .7s;flex:none}
@@ -96,11 +96,12 @@ html,body{height:100%;background:var(--bg);overflow:hidden;color:var(--txt);
   background:linear-gradient(135deg,#ff9f1a,#6c3bff);border:3px solid #fff3}
 .own .logo img{width:100%;height:100%;object-fit:cover;display:block}
 .own .info{flex:1;min-width:0}
-.own .lbl{font-size:13px;font-weight:800;letter-spacing:1.5px;color:var(--gold)}
-.own h2{font-size:30px;font-weight:900;line-height:1.1}
+.own .lbl{display:inline-flex;align-items:center;font-size:17px;font-weight:900;letter-spacing:1px;color:#fff;background:#ff0033;padding:3px 14px;border-radius:10px;margin-bottom:4px;box-shadow:0 0 22px rgba(255,0,51,.55);animation:subpulse 2.4s ease-in-out infinite}
+@keyframes subpulse{50%{transform:scale(1.04)}}
+.own h2{font-size:32px;font-weight:900;line-height:1.1}
 .own h2 small{font-size:15px;color:var(--mut);font-weight:600;margin-left:8px}
-.own .big{font-size:42px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1;margin-top:2px}
-.own .goal{font-size:14px;color:var(--mut);margin-top:6px;font-weight:600}
+.own .big{font-size:46px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1;margin-top:2px}
+.own .goal{font-size:18px;color:var(--mut);margin-top:6px;font-weight:600}
 .bar{height:10px;border-radius:8px;background:rgba(255,255,255,.12);margin-top:5px;overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),#ff8a00);border-radius:8px;transition:width 1s}
 /* donat paneli */
@@ -109,21 +110,21 @@ html,body{height:100%;background:var(--bg);overflow:hidden;color:var(--txt);
 .sup .qr svg{width:100%;height:100%;display:block}
 .sup .sbody{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
 .sup .gh{display:flex;align-items:baseline;gap:14px}
-.sup .gt{font-size:15px;font-weight:800;letter-spacing:.5px;color:var(--green);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sup .u{font-size:15px;font-weight:800;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sup .gv{font-size:24px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
-.sup .gv small{font-size:15px;color:var(--mut);font-weight:700}
-.sup .gb{height:18px;border-radius:10px;background:rgba(0,0,0,.4);position:relative;overflow:hidden}
+.sup .gt{font-size:19px;font-weight:800;letter-spacing:.5px;color:var(--green);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sup .u{display:none;font-size:15px;font-weight:800;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sup .gv{font-size:30px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sup .gv small{font-size:17px;color:var(--mut);font-weight:700}
+.sup .gb{height:22px;border-radius:10px;background:rgba(0,0,0,.4);position:relative;overflow:hidden}
 .sup .gb i{display:block;height:100%;width:4%;border-radius:10px;background:linear-gradient(90deg,#3ddc84,#00d4a8 60%,#ffd60a);transition:width 1.5s ease}
 .sup .gb em{position:absolute;inset:0;font-style:normal}
 .sup .gb em b{position:absolute;top:0;bottom:0;width:2px;background:rgba(255,255,255,.35)}
 .sup .gb em b.ok{background:rgba(255,255,255,.9)}
-.sup .gb span{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;font-weight:900;letter-spacing:1px;text-shadow:0 1px 3px #000}
-.sup .sw{height:26px;overflow:hidden;position:relative;white-space:nowrap}
+.sup .gb span{position:absolute;inset:0;display:grid;place-items:center;font-size:16px;font-weight:900;letter-spacing:1px;text-shadow:0 1px 3px #000}
+.sup .sw{height:30px;overflow:hidden;position:relative;white-space:nowrap}
 .sup .sr{display:inline-flex;gap:10px;position:absolute;left:0;top:0}
 .sup .sr.run{animation:marq var(--dur,30s) linear infinite}
 @keyframes marq{to{transform:translateX(-50%)}}
-.chip{padding:3px 12px;border-radius:20px;font-size:15px;font-weight:700;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);white-space:nowrap}
+.chip{padding:3px 14px;border-radius:20px;font-size:18px;font-weight:700;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);white-space:nowrap}
 .chip b{color:var(--gold);margin-left:8px}
 .chip.top{background:linear-gradient(135deg,rgba(255,214,10,.35),rgba(255,157,0,.18));border-color:rgba(255,214,10,.7)}
 /* katta e'lon: zamonaviy shisha-uslubidagi karta */
@@ -150,7 +151,7 @@ html,body{height:100%;background:var(--bg);overflow:hidden;color:var(--txt);
 .cf{will-change:transform;position:absolute;top:-30px;width:12px;height:18px;z-index:18;pointer-events:none;animation:cfall linear forwards}
 @keyframes cfall{to{transform:translateY(1150px) rotate(720deg)}}
 .clock{align-items:center;text-align:center}
-.clock .c{font-size:46px;font-weight:900;font-variant-numeric:tabular-nums}
+.clock .c{font-size:44px;font-weight:900;font-variant-numeric:tabular-nums}
 .clock small{font-size:12px;letter-spacing:1.5px;color:var(--mut);font-weight:700}
 .clock .sync{font-size:13px;color:var(--mut);margin-top:6px}
 .clock .sync.bad{color:var(--red)}
@@ -163,7 +164,7 @@ html,body{height:100%;background:var(--bg);overflow:hidden;color:var(--txt);
     <div class="live"><i></i>JONLI · LIVE</div>
     <div class="title">
       <h1>TOP <b>50</b> — YOUTUBE OBUNACHILAR · SUBSCRIBERS</h1>
-      <p id="subtitle">Dunyodagi eng katta kanallar · World's biggest channels &nbsp;|&nbsp; <span class="gl">▲ yashil raqam · green = kunlik o'sish · daily growth</span></p>
+      <p id="subtitle">Dunyodagi eng katta kanallar · World's biggest channels</p>
     </div>
     <div class="stat gold"><small>Top 50 jami · total</small><strong id="total">—</strong></div>
   </div>
@@ -173,7 +174,7 @@ html,body{height:100%;background:var(--bg);overflow:hidden;color:var(--txt);
     <div class="box own">
       <div class="logo" id="ownLogo">SL</div>
       <div class="info">
-        <div class="lbl">SHU KANAL · THIS CHANNEL — OBUNA BO'LING · SUBSCRIBE</div>
+        <div class="lbl">▶ OBUNA BO'LING · SUBSCRIBE</div>
         <h2><span id="ownName">Simple Life</span><small id="ownHandle"></small></h2>
         <div class="big" id="ownSubs">—</div>
         <div class="bar"><i id="ownBar"></i></div>
@@ -191,9 +192,9 @@ html,body{height:100%;background:var(--bg);overflow:hidden;color:var(--txt);
       </div>
     </div>
     <div class="box clock">
-      <small>TOSHKENT VAQTI<br>TASHKENT TIME</small>
-      <div class="c" id="clock">--:--:--</div>
-      <div class="sync" id="sync">UTC+5</div>
+      <small>HOZIR EFIRDA<br>WATCHING NOW</small>
+      <div class="c" id="vw">👀 —</div>
+      <div class="sync" id="lk">👍 —</div>
     </div>
   </div>
   <div id="donthx"></div>
@@ -336,6 +337,7 @@ function etaText(sec) {
   return '';
 }
 // Pastki yo'l: har 8 soniyada almashadigan qiziqarli xabarlar (kurash, tezlik, yetakchi, obuna/like/donat chaqiruvi ...)
+let overtakeOn = false, lastOvertake = 0; const overtakeSeen = {}; setTimeout(() => overtakeOn = true, 20000);
 let tkIdx = -1, tkAt = 0, tkDraw = 0, tkKind = -1;
 const V = s => '<span class="v">' + s + '</span>';
 const tickerSlides = [
@@ -357,6 +359,7 @@ const tickerSlides = [
     return ['💚 DONAT · DONATE', esc(D.goalTitle || '') + ' — ' + V(p < 10 ? p.toFixed(1) : Math.floor(p)) + '% · ' + (own?.supportUrl ? 'QR yoki · or ' + V(esc(own.supportUrl)) : '')]; },
   /* 8 so'nggi soatlar */ s => { const t = [...chans].map(c => [c, gained(c)]).sort((p, q) => q[1] - p[1])[0]; if (!t || !(t[1] > 0)) return null;
     return ['📈 SO\'NGGI ' + hrsAgo() + ' SOAT · LAST ' + hrsAgo() + 'H', V(esc(t[0].name)) + ' eng ko\'p qo\'shdi · gained most: +' + V(fmt(t[1]))]; },
+  /* 10 sanoq */ s => { const r = nextRound(); if (!r || r.eta > 6 * 3600) return null; return ['⏱ SANOQ · COUNTDOWN', V(esc(r.c.name)) + ' → ' + V(fmt(r.nx)) + ' · ' + V(clk(r.eta))]; },
   /* 9 maqsad */ s => { if (!own || !own.goal) return null; const o = ownNow(); if (o >= own.goal) return null;
     return ['🎯 MAQSAD · GOAL', V(esc(own.name || '')) + ' ' + V(fmt(o)) + ' / ' + fmt(own.goal) + ' — yana · only ' + V(fmt(own.goal - o)) + ' obuna kerak · subs to go']; },
 ];
@@ -391,7 +394,7 @@ function tick() {
         const dir = i < c.rank ? 'up' : 'down';
         c.moveUntil = now + 9000; c.moveDir = dir;
         c.$mv.textContent = dir === 'up' ? '▲' : '▼';
-        if (dir === 'up') c.swapUntil = now + 2500;
+        if (dir === 'up') { c.swapUntil = now + 2500; c.movedUp = true; }
       }
       c.rank = i;
       c.$rk.textContent = i + 1;
@@ -406,19 +409,27 @@ function tick() {
     const n = Math.floor(c.shown);
     if (c.startVal == null) c.startVal = n;
     if (n !== c.lastInt) {
-      if (c.lastInt != null && n > c.lastInt && now - (c.flashT || 0) > 1500) {
+      if (c.lastInt != null && n > c.lastInt && c.rank < 3 && now - (c.flashT || 0) > 1500) {
         c.flashT = now; c.$num.classList.add('flash');
         setTimeout(() => c.$num.classList.remove('flash'), 120);
       }
       c.lastInt = n;
       c.$num.textContent = fmt(n);
     }
-    if (c.gainTxt !== c.gainShown) { c.gainShown = c.gainTxt; c.$g.textContent = c.gainTxt; }
+    const gtxt = c.rank < 3 && c.rate >= 0.1 ? '+' + c.rate.toFixed(1) + '/s' : c.gainTxt;
+    if (gtxt !== c.gainShown) { c.gainShown = gtxt; c.$g.textContent = gtxt; }
     c.el.classList.toggle('up', now < c.moveUntil && c.moveDir === 'up');
     c.el.classList.toggle('down', now < c.moveUntil && c.moveDir === 'down');
     c.el.classList.toggle('swap', now < c.swapUntil);
   });
   $('#total').textContent = fmt(total);
+  // "Quvib o'tdi!" e'loni: haqiqiy o'zgarish, bir juftlik 10 daqiqada bir marta, umumiy 25 soniya tanaffus bilan
+  if (overtakeOn) sorted.forEach((c, i) => {
+    if (c.movedUp && now - lastOvertake > 25000) { const o = sorted[i + 1]; const key = c.id + '>' + (o && o.id);
+      if (o && !(overtakeSeen[key] > now - 600000)) { overtakeSeen[key] = now; lastOvertake = now;
+        announce('<div class="de">🔥</div><div class="dh">QUVIB O’TDI · OVERTOOK</div><div class="da">' + esc(c.name) + ' → #' + (i + 1) + '</div><div class="ds">' + esc(o.name) + '</div>', 6000); } }
+    c.movedUp = false;
+  });
   updateBattle(sorted, now);
 
   if (own) {
@@ -435,12 +446,10 @@ function tick() {
 
 function slowTick() {
   renderPromo(Date.now());
-  const now = new Date();
-  $('#clock').textContent = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Tashkent', hour12: false,
-    hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(now);
   const el = $('#sync');
-  if (syncFailed) { el.textContent = 'Aloqa yo\'q · offline'; el.className = 'sync bad'; }
-  else { el.textContent = 'UTC+5'; el.className = 'sync'; }
+  $('#vw').textContent = '👀 ' + (evViewers > 0 ? fmt(evViewers) : '—');
+  $('#lk').textContent = '👍 ' + (evLikes != null ? fmt(evLikes) : '—') + (syncFailed ? ' · offline' : '');
+  $('#lk').className = syncFailed ? 'sync bad' : 'sync';
 }
 
 /* ---------------- donat: maqsad paneli, "Rahmat" e'loni, QR ---------------- */
@@ -532,7 +541,7 @@ function renderDz() {
   $('#dzRaised').textContent = fmt(raised); $('#dzGoal').textContent = fmt(D.goal || 0);
   $('#dzbar').style.width = Math.max(4, pct) + '%';
   const next = (D.milestones || []).find(m => pct < m[0]);
-  $('#dzpct').textContent = `DONAT MAQSADI · GOAL — ${pct < 10 ? pct.toFixed(1) : Math.floor(pct)}%` + (next ? ` · 🎯 keyingi · next: ${next[0]}%` : '');
+  $('#dzpct').textContent = `${pct < 10 ? pct.toFixed(1) : Math.floor(pct)}%` + (next ? ` → 🎁 ${next[0]}%` : '');
   $('#dzticks').innerHTML = (D.milestones || []).map(m => `<b style="left:${m[0]}%" class="${pct >= m[0] ? 'ok' : ''}"></b>`).join('');
   // homiylar: ismlar bo'yicha yig'iladi
   const map = new Map();
@@ -693,8 +702,29 @@ statCards.push(
   /* 17 keyingi sovg'a */ () => { if (!donatLoaded || !D.goal) return null; const pct = donTotal() / D.goal * 100, nx = (D.milestones || []).find(m => pct < m[0]); if (!nx) return null;
     return `<div class="de">🎁</div><div class="dh">KEYINGI SOVG'A · NEXT REWARD</div><div class="da">${nx[0]}%</div><div class="ds">${esc(nx[1])}</div>`; },
 );
+// --- yaxlit raqamga sanoq, bugungi harakat, chat topishmog'i ---
+const nextRound = () => { let best = null;   // eng tez yetadigan yaxlit (100 000 ga karrali) raqam
+  for (const c of chans) { if (!(c.rate > 0.05)) continue; const step = 100000, nx = (Math.floor(c.shown / step) + 1) * step, eta = (nx - c.shown) / c.rate;
+    if (!best || eta < best.eta) best = { c, nx, eta }; }
+  return best; };
+const clk = s => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : String(m).padStart(2, '0')) + ':' + String(x).padStart(2, '0'); };
+const ranksAt = vals => { const o = {}; Object.entries(vals).sort((a, b) => b[1] - a[1]).forEach(([n], i) => o[n] = i + 1); return o; };
+statCards.push(
+  /* 18 sanoq */ () => { const r = nextRound(); if (!r || r.eta > 6 * 3600) return null;
+    return `<div class="de">⏱️</div><div class="dh">${esc(r.c.name)} → ${fmt(r.nx)}</div><div class="da">${clk(r.eta)}</div><div class="ds">sanoq · countdown</div>`; },
+  /* 19 bugungi harakat */ () => { if (!base0) return null; const old = ranksAt(base0.v), now = sortedNow(); let up = null, dn = null;
+    now.forEach((c, i) => { const d = (old[c.name] || i + 1) - (i + 1); if (d > 0 && (!up || d > up[1])) up = [c, d, old[c.name]]; if (d < 0 && (!dn || d < dn[1])) dn = [c, d, old[c.name]]; });
+    if (!up && !dn) return null;
+    return `<div class="de">📈</div><div class="dh">SO'NGGI ${hrsAgo()} SOAT · LAST ${hrsAgo()}H</div>` +
+      (up ? `<div class="ds" style="font-size:44px;margin-top:14px">⬆️ ${esc(up[0].name)} <b style="color:var(--green)">+${up[1]}</b></div>` : '') +
+      (dn ? `<div class="ds" style="font-size:44px;margin-top:10px">⬇️ ${esc(dn[0].name)} <b style="color:var(--red)">${dn[1]}</b></div>` : ''); },
+  /* 20 chat topishmoq */ () => { const s = sortedNow(); let best = null;
+    for (let i = 0; i < s.length - 1; i++) { const gap = s[i].shown - s[i + 1].shown; if (!best || gap < best[1]) best = [i, gap]; }
+    if (!best) return null; const a = s[best[0]], b = s[best[0] + 1];
+    return `<div class="de">🗳️</div><div class="dh">CHATDA YOZING · TYPE IN CHAT</div><div class="da">${esc(a.name)} 🆚 ${esc(b.name)}</div><div class="ds">Kim oldinda qoladi? A yoki B · Who stays ahead? A or B</div>`; },
+);
 // navbat: undovlar (like/obuna/donat) va statistika almashib keladi
-const statOrder = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17];
+const statOrder = [0, 1, 18, 2, 3, 4, 19, 5, 6, 7, 20, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17];
 setInterval(() => {
   if (annBusy || annQ.length || Date.now() - lastStat < STAT_EVERY_MS || Date.now() - lastAnn < 30000) return;
   for (let k = 0; k < statCards.length; k++) {
