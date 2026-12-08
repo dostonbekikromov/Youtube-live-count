@@ -63,7 +63,7 @@ html,body{height:100%;background:var(--bg);overflow:hidden;color:var(--txt);
 
 /* ---------- board ---------- */
 #board{position:relative;height:712px;margin-top:10px}
-.card{position:absolute;left:0;top:0;width:363px;height:64px;display:flex;align-items:center;gap:10px;padding:0 12px 0 8px;
+.card{contain:layout paint;position:absolute;left:0;top:0;width:363px;height:64px;display:flex;align-items:center;gap:10px;padding:0 12px 0 8px;
   border-radius:14px;background:var(--panel);border:1px solid var(--line);
   transition:transform .9s cubic-bezier(.2,.8,.2,1),border-color .4s,box-shadow .4s;will-change:transform}
 .card .rank{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none;
@@ -141,9 +141,7 @@ html,body{height:100%;background:var(--bg);overflow:hidden;color:var(--txt);
 #donthx .qb svg{width:100%;height:100%;display:block}
 #donthx .dq{font-size:26px;font-weight:700;color:#c9f7dc;margin-top:18px}
 #donthx .dq b{color:var(--gold)}
-#board,#head,#ticker,#foot{transition:filter .5s}
-#stage.annon #board,#stage.annon #head,#stage.annon #ticker,#stage.annon #foot{filter:brightness(.4) blur(3px)}
-.cf{position:absolute;top:-30px;width:12px;height:18px;z-index:18;pointer-events:none;animation:cfall linear forwards}
+.cf{will-change:transform;position:absolute;top:-30px;width:12px;height:18px;z-index:18;pointer-events:none;animation:cfall linear forwards}
 @keyframes cfall{to{transform:translateY(1150px) rotate(720deg)}}
 .clock{align-items:center;text-align:center}
 .clock .c{font-size:46px;font-weight:900;font-variant-numeric:tabular-nums}
@@ -331,6 +329,7 @@ function etaText(sec) {
   if (sec < 86400 * 365 * 3) return Math.round(sec / 86400) + ' kun · days';
   return '';
 }
+let battleDraw = 0;
 function updateBattle(sorted, now) {
   if (sorted.length < 2) return;
   if (now - battleAt > 6000 || !battle.length) {
@@ -347,6 +346,7 @@ function updateBattle(sorted, now) {
   const i = battle[battleIdx] ?? 0;
   const a = sorted[i], b = sorted[i + 1];
   if (!a || !b) return;
+  if (now - battleDraw < 1000) return; battleDraw = now;
   const gap = a.shown - b.shown;
   const closing = b.rate - a.rate;
   const eta = closing > 0 ? etaText(gap / closing) : '';
@@ -384,8 +384,8 @@ function tick() {
     const n = Math.floor(c.shown);
     if (c.startVal == null) c.startVal = n;
     if (n !== c.lastInt) {
-      if (c.lastInt != null && n > c.lastInt) {
-        c.$num.classList.add('flash');
+      if (c.lastInt != null && n > c.lastInt && now - (c.flashT || 0) > 1500) {
+        c.flashT = now; c.$num.classList.add('flash');
         setTimeout(() => c.$num.classList.remove('flash'), 120);
       }
       c.lastInt = n;
@@ -457,7 +457,8 @@ function renderPromo(now) {
   const p = list[Math.floor(now / 8000) % list.length];
   const left = Math.max(1, Math.ceil((p[1] - now) / 3600000));
   el.style.display = 'block';
-  el.innerHTML = `📺 HOMIY KANAL · SPONSOR: <b>${esc(p[0])}</b>` + (p[2] ? `<small>${esc(p[2])}</small>` : '') + `<small>${left} soat</small>`;
+  const html = `📺 HOMIY KANAL · SPONSOR: <b>${esc(p[0])}</b>` + (p[2] ? `<small>${esc(p[2])}</small>` : '') + `<small>${left} soat</small>`;
+  if (el.dataset.k !== html) { el.dataset.k = html; el.innerHTML = html; }
 }
 // Jamiga sanaladigan donatlar [ism, summa] — har safar data/donations.json dan qayta hisoblanadi (sahifa qayta yuklansa ham yo'qolmaydi)
 let dons = [], demoFresh = [];
@@ -549,6 +550,7 @@ function nextAnn() {
     setTimeout(() => { annBusy = false; nextAnn(); }, 700); }, ms);
 }
 function confetti(n) {
+  n = Math.min(40, Math.ceil(n / 4));   // kam zarra: dasturiy renderda yengil
   const st = $('#stage'), cols = ['#3ddc84', '#ffd60a', '#5b8cff', '#ff5d6c', '#fff'];
   for (let i = 0; i < n; i++) {
     const p = document.createElement('i'); p.className = 'cf';
@@ -713,7 +715,7 @@ if (DEMO) { lastStat = 0; window.__showCard = i => { const html = statCards[i]()
 
 if (DEMO) { $('#demoTag').style.display = 'block'; }
 sync().then(() => { setInterval(sync, SYNC_MS); });
-setInterval(tick, 200);
+setInterval(tick, 250);
 setInterval(slowTick, 1000);
 slowTick();
 })();
