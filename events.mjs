@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const env = k => process.env[k] || (() => { try { return fs.readFileSync(path.join(root, '.env'), 'utf8').match(new RegExp('^\\s*' + k + '\\s*=\\s*(\\S+)', 'm'))?.[1]; } catch {} })();
-const KEY = env('YT_API_KEY'), VID = env('VIDEO_ID') || 'Q-_LlDZ6pMg';
+const KEY = env('YT_EVENTS_KEY') || env('YT_API_KEY'), VID = env('VIDEO_ID') || 'Q-_LlDZ6pMg';
 const POLL = Math.max(30, Number(env('POLL_SEC')) || 30) * 1000;
 const CHAT_MS = Math.max(30, Number(env('CHAT_SEC')) || 60) * 1000;
 const REPO = 'dostonbekikromov/Youtube-live-count', BRANCH = 'live-events', FILE = 'events.json';
