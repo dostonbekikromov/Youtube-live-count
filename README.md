@@ -16,14 +16,20 @@ GitHub (kod + sozlama)  ──git pull──►  Ubuntu server
 - `data/channels.json` — seed (zaxira ma'lumot) va `own` bo'limi: sizning kanalingiz, maqsad (`goal`), qo'llab-quvvatlash havolasi.
 - `data/live.json` — `update.mjs` hosil qiladi (TOP 50, `rate`, ichida baholash holati), git'ga tushmaydi.
 
-## Donat (maqsad paneli va "Rahmat" e'loni)
+## Donat, like va chat (kuzatuvchilar)
 
-- Pastdagi o'rta panel — donat maqsadi, bosqichlar va homiylar ro'yxati. Sozlamalar `data/donat.json`da (maqsad, boshlang'ich summa, qo'lda homiylar, bosqichlar, "Donat qiling" e'loni oralig'i).
-- Yangi donat kelganda butun ekranda "RAHMAT, ism!" e'loni chiqadi; maqsad bosqichiga yetilganda ham e'lon bo'ladi.
-- Donatlar Taps "Statistika" vidjetidan jonli (WebSocket) olinadi. **Token omborda saqlanmaydi**: sahifa manziliga `?taps=TOKEN` qo'shiladi. Serverda bu `/etc/livecount.env` ichidagi `PAGE_URL` (namuna `server/livecount.env.example`da).
-- Sahifa ochilganda Taps'dagi eski donatlar e'lonsiz yoziladi va jamiga qo'shilmaydi: ularni `data/donat.json` → `raised` ga qo'lda qo'shing. Faqat sahifa ochiq paytda kelgan donatlar jamiga qo'shiladi.
-- Ommaviy GitHub Pages manzilida token ko'rinib qoladi, shuning uchun Pages'da `?taps=` ishlatmang, donat bildirishnomasi faqat serverdagi efirda ishlasin.
-- Sinash: `?demo=1` — har 40 soniyada soxta donat.
+Serverdagi sahifa GitHub Pages'dan o'qiydi. Donat va efir hodisalari esa **bitta Windows kompyuterda** ishlaydigan ikki kuzatuvchidan keladi:
+
+```
+Taps (WebSocket) ─► donations.mjs ─► data/donations.json ─► git push + live.yml ─► Pages ─► efir
+YouTube API      ─► events.mjs    ─► "live-events" tarmog'idagi events.json ─► (raw.githubusercontent) ─► efir
+```
+
+- `donations.mjs` — Taps statistika vidjetidan donatlarni oladi (token `.env` da `TAPS_TOKEN`). GitHub serverlari Taps tomonidan rad etiladi, shuning uchun u faqat uy kompyuterida ishlaydi.
+- `events.mjs` — like soni, tomoshabin va yangi chat yozganlar ismi (kalit `.env` da `YT_API_KEY`, ixtiyoriy `YT_EVENTS_KEY`). Faqat **ommaviy (Public)** efirda ishlaydi.
+- Ikkalasini `local/DONAT-YOQISH.bat` yoqadi (yashirin oynada). `local/vazifa-yaratish.ps1` Windows'da har 5 daqiqada tekshiradigan qo'riqchi vazifa yaratadi.
+- Donatlar `data/donat.json` dagi `countFrom` (UTC!) dan keyingilari jamiga sanaladi.
+- Sinash: `?demo=1` — soxta donat, soxta o'sish, kartalarni qo'lda ko'rish uchun `__showCard(i)` (faqat demo rejimida).
 
 ## Serversiz variant: GitHub Pages
 
@@ -50,6 +56,16 @@ Boshqarish bitta joyda — shu GitHub ombori. Istalgan kompyuterdan (yoki github
 | API va efir kalitlari | **faqat** serverda `/etc/livecount.env` (git'da yo'q) |
 
 Serverga SSH orqali kirib: `sudo systemctl restart livecount` (efirni qayta yoqish), `sudo journalctl -u livecount -f` (log).
+
+## Ikkinchi kompyuterda (ishxona) ishlash
+
+Kod va sozlamalar GitHub'da, shuning uchun ishxonada faqat shu kerak: Node.js 20+, git, (ixtiyoriy) `gh`.
+
+1. `git clone https://github.com/dostonbekikromov/Youtube-live-count.git` yoki mavjud papkada `git pull`.
+2. Kodni o'zgartirib sinash: `node serve.mjs` → http://localhost:5173/?demo=1. Keyin commit va push; sayt 1–3 daqiqada yangilanadi, serverdagi efir o'zi qayta yuklaydi.
+3. **Kuzatuvchilarni ishxonada yoqmang**, ular uy kompyuterida ishlab turibdi. Ikki joyda birdaniga yoqilsa, ikkalasi ham bir faylni yozib to'qnashadi.
+4. Faqat kuzatuvchilarni ishxonaga ko'chirish kerak bo'lsa: avval uyda vazifani o'chiring (`Unregister-ScheduledTask -TaskName YoutubeLiveCountKuzatuvchi -Confirm:$false`) va kuzatuvchilarni to'xtating, so'ng ishxonada `.env.example` dan `.env` yarating (TAPS_TOKEN, YT_API_KEY), `gh auth login --web` qiling, `local/vazifa-yaratish.ps1` ni ishga tushiring.
+5. Kalitlar omborda yo'q. Ularni ishxonaga xavfsiz yo'l bilan olib boring (parol menejeri, USB) yoki qayta yarating: Taps → pro.taps.so/w/statistics, YouTube → Google Cloud Console.
 
 ## Serverni o'rnatish (bir marta)
 

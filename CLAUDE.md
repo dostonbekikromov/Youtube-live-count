@@ -16,18 +16,24 @@ Egasi bilan o'zbekcha gaplashing. Kanal: Simple Life (@simplelife_creative). Bu 
 Jonli sahifa: https://dostonbekikromov.github.io/Youtube-live-count/
 
 ## Ish tartibi (muhim)
-1. Ish boshlashdan oldin `git pull`.
-2. O'zgarishni mahalliy qiling va sinang (`node serve.mjs`, kerak bo'lsa `?demo=1`).
-3. `git commit` qiling, lekin **`git push` dan oldin egasidan ruxsat so'rang.** Push — ommaviy saytni o'zgartiradi.
-4. Push'dan keyin Actions ishlab, sahifa 1–2 daqiqada yangilanadi.
+1. Ish boshlashdan oldin `git pull --rebase --autostash`. Donat kuzatuvchisi `data/donations.json` ni, events kuzatuvchisi `live-events` tarmog'ini bot sifatida yangilaydi.
+2. O'zgarishni mahalliy sinang (`node serve.mjs`, `?demo=1`; kartalarni `__showCard(i)` bilan ko'rish mumkin).
+3. Egasi "GitHub'ga yukla/o'zing qil" degan: commit va push qilinadi. Serverdagi efir sahifani **GitHub Pages**dan oladi (git pull emas), shuning uchun `[skip ci]` **qo'ymang**, aks holda sayt yangilanmaydi. Pages yangilanishi kerak bo'lsa: `gh workflow run live.yml`.
+4. Egasi bilan o'zbekcha gaplashing (kirill/rus raskladkada yozgan matnni ham o'zbekchaga o'giring).
 
-## Maxfiylik — hech qachon omborga qo'ymang
-- `YT_API_KEY` (GitHub repo secret'ida turadi), efir kaliti (stream key), Taps vidjet tokeni.
-- Taps tokeni sahifa manziliga `?taps=TOKEN` ko'rinishida faqat serverda beriladi; ommaviy Pages manzilida ishlatmang.
-- `data/live.json` git'ga kirmaydi (`.gitignore`), uni qo'lda qo'shmang.
-- Bu ombor ommaviy (public): yozgan hamma narsa hammaga ko'rinadi.
+## Maxfiylik, hech qachon omborga qo'ymang
+- `YT_API_KEY`/`YT_EVENTS_KEY`, efir kaliti (stream key), Taps vidjet tokeni. Ular faqat mahalliy `.env` (gitignore) va GitHub Secrets'da. Namuna: `.env.example`.
+- `data/live.json` git'ga kirmaydi.
+- Bu ombor ommaviy (public).
+
+## Arxitektura (qisqacha)
+- Server: Chrome kiosk + ffmpeg sahifani Pages'dan ochadi. Sahifa o'zi yangilanadi (`?r=` bilan qayta navigatsiya).
+- Donat: uy kompyuteridagi `donations.mjs` (Taps WebSocket) → `data/donations.json` → push + `live.yml`. Faqat `countFrom` (UTC) dan keyingilari sanaladi.
+- Efir hodisalari: `events.mjs` (YouTube API: like, tomoshabin, chat) → `live-events` tarmog'i → sahifa `raw.githubusercontent.com` dan o'qiydi.
+- Kuzatuvchilar faqat BITTA kompyuterda ishlaydi (hozir uy). `local/vazifa-yaratish.ps1` — qo'riqchi vazifa. Ishxonada ularni yoqmang (README: "Ikkinchi kompyuterda ishlash").
+- Yangi e'lon kartalari: `statCards` massivi + `statOrder` (index.html). Matn qisqa: sarlavha, bitta katta qiymat, bitta qator.
+- Telefon uchun matn kamida ~18 px; og'ir CSS filtrlar (blur) ishlatmang (serverda kadr tushadi).
 
 ## Eslatmalar
 - YouTube API 1000 dan katta sonlarni 3 ta muhim raqamgacha yaxlitlaydi; sahifa o'sish tezligini (`rate`) baholab raqamlarni silliq o'stiradi. Bu taxminiy jonli ko'rinish.
 - Kichik sozlamalar (`data/*.json`) github.com'da to'g'ridan-to'g'ri o'zgartirilishi mumkin; keyin `git pull` qiling.
-- Oxirgi ma'lum holat: GitHub Pages ishlayapti, API kalit secret sifatida qo'shilgan, server hali yo'q.
