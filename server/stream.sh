@@ -17,9 +17,9 @@ CPID=$!
 trap 'kill $CPID $XPID 2>/dev/null' EXIT
 sleep 15   # sahifa to'liq yuklansin
 
-# Fon musiqasi: audio/ambient.wav (original, avtorlik huquqi muammosi yo'q) cheksiz aylantiriladi.
+# Fon musiqasi: audio/music.wav (original, avtorlik huquqi muammosi yo'q) cheksiz aylantiriladi.
 # Fayl topilmasa YouTube audiosiz efirni yoqtirmasligi uchun ovozsiz trek ishlatiladi.
-AUDIO_FILE="${AUDIO_FILE:-/opt/livecount/app/audio/ambient.wav}"
+AUDIO_FILE="${AUDIO_FILE:-/opt/livecount/app/audio/music.wav}"
 MUSIC_VOL="${MUSIC_VOL:-0.5}"      # 0.3 = sekinroq, 0.7 = balandroq
 if [ -f "$AUDIO_FILE" ]; then
   AUD=(-re -stream_loop -1 -i "$AUDIO_FILE")
