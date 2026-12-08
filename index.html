@@ -59,7 +59,7 @@ html,body{height:100%;background:var(--bg);overflow:hidden;color:var(--txt);
 #promo{display:none;flex:none;max-width:620px;overflow:hidden;text-overflow:ellipsis;padding:2px 14px;border-radius:10px;font-size:19px;font-weight:800;
   background:rgba(61,220,132,.16);border:1px solid rgba(61,220,132,.6);color:#eafff2}
 #promo b{color:var(--gold)} #promo small{color:var(--mut);font-weight:700;margin-left:6px}
-#donthx .dp{display:inline-block;margin-top:14px;font-size:30px;font-weight:800;padding:10px 22px;border-radius:16px;background:rgba(61,220,132,.18);border:2px solid #3ddc84}
+#donthx .dp{display:table;margin:18px auto 0;font-size:30px;font-weight:800;padding:10px 22px;border-radius:16px;background:rgba(61,220,132,.18);border:2px solid #3ddc84}
 
 /* ---------- board ---------- */
 #board{position:relative;height:712px;margin-top:10px}
@@ -126,20 +126,26 @@ html,body{height:100%;background:var(--bg);overflow:hidden;color:var(--txt);
 .chip{padding:3px 12px;border-radius:20px;font-size:15px;font-weight:700;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);white-space:nowrap}
 .chip b{color:var(--gold);margin-left:8px}
 .chip.top{background:linear-gradient(135deg,rgba(255,214,10,.35),rgba(255,157,0,.18));border-color:rgba(255,214,10,.7)}
-/* katta e'lon (rahmat / maqsad / donat qiling) */
+/* katta e'lon: zamonaviy shisha-uslubidagi karta */
 #donthx{position:absolute;inset:0;z-index:17;pointer-events:none;display:flex;align-items:center;justify-content:center;
-  background:radial-gradient(circle at 50% 50%,rgba(20,160,90,.55),rgba(5,10,30,.88) 72%);opacity:0;transition:opacity .5s}
+  background:rgba(3,8,24,.72);opacity:0;transition:opacity .45s}
 #donthx.show{opacity:1}
-#donthx .bx{text-align:center;width:1700px;max-width:1700px;transform:scale(.5);transition:transform .8s cubic-bezier(.2,.9,.3,1.4)}
-#donthx.show .bx{transform:scale(1)}
-#donthx .de{font-size:110px}
-#donthx .dh{font-size:88px;font-weight:900;white-space:nowrap;background:linear-gradient(90deg,#e9fff1,#3ddc84,#00b36b);-webkit-background-clip:text;background-clip:text;color:transparent}
-#donthx .da{font-size:76px;white-space:nowrap;font-weight:900;color:var(--gold);text-shadow:0 0 30px rgba(255,214,10,.6)}
-#donthx .ds{font-size:34px;font-weight:700;margin-top:6px}
-#donthx .dm{display:inline-block;max-width:1300px;font-size:34px;font-weight:700;font-style:italic;color:#fff;margin-top:14px;padding:10px 26px;border-radius:16px;background:rgba(255,255,255,.1)}
-#donthx .qb{display:inline-block;width:250px;height:250px;margin-top:18px;padding:12px;background:#fff;border-radius:18px;box-shadow:0 0 0 5px var(--green),0 0 40px rgba(61,220,132,.6)}
+#donthx .bx{position:relative;overflow:hidden;width:max-content;max-width:1640px;text-align:center;padding:44px 88px 50px;border-radius:44px;
+  background:linear-gradient(160deg,rgba(20,38,82,.97),rgba(6,13,34,.98));border:1.5px solid rgba(255,255,255,.15);
+  box-shadow:0 30px 110px rgba(0,0,0,.7),0 0 0 1px rgba(61,220,132,.28),0 0 80px rgba(61,220,132,.2),inset 0 1px 0 rgba(255,255,255,.14);
+  transform:translateY(46px) scale(.94);opacity:0;transition:transform .7s cubic-bezier(.2,.9,.25,1.12),opacity .45s}
+#donthx.show .bx{transform:none;opacity:1}
+#donthx .bx::before{content:'';position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,transparent,#3ddc84 25%,#ffd60a 50%,#3ddc84 75%,transparent)}
+#donthx .de{display:flex;align-items:center;justify-content:center;gap:10px;width:max-content;min-width:132px;height:132px;margin:0 auto 20px;padding:0 34px;border-radius:66px;font-size:70px;line-height:1;
+  background:radial-gradient(circle at 50% 40%,rgba(61,220,132,.30),rgba(61,220,132,.07) 75%);border:1.5px solid rgba(61,220,132,.45);box-shadow:0 0 46px rgba(61,220,132,.35)}
+#donthx .dh{display:table;margin:0 auto;font-size:46px;font-weight:800;letter-spacing:4px;white-space:nowrap;color:#9dffc9;text-shadow:0 2px 18px rgba(61,220,132,.45)}
+#donthx .da{display:table;margin:14px auto 6px;font-size:112px;line-height:1.08;font-weight:900;white-space:nowrap;
+  background:linear-gradient(180deg,#fff6c8,#ffd60a 55%,#ff9d00);-webkit-background-clip:text;background-clip:text;color:transparent}
+#donthx .ds{display:table;margin:10px auto 0;font-size:31px;font-weight:600;line-height:1.3;color:#d3e0ff}
+#donthx .dm{display:table;max-width:1300px;margin:22px auto 0;font-size:34px;font-weight:700;font-style:italic;color:#fff;padding:12px 30px;border-radius:20px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14)}
+#donthx .qb{display:block;width:250px;height:250px;margin:24px auto 0;padding:12px;background:#fff;border-radius:22px;box-shadow:0 0 0 5px var(--green),0 0 40px rgba(61,220,132,.55)}
 #donthx .qb svg{width:100%;height:100%;display:block}
-#donthx .dq{font-size:26px;font-weight:700;color:#c9f7dc;margin-top:18px}
+#donthx .dq{display:table;margin:22px auto 0;padding:10px 30px;border-radius:999px;font-size:26px;font-weight:700;color:#d6f9e6;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15)}
 #donthx .dq b{color:var(--gold)}
 .cf{will-change:transform;position:absolute;top:-30px;width:12px;height:18px;z-index:18;pointer-events:none;animation:cfall linear forwards}
 @keyframes cfall{to{transform:translateY(1150px) rotate(720deg)}}
@@ -558,10 +564,10 @@ function nextAnn() {
   el.innerHTML = '<div class="bx">' + html + '</div>';
   el.querySelectorAll('.dh,.da,.ds,.dq,.dp').forEach(n => {   // uzun matn sig'masa kichraytiriladi (kesilib qolmasin)
     let fs = parseFloat(getComputedStyle(n).fontSize); n.style.whiteSpace = 'nowrap';
-    while (n.scrollWidth > n.clientWidth + 1 && fs > 26) { fs -= 3; n.style.fontSize = fs + 'px'; }
-    if (n.scrollWidth > n.clientWidth + 1) { n.style.whiteSpace = 'normal'; }
+    while (n.offsetWidth > 1450 && fs > 26) { fs -= 3; n.style.fontSize = fs + 'px'; }
+    if (n.offsetWidth > 1450) { n.style.whiteSpace = 'normal'; n.style.maxWidth = '1450px'; }
   });
-  $('#stage').classList.add('annon'); el.classList.add('show'); confetti(160);
+  $('#stage').classList.add('annon'); el.classList.add('show'); if (/RAHMAT|GOAL [0-9]|class="de">[^<]*🎉/.test(html)) confetti(160);
   setTimeout(() => { el.classList.remove('show'); $('#stage').classList.remove('annon');
     setTimeout(() => { annBusy = false; nextAnn(); }, 700); }, ms);
 }
