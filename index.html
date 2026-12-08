@@ -576,7 +576,7 @@ function newDonation(name, amount, msg, demo) {
 setInterval(loadDonations, 20000);   // yangi donatlar (GitHub'dan git pull orqali serverga tushadi)
 
 // Efir hodisalari: like soni va chatga yozganlar (events.mjs -> "live-events" tarmog'i). Birinchi o'qishda e'lon qilinmaydi.
-let evEtag = null, evBody = null; let evLikes = null; const evSeen = new Set(); let evFirst = true;
+let evViewers = 0, evPeak = 0, evStart = 0; let evEtag = null, evBody = null; let evLikes = null; const evSeen = new Set(); let evFirst = true;
 async function pollEvents() {
   try {
     const r = await fetch('https://api.github.com/repos/dostonbekikromov/Youtube-live-count/contents/events.json?ref=live-events&t=' + Date.now(),
@@ -587,6 +587,9 @@ async function pollEvents() {
     const e = await r.json();
     const names = [];
     for (const c of e.chat || []) if (!evSeen.has(c.id)) { evSeen.add(c.id); if (!evFirst && c.name && !names.includes(c.name)) names.push(c.name); }
+    if (e.viewers > 0) { evViewers = e.viewers; try { const d = new Date().toISOString().slice(0, 10), p = JSON.parse(localStorage.getItem('peakV') || '{}');
+      if (p.d !== d || e.viewers > p.v) { localStorage.setItem('peakV', JSON.stringify({ d, v: e.viewers })); } evPeak = Math.max(e.viewers, p.d === d ? p.v : 0); } catch { evPeak = Math.max(evPeak, e.viewers); } }
+    if (e.startedAt) evStart = Date.parse(e.startedAt);
     if (Number.isFinite(e.likes)) {
       if (evLikes != null && e.likes > evLikes) {
         const d = e.likes - evLikes, big = [1000, 500, 100, 50, 25, 10].find(m => Math.floor(e.likes / m) > Math.floor(evLikes / m));
@@ -617,7 +620,7 @@ setInterval(() => { if (D.announceEveryMin > 0 && own?.supportUrl && Date.now() 
 let lastAnn = Date.now();
 
 // Har ~3 daqiqada aylanib turuvchi statistik kartalar (haqiqiy ma'lumotdan): obuna va donatga undaydi
-const STAT_EVERY_MS = 180000; let lastStat = Date.now() - STAT_EVERY_MS + 45000, statK = 0;
+const STAT_EVERY_MS = 120000; let lastStat = Date.now() - STAT_EVERY_MS + 45000, statK = 0;
 const ownNow = () => own ? Math.floor(own.base + own.rate * Math.min((Date.now() - own.baseT) / 1000, MAX_EXTRAP_S)) : 0;
 const statCards = [
   () => { if (!own) return null; const o = ownNow(), g = own.goal || 0;
@@ -649,14 +652,64 @@ const statCards = [
       `<div class="ds">Top ${s.length} ga kirish uchun · to enter the Top ${s.length}: ${fmt(last.shown)}</div>` +
       `<div class="ds">Obuna bo'lib yordam bering! · Subscribe and help us grow!</div>`; },
 ];
+// --- yangi kartalar ---
+const bar = p => '<div style="width:900px;max-width:90%;height:28px;border-radius:14px;background:rgba(255,255,255,.15);margin:16px auto;overflow:hidden"><div style="width:' + Math.max(3, Math.min(100, p)).toFixed(1) + '%;height:100%;background:linear-gradient(90deg,#3ddc84,#ffd60a)"></div></div>';
+const sortedNow = () => [...chans].sort((a, b) => b.shown - a.shown);
+// 6 saat ichidagi o'zgarishni hisoblash uchun boshlang'ich qiymatlar (brauzerda saqlanadi)
+let base0 = null; try { base0 = JSON.parse(localStorage.getItem('base0') || 'null'); } catch {}
+setInterval(() => { if (chans.length && (!base0 || Date.now() - base0.t > 6 * 3600e3)) { base0 = { t: Date.now(), v: Object.fromEntries(chans.map(c => [c.name, c.shown])), own: ownNow() };
+  try { localStorage.setItem('base0', JSON.stringify(base0)); } catch {} } }, 5000);
+const gained = c => base0 && base0.v[c.name] != null ? c.shown - base0.v[c.name] : 0;
+const hrsAgo = () => base0 ? Math.max(1, Math.round((Date.now() - base0.t) / 3600e3)) : 0;
+const donTop = () => { const m = new Map(); for (const [n, a] of [...(D.supporters || []), ...dons, ...demoFresh]) m.set(n, (m.get(n) || 0) + a); return [...m.entries()].sort((a, b) => b[1] - a[1]); };
+const supportLine = () => own?.supportUrl ? '<div class="dq">📱 QR · <b>' + esc(own.supportUrl) + '</b></div>' : '';
+statCards.push(
+  /* 6 like maqsadi */ () => { if (evLikes == null) return null; const st = evLikes < 50 ? 10 : evLikes < 200 ? 25 : evLikes < 1000 ? 100 : 500, t = (Math.floor(evLikes / st) + 1) * st;
+    return '<div class="de">👍</div><div class="dh">LIKE MAQSADI · LIKE GOAL</div><div class="da">' + fmt(evLikes) + ' / ' + fmt(t) + '</div>' + bar((evLikes % st) / st * 100) +
+      '<div class="ds">Yana ' + (t - evLikes) + ' ta like — tantana boshlanadi! 🎉 · Just ' + (t - evLikes) + ' more likes for a celebration!</div><div class="ds">👍 Like tugmasini bosing · Hit the like button</div>'; },
+  /* 7 obuna maqsadi */ () => { if (!own || !own.goal) return null; const o = ownNow(), g = own.goal, today = base0 ? Math.max(0, o - (base0.own || o)) : 0;
+    return '<div class="de">🔔</div><div class="dh">OBUNA MAQSADI · SUB GOAL</div><div class="da">' + fmt(o) + ' / ' + fmt(g) + '</div>' + bar(o / g * 100) +
+      (today > 0 ? '<div class="ds">So\'nggi ' + hrsAgo() + ' soatda +' + today + ' kishi qo\'shildi · +' + today + ' joined in ' + hrsAgo() + 'h</div>' : '') +
+      '<div class="ds">Siz ham qo\'shiling! · Be next — Subscribe 🔔</div>'; },
+  /* 8 tomoshabin va obuna */ () => { if (!own || !(evViewers > 0)) return null;
+    return '<div class="de">👀</div><div class="dh">HOZIR EFIRDA · WATCHING NOW</div><div class="da">' + fmt(evViewers) + '</div>' +
+      '<div class="ds">Kanalimizda ' + fmt(ownNow()) + ' obunachi bor. Yonimizga qo\'shiling! · Join our ' + fmt(ownNow()) + ' subscribers!</div><div class="ds">Har bir obuna — yangi efir uchun kuch · Every sub keeps this live going 💪</div>'; },
+  /* 9 donat nima uchun */ () => '<div class="de">🖥️⚡</div><div class="dh">DONAT NIMAGA KETADI · WHY DONATE</div><div class="ds">Efir 24/7 ishlashi uchun server va maxsus dasturlar kerak · This 24/7 live needs a server and tools</div>' +
+      '<div class="ds">Har bir donat efirni yanada yaxshi qiladi · Every donation makes it better 💚</div>' + (own?.supportUrl ? '<div class="qb">' + qrSvg(donUrlFull()) + '</div>' : '') + supportLine(),
+  /* 10 eng faol homiy */ () => { const t = donTop()[0]; if (!t) return null;
+    return '<div class="de">👑</div><div class="dh">ENG FAOL HOMIY · TOP SUPPORTER</div><div class="da">' + esc(t[0]) + '</div><div class="ds">' + fmt(t[1]) + ' so\'m · UZS</div>' +
+      '<div class="ds">Uning o\'rnini egallaysizmi? · Can you beat it? 😎</div>' + supportLine(); },
+  /* 11 chat */ () => '<div class="de">💬</div><div class="dh">CHATGA YOZING · JOIN THE CHAT</div><div class="da">Qaysi mamlakatdansiz? 🌍</div><div class="ds">Where are you from? Write it in the chat!</div><div class="ds">Ismingiz ekranda chiqadi · Your name shows on screen 👋</div>',
+  /* 12 ulashish */ () => '<div class="de">📤</div><div class="dh">ULASHING · SHARE</div><div class="da">Do\'stingizga yuboring</div><div class="ds">Send this live to a friend — watch together!</div><div class="ds">👍 Like · 🔔 Obuna · 📤 Share</div>',
+  /* 13 TOP 3 tez o'sganlar */ () => { const t = [...chans].sort((a, b) => b.rate - a.rate).slice(0, 3); if (!(t[0]?.rate > 0)) return null;
+    return '<div class="de">🚀🥇🥈🥉</div><div class="dh">ENG TEZ O\'SAYOTGANLAR · TOP 3 GROWTH</div>' + t.map((c, i) => '<div class="ds" style="font-size:44px">' + ['🥇', '🥈', '🥉'][i] + ' ' + esc(c.name) + ' <b style="color:var(--gold)">+' + fmt(c.rate * 86400) + '/kun · day</b></div>').join(''); },
+  /* 14 eng yaqin 3 kurash */ () => { const s = sortedNow(), l = []; for (let i = 0; i < s.length - 1; i++) { const gap = s[i].shown - s[i + 1].shown, cl = s[i + 1].rate - s[i].rate; if (cl > 0) l.push([i, gap, gap / cl]); }
+    l.sort((a, b) => a[2] - b[2]); const t = l.slice(0, 3); if (!t.length) return null; const fmtT = x => { const h = x / 3600; return h < 1 ? Math.max(1, Math.round(h * 60)) + ' daq · min' : h < 48 ? Math.round(h) + ' soat · h' : Math.round(h / 24) + ' kun · d'; };
+    return '<div class="de">⚔️⚔️⚔️</div><div class="dh">ENG YAQIN KURASHLAR · CLOSEST BATTLES</div>' + t.map(([i, g, e]) => '<div class="ds" style="font-size:38px">#' + (i + 2) + ' ' + esc(s[i + 1].name) + ' → #' + (i + 1) + ' (' + fmt(g) + ') ⏱ ' + fmtT(e) + '</div>').join(''); },
+  /* 15 efir davomida o'zgarish */ () => { const t = [...chans].map(c => [c, gained(c)]).sort((a, b) => b[1] - a[1]).slice(0, 3); if (!(t[0]?.[1] > 0)) return null;
+    return '<div class="de">📊</div><div class="dh">SO\'NGGI ' + hrsAgo() + ' SOAT · LAST ' + hrsAgo() + 'H</div>' + t.map(([c, g], i) => '<div class="ds" style="font-size:44px">' + ['🥇', '🥈', '🥉'][i] + ' ' + esc(c.name) + ' <b style="color:var(--gold)">+' + fmt(g) + '</b></div>').join('') + '<div class="ds">Eng ko\'p obunachi qo\'shganlar · Most subscribers gained</div>'; },
+  /* 16 Top 50 chegarasi */ () => { const s = sortedNow(); if (s.length < 2) return null; const a = s[s.length - 1], b = s[s.length - 2];
+    return '<div class="de">🚧</div><div class="dh">TOP ' + s.length + ' CHEGARASI · THE CUT-OFF</div><div class="da">№' + s.length + ' ' + esc(a.name) + '</div><div class="ds">' + fmt(a.shown) + ' · ' + esc(b.name) + ' dan ' + fmt(b.shown - a.shown) + ' orqada · behind</div>' +
+      '<div class="ds">Ro\'yxatga kirish uchun kamida ' + fmt(a.shown) + ' kerak · Needed to enter the list</div>'; },
+  /* 17 maqsadga qachon */ () => { if (!own || !own.goal || !(own.rate > 0)) return null; const o = ownNow(); if (o >= own.goal) return null; const d = (own.goal - o) / own.rate / 86400;
+    return '<div class="de">🗓️</div><div class="dh">MAQSADGA QACHON · GOAL ETA</div><div class="da">' + fmt(own.goal) + '</div><div class="ds">Hozirgi tezlikda ≈ ' + (d < 1 ? Math.max(1, Math.round(d * 24)) + ' soat · hours' : Math.round(d) + ' kun · days') + '</div><div class="ds">Obuna bo\'ling — tezroq yetamiz! · Subscribe to get there faster 🚀</div>'; },
+  /* 18 rekord */ () => { if (!(evPeak > 0)) return null;
+    return '<div class="de">🏆</div><div class="dh">BUGUNGI REKORD · TODAY\'S RECORD</div><div class="da">' + fmt(evPeak) + '</div><div class="ds">Efirdagi eng ko\'p tomoshabin · Peak viewers today</div><div class="ds">Hozir: ' + fmt(evViewers) + ' · Now. Rekordni yangilaymizmi? 💪</div>'; },
+  /* 19 efir davomiyligi */ () => { if (!evStart) return null; const m = Math.floor((Date.now() - evStart) / 60000), h = Math.floor(m / 60);
+    return '<div class="de">🔴</div><div class="dh">EFIR DAVOM ETMOQDA · LIVE FOR</div><div class="da">' + (h >= 24 ? Math.floor(h / 24) + ' kun · d ' : '') + (h % 24) + ' soat · h ' + (m % 60) + ' daq · min</div><div class="ds">24/7 to\'xtamaymiz! · Non-stop 24/7</div><div class="ds">Bizni qo\'llab-quvvatlang · Support us: 👍 🔔 💚</div>'; },
+  /* 20 keyingi sovg'a */ () => { if (!donatLoaded || !D.goal) return null; const pct = donTotal() / D.goal * 100, nx = (D.milestones || []).find(m => pct < m[0]); if (!nx) return null;
+    return '<div class="de">🎁</div><div class="dh">KEYINGI SOVG\'A · NEXT REWARD</div><div class="da">' + nx[0] + '% da</div><div class="ds">' + esc(nx[1]) + '</div>' + bar(pct / nx[0] * 100) + '<div class="ds">Donatlar bilan birga ochamiz! · Unlock it together 💚</div>' + supportLine(); },
+);
+// navbat: undovlar (like/obuna/donat) va statistika almashib keladi
+const statOrder = [0, 1, 6, 3, 9, 13, 7, 15, 11, 4, 2, 8, 14, 12, 5, 17, 10, 16, 18, 20, 19];
 setInterval(() => {
   if (annBusy || annQ.length || Date.now() - lastStat < STAT_EVERY_MS || Date.now() - lastAnn < 30000) return;
   for (let k = 0; k < statCards.length; k++) {
-    let html = null; try { html = statCards[statK++ % statCards.length](); } catch {}
+    let html = null; try { html = statCards[statOrder[statK++ % statOrder.length]](); } catch {}
     if (html) { lastStat = Date.now(); announce(html, 9000); return; }
   }
 }, 5000);
-if (DEMO) { lastStat = 0; }
+if (DEMO) { lastStat = 0; window.__showCard = i => { const html = statCards[i](); if (html) announce(html, 8000); return !!html; }; window.__nCards = statCards.length; }
 
 if (DEMO) { $('#demoTag').style.display = 'block'; }
 sync().then(() => { setInterval(sync, SYNC_MS); });

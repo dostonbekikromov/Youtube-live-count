@@ -20,7 +20,7 @@ if (!KEY) { console.error('YT_API_KEY topilmadi (.env)'); process.exit(1); }
 const gh = (args, input) => execFileSync('gh', args, { cwd: root, input, stdio: ['pipe', 'pipe', 'pipe'] }).toString();
 const api = async (p, q) => { const r = await fetch('https://www.googleapis.com/youtube/v3/' + p + '?' + new URLSearchParams({ ...q, key: KEY })); const j = await r.json(); if (!r.ok) throw new Error(p + ' ' + r.status + ' ' + (j.error?.errors?.[0]?.reason || '')); return j; };
 
-let state = { updated: null, likes: null, viewers: null, chat: [] };
+let state = { updated: null, likes: null, viewers: null, startedAt: null, chat: [] };
 let lastChat = 0, sha = null, pageToken = null, firstChat = true, lastPub = 0, lastKey = '';
 const seen = new Set();
 
@@ -44,6 +44,7 @@ async function step() {
   if (!v) throw new Error('video topilmadi (private bo\'lishi mumkin)');
   state.likes = Number(v.statistics?.likeCount ?? 0);
   state.viewers = Number(v.liveStreamingDetails?.concurrentViewers ?? 0);
+  state.startedAt = v.liveStreamingDetails?.actualStartTime || state.startedAt;
   let fresh = 0;
   const chatId = v.liveStreamingDetails?.activeLiveChatId;
   if (chatId && Date.now() - lastChat >= CHAT_MS) {
@@ -60,8 +61,8 @@ async function step() {
     firstChat = false;
     state.chat = state.chat.slice(-30);
   }
-  const key = state.likes + '|' + state.chat.map(c => c.id).join();
-  if (key !== lastKey || Date.now() - lastPub > 600000) { publish(); lastKey = key; console.log(new Date().toISOString(), 'yozildi: like', state.likes, 'yangi chat', fresh, 'tomoshabin', state.viewers); }
+  const key = state.likes + '|' + state.startedAt + '|' + state.chat.map(c => c.id).join();
+  if (key !== lastKey || Date.now() - lastPub > 120000) { publish(); lastKey = key; console.log(new Date().toISOString(), 'yozildi: like', state.likes, 'yangi chat', fresh, 'tomoshabin', state.viewers); }
 }
 
 await ensureBranch();
