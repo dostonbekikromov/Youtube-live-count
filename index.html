@@ -88,7 +88,7 @@ html,body{height:100%;background:var(--bg);overflow:hidden;color:var(--txt);
 .num.flash{color:var(--green);transition:none}
 
 /* ---------- footer ---------- */
-#foot{height:130px;margin-top:10px;display:grid;grid-template-rows:130px;grid-template-columns:.95fr 1.25fr 200px;gap:14px}
+#foot{height:130px;margin-top:10px;display:grid;grid-template-rows:130px;grid-template-columns:.9fr 1.2fr 300px;gap:14px}
 .box{overflow:hidden;border-radius:18px;background:var(--panel);border:1px solid var(--line);padding:10px 20px;display:flex;flex-direction:column;justify-content:center}
 .own{flex-direction:row;align-items:center;gap:18px;border-color:rgba(255,214,10,.55)}
 .own .logo{width:88px;height:88px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:900;font-size:28px;overflow:hidden;
@@ -151,9 +151,10 @@ html,body{height:100%;background:var(--bg);overflow:hidden;color:var(--txt);
 .cf{will-change:transform;position:absolute;top:-30px;width:12px;height:18px;z-index:18;pointer-events:none;animation:cfall linear forwards}
 @keyframes cfall{to{transform:translateY(1150px) rotate(720deg)}}
 .clock{align-items:center;text-align:center}
-.clock .c{font-size:38px;font-weight:900;font-variant-numeric:tabular-nums}
-.clock small{font-size:12px;letter-spacing:1.5px;color:var(--mut);font-weight:700}
-.clock .sync{font-size:13px;color:var(--mut);margin-top:6px}
+.clock{padding:10px 12px}
+.clock .c{font-size:40px;line-height:1.1;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap;color:#5dffa0;margin-top:4px}
+.clock small{font-size:14px;line-height:1.25;letter-spacing:1px;color:var(--mut);font-weight:700;white-space:nowrap}
+.clock .sync{font-size:16px;color:var(--mut);margin-top:6px;white-space:nowrap}
 .clock .sync.bad{color:var(--red)}
 #demoTag{position:absolute;right:30px;bottom:6px;background:#ff5d6c;color:#fff;font-weight:900;font-size:13px;padding:2px 10px;border-radius:6px;display:none;z-index:5}
 </style>
@@ -192,8 +193,8 @@ html,body{height:100%;background:var(--bg);overflow:hidden;color:var(--txt);
       </div>
     </div>
     <div class="box clock">
-      <small>HOZIR EFIRDA<br>WATCHING NOW</small>
-      <div class="c" id="vw">👀 —</div>
+      <small>⚡ BUGUN O'SDI · GROWN TODAY</small>
+      <div class="c" id="vw">+—</div>
       <div class="sync" id="lk">👍 —</div>
     </div>
   </div>
@@ -395,6 +396,7 @@ function updateBattle(sorted, now) {
 }
 const esc = s => String(s).replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
 
+let growShown = -1, growRate = 0;
 function tick() {
   const now = Date.now();
   if (!chans.length) return;
@@ -445,6 +447,9 @@ function tick() {
     }
   });
   $('#total').textContent = fmt(total);
+  // Bugun (UTC yarim tundan beri) Top 50 qo'shgan obunachilar: jami o'sish tezligi × o'tgan soniya (taxminiy, doim harakatda)
+  { let sr = 0; for (const c of chans) sr += c.rate || 0; const d = new Date(now), s = (now - Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())) / 1000;
+    const g = Math.floor(sr * s); if (g !== growShown) { growShown = g; $('#vw').textContent = '+' + fmt(g); } growRate = sr; }
   // "Quvib o'tdi!" e'loni: haqiqiy o'zgarish, bir juftlik 10 daqiqada bir marta, umumiy 25 soniya tanaffus bilan
   sorted.forEach((c, i) => {
     if (c.movedUp && overtakeOn) ovCount++;
@@ -472,8 +477,7 @@ function slowTick() {
   const el = $('#sync');
   { const sb = $('#subtitle'); if (!sb.dataset.b) sb.dataset.b = sb.textContent; const old = !DEMO && meta.updated && Date.now() - meta.updated > 30 * 60000;
     const t = old ? '⚠ Ma’lumot yangilanmayapti · data not updating' : sb.dataset.b; if (sb.textContent !== t) sb.textContent = t; sb.style.color = old ? 'var(--red)' : ''; }
-  $('#vw').textContent = '👀 ' + (evViewers > 0 ? fmt(evViewers) : '—');
-  $('#lk').textContent = '👍 ' + (evLikes != null ? fmt(evLikes) : '—') + (syncFailed ? ' · offline' : '');
+  $('#lk').textContent = '+' + growRate.toFixed(1) + ' / s' + (evViewers > 0 ? ' · 👀 ' + fmt(evViewers) : '') + (syncFailed ? ' · offline' : '');
   $('#lk').className = syncFailed ? 'sync bad' : 'sync';
 }
 
