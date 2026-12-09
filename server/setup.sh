@@ -74,9 +74,8 @@ User=$SVC_USER
 EnvironmentFile=/etc/livecount.env
 ExecStart=/opt/livecount/stream.sh
 Restart=always
-RestartSec=10
-# Chrome xotirasi to'lib qolmasligi uchun har 6 soatda toza qayta yoqiladi
-RuntimeMaxSec=21600
+RestartSec=2
+# Efir uzilmasligi uchun rejali qayta yoqish yo'q. Chrome qulasa, stream.sh o'zi qayta ochadi.
 KillMode=control-group
 [Install]
 WantedBy=multi-user.target

@@ -8,18 +8,27 @@ Xvfb :99 -screen 0 ${W}x${H}x24 -nolisten tcp &
 XPID=$!
 sleep 2
 
-google-chrome-stable --no-sandbox --user-data-dir=/tmp/livecount-chrome \
-  --kiosk --app="$PAGE_URL" --window-size=$W,$H --window-position=0,0 \
-  --autoplay-policy=no-user-gesture-required --disable-infobars \
-  --no-first-run --disable-translate --disable-features=Translate \
-  --disable-background-timer-throttling --disable-renderer-backgrounding &
+# Chrome qo'riqchisi: Chrome qulasa 3 soniyada qayta ochiladi, ffmpeg (efir) esa uzilmaydi.
+(
+  while true; do
+    google-chrome-stable --no-sandbox --user-data-dir=/tmp/livecount-chrome \
+      --kiosk --app="$PAGE_URL" --window-size=$W,$H --window-position=0,0 \
+      --autoplay-policy=no-user-gesture-required --disable-infobars \
+      --no-first-run --disable-translate --disable-features=Translate \
+      --disable-session-crashed-bubble --noerrdialogs \
+      --disable-background-timer-throttling --disable-renderer-backgrounding
+    sleep 3
+  done
+) &
 CPID=$!
-trap 'kill $CPID $XPID 2>/dev/null' EXIT
+trap 'kill $CPID $XPID 2>/dev/null; pkill -f livecount-chrome 2>/dev/null' EXIT
 sleep 15   # sahifa to'liq yuklansin
 
 # Fon musiqasi: audio/music.wav (original, avtorlik huquqi muammosi yo'q) cheksiz aylantiriladi.
 # Fayl topilmasa YouTube audiosiz efirni yoqtirmasligi uchun ovozsiz trek ishlatiladi.
-AUDIO_FILE="${AUDIO_FILE:-/opt/livecount/app/audio/music.wav}"
+# Standart yo'l skript joylashgan papkadan olinadi (/opt/livecount ham, /var/www/livecount ham ishlaydi).
+BASE_DIR="$(cd "$(dirname "$0")" && pwd)"
+AUDIO_FILE="${AUDIO_FILE:-$BASE_DIR/app/audio/music.wav}"
 MUSIC_VOL="${MUSIC_VOL:-0.5}"      # 0.3 = sekinroq, 0.7 = balandroq
 if [ -f "$AUDIO_FILE" ]; then
   AUD=(-re -stream_loop -1 -i "$AUDIO_FILE")
