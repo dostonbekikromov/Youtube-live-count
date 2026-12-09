@@ -759,8 +759,16 @@ statCards.push(
   /* 21 homiy taklifi */ () => { if (!own?.supportUrl) return null;
     return `<div class="de">📺</div><div class="dh">KANALINGIZ EFIRDA · YOUR CHANNEL ON AIR</div><div class="da">${fmt(D.promoMin || 20000)} so'm</div><div class="ds">24 soat ekranda · 24h on screen · 24 часа в эфире</div><div class="ds">Donatda @kanal nomini yozing · Add your @handle</div>`; },
 );
+// --- bugungi (UTC 00:00 dan) o'sish: eng ko'p qo'shgan kanallar va jami ---
+const todaySec = () => { const n = Date.now(), d = new Date(n); return (n - Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())) / 1000; };
+statCards.push(
+  /* 22 bugun eng ko'p o'sgan */ () => { const t = [...chans].filter(c => c.rate > 0).sort((a, b) => b.rate - a.rate).slice(0, 3); if (!t.length) return null; const s = todaySec();
+    return `<div class="de">⚡</div><div class="dh">BUGUN ENG KO'P O'SGAN · GREW MOST TODAY</div>` +
+      t.map((c, i) => `<div class="ds" style="font-size:46px;margin-top:14px">${['🥇', '🥈', '🥉'][i]} ${esc(c.name)} <b style="color:var(--green)">+${fmt(Math.floor(c.rate * s))}</b></div>`).join('') +
+      `<div class="ds" style="margin-top:14px">Obuna bo'ling — keyingi o'sgan siz bo'ling! 🔔</div>`; },
+);
 // navbat: undovlar (like/obuna/donat) va statistika almashib keladi
-const statOrder = [0, 1, 18, 2, 21, 3, 4, 19, 5, 6, 7, 20, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17];
+const statOrder = [0, 1, 18, 22, 2, 21, 3, 4, 19, 5, 6, 7, 20, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17];
 setInterval(() => {
   if (annBusy || annQ.length || Date.now() - lastStat < STAT_EVERY_MS || Date.now() - lastAnn < 30000) return;
   for (let k = 0; k < statCards.length; k++) {
