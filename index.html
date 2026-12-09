@@ -264,8 +264,14 @@ function setAvatar(c, d) {
   c.avatarKey = key;
   c.$av.textContent = ''; c.$av.style.background = '';
   if (d.avatar) {
-    const img = new Image(); img.alt = '';
-    img.onerror = () => fallback();
+    // no-referrer: yt3.ggpht.com ba'zan referer bilan so'rovni rad etadi (o'z kanal logotipi shu bilan ishlaydi)
+    const img = new Image(); img.alt = ''; img.referrerPolicy = 'no-referrer';
+    let tries = 0;
+    img.onerror = () => {
+      // Vaqtinchalik xato (tarmoq, so'rovlar ko'pligi) bo'lishi mumkin: 3 marta qayta urinib ko'ramiz, so'ng harf.
+      if (++tries <= 3) setTimeout(() => { img.src = d.avatar + (d.avatar.includes('?') ? '&' : '?') + 'r=' + tries; }, 4000 * tries);
+      else { img.remove(); fallback(); }
+    };
     img.src = d.avatar; c.$av.appendChild(img);
   } else fallback();
   function fallback() {
