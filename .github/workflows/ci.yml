@@ -37,6 +37,21 @@ jobs:
           s.forEach((c, i) => { try { new Function(c) } catch (e) { console.error("skript", i, e.message); process.exit(1) } });
           console.log(s.length, "ta skript OK");'
 
+      - name: Musiqa ro'yxati (audio/playlist.json)
+        run: |
+          node -e '
+          const fs = require("fs");
+          const pl = JSON.parse(fs.readFileSync("audio/playlist.json", "utf8"));
+          const t = Array.isArray(pl.tracks) ? pl.tracks : [];
+          if (!t.length) { console.error("playlist.json: tracks bo\x27sh"); process.exit(1); }
+          for (const f of t) {
+            if (/[\\/]/.test(f) || !/\.(wav|mp3|m4a|ogg|flac)$/i.test(f)) { console.error("Noto\x27g\x27ri nom:", f); process.exit(1); }
+            if (!fs.existsSync("audio/" + f)) { console.error("Fayl topilmadi: audio/" + f); process.exit(1); }
+            if (fs.statSync("audio/" + f).size > 90e6) { console.error("Fayl juda katta (>90MB):", f); process.exit(1); }
+          }
+          if (pl.volume !== undefined && !(pl.volume > 0 && pl.volume <= 2)) { console.error("volume 0..2 oralig\x27ida bo\x27lsin"); process.exit(1); }
+          console.log(t.length, "ta trek OK");'
+
       - name: Shell skriptlar
         run: bash -n server/*.sh
 
