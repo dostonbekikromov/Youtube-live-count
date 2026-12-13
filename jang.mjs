@@ -25,6 +25,7 @@ let seq = 0;
 const boot = Date.now();
 const lastVote = new Map();
 let status = VID ? 'ulanmoqda' : 'video ID berilmagan';
+let likes = null;
 
 const api = async (p, q) => {
   const r = await fetch('https://www.googleapis.com/youtube/v3/' + p + '?' + new URLSearchParams({ ...q, key: KEY }));
@@ -73,6 +74,17 @@ async function chatLoop() {
   }
 }
 
+// Like soni (har so'rov 1 birlik kvota)
+async function likeLoop() {
+  for (;;) {
+    try {
+      const v = (await api('videos', { part: 'statistics', id: VID })).items?.[0];
+      if (v) likes = Number(v.statistics?.likeCount ?? 0);
+    } catch (e) { console.warn('like xato:', String(e.message)); }
+    await new Promise(r => setTimeout(r, 30000));
+  }
+}
+
 const types = { '.html': 'text/html; charset=utf-8', '.json': 'application/json; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png' };
 const flagCache = new Map();
 async function flagPng(cc) {
@@ -85,7 +97,7 @@ async function flagPng(cc) {
 }
 
 // Faqat shu fayllar beriladi (.env va boshqalar ochilmaydi)
-const ALLOWED = new Set(['jang.html', 'jang-countries.js', 'qr.js', 'data/channels.json', 'data/donations.json']);
+const ALLOWED = new Set(['jang.html', 'jang-countries.js', 'qr.js', 'data/channels.json', 'data/donations.json', 'data/donat.json']);
 
 http.createServer((req, res) => {
   const u = new URL(req.url, 'http://x');
@@ -93,7 +105,7 @@ http.createServer((req, res) => {
   const send = (code, type, body) => { res.writeHead(code, { 'Content-Type': type, 'Cache-Control': 'no-store' }); res.end(body); };
   if (p === 'chat') {
     const after = Number(u.searchParams.get('after'));
-    return send(200, types['.json'], JSON.stringify({ boot, seq, status, items: Number.isFinite(after) ? feed.filter(x => x.n > after) : [] }));
+    return send(200, types['.json'], JSON.stringify({ boot, seq, status, likes, items: Number.isFinite(after) ? feed.filter(x => x.n > after) : [] }));
   }
   // Bayroq rasmlari (flagcdn.com) xotirada keshlanadi
   const fm = p.match(/^flags\/([a-z]{2})\.png$/);
@@ -103,5 +115,5 @@ http.createServer((req, res) => {
 }).listen(PORT, '127.0.0.1', () => {
   console.log(`Davlatlar jangi: http://localhost:${PORT}/   (sinov: http://localhost:${PORT}/?demo=1)`);
   if (VID && !KEY) console.error('API kalit topilmadi (.env: YT_API_KEY)');
-  else if (VID) chatLoop();
+  else if (VID) { chatLoop(); likeLoop(); }
 });

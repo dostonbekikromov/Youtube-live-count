@@ -81,14 +81,25 @@ aside .card{padding:12px 18px}
 #toast{position:absolute;z-index:16;left:50%;top:24px;transform:translate(-50%,-260px);transition:transform .6s cubic-bezier(.2,1.4,.4,1);
   background:#0d3b24;border:3px solid #3ddc84;border-radius:22px;padding:18px 40px;font-size:34px;font-weight:800;text-align:center;white-space:nowrap}
 #toast.on{transform:translate(-50%,0)}
+#sponsor{position:absolute;z-index:2;left:800px;top:28px;width:720px;height:104px;border-radius:22px;border:2px solid #ffd60a;background:linear-gradient(100deg,#2a2100,#121748 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden}
+#sponsor small{font-size:19px;color:#ffd60a;font-weight:800;letter-spacing:1px}
+#sponsor b{font-size:38px;line-height:1.2;white-space:nowrap;animation:swap .5s ease-out}
+#sponsor span{font-size:19px;color:#dfe3ff}
+.v #sponsor b{font-size:30px}
+.v #sponsor{left:40px;width:1000px;top:auto;bottom:122px;height:92px}
+.likebar{height:18px;border-radius:9px;background:#ffffff1a;overflow:hidden;margin:6px 0}
+.likebar i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,#3ddc84,#ffd60a);transition:width .8s cubic-bezier(.3,1.4,.5,1)}
+#likes{font-size:36px;font-weight:900;line-height:1.1}
+.tiny{font-size:18px;color:#aab4ee}
 #status{position:absolute;right:44px;bottom:6px;font-size:14px;color:#6b76b8}
 
 /* ---- Vertikal (1080x1920): ?vertical=1 ---- */
 .v header{flex-direction:column;gap:20px;text-align:center;top:40px}
 .v #board{top:370px;width:1000px;height:900px}
-.v .row{height:82px;gap:12px;padding:0 14px}
+.v .row{height:78px;gap:12px;padding:0 14px}
 .v .row .pos{width:44px}.v .row .nm{width:240px;font-size:29px}.v .row .sc{width:100px;font-size:38px}
-.v aside{top:1300px;left:40px;right:40px;width:auto;display:grid;grid-template-columns:1fr 1fr;align-content:start}
+.v #qrbox svg{width:112px;height:112px}
+.v aside{top:1225px;left:40px;right:40px;width:auto;display:grid;grid-template-columns:1fr 1fr;align-content:start}
 .v #ticker{bottom:40px;font-size:29px}
 </style>
 </head>
@@ -105,11 +116,12 @@ aside .card{padding:12px 18px}
   <div id="board"><div id="empty"><b>🌍 WHO WILL WIN?</b><span>Write your country in the chat<br>Chatga davlatingizni yozing</span></div></div>
   <aside>
     <div class="card how"><h3>HOW TO PLAY</h3><p>Type your <em>country</em><br>or <em>flag</em> in chat</p><b>👇</b><p style="font-size:21px;color:#aab4ee">1 vote every 10 seconds</p></div>
-    <div class="card"><h3>VOTES THIS ROUND</h3><div class="stat" id="total">0</div></div>
+    <div class="card"><h3>👍 LIKE GOAL → ×2 FOR 2 MIN</h3><div id="likes">—</div><div class="likebar"><i id="likefill"></i></div><div class="tiny">Round points: <b id="total">0</b></div></div>
     <div class="card"><h3>👑 LAST WINNER</h3><div id="winner">—</div></div>
     <div class="card" id="qrbox" style="display:none"><h3>⚡ BOOST YOUR COUNTRY</h3><div class="rate">1 000 UZS = +10</div><div class="hint">Donat xabariga davlatingizni yozing</div><div id="qr"></div></div>
   </aside>
   <div id="ticker"><span></span></div>
+  <div id="sponsor"></div>
   <div id="toast"></div>
   <div id="pop"></div>
   <canvas id="fx"></canvas>
@@ -191,7 +203,7 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catc
 // ---- Jadval (qatorlar prujina fizikasi bilan joy almashadi) ----
 const rows = new Map();
 let leader = null;
-const ROW_H = () => VERT ? 90 : 79;
+const ROW_H = () => VERT ? 84 : 79;
 const hue = cc => (cc.charCodeAt(0) * 37 + cc.charCodeAt(1) * 71) % 360;
 function render() {
   const top = Object.entries(st.score).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
@@ -245,7 +257,25 @@ function springRows(dt) {
 
 // Oxirgi 60 soniyada ballar ikki baravar
 const secondsLeft = () => Math.ceil((ROUND_MS - Date.now() % ROUND_MS) / 1000);
-const mult = () => secondsLeft() <= 60 ? 2 : 1;
+const likeBoost = () => (st.boostUntil || 0) > Date.now();
+const mult = () => secondsLeft() <= 60 || likeBoost() ? 2 : 1;   // ikkalasi birga bo'lsa ham x2
+
+// ---- Like maqsadi: har LIKE_STEP like'da 2 daqiqa x2 ----
+const LIKE_STEP = Math.max(1, Number(P.get('likes')) || 50), BOOST_MS = 120000;
+let likeNow = null, likeLevel = null;
+function onLikes(n) {
+  if (!Number.isFinite(n)) return;
+  const level = Math.floor(n / LIKE_STEP);
+  if (likeNow != null && n > likeNow) { rocket(); say(`👍 NEW LIKE! ${n} likes — thank you!`); }
+  if (likeLevel != null && level > likeLevel) {
+    st.boostUntil = Date.now() + BOOST_MS; save();
+    say(`🎉 ${level * LIKE_STEP} LIKES! ×2 points for 2 minutes!`); fireworks(); rain(2500);
+  }
+  likeNow = n; likeLevel = Math.max(likeLevel ?? level, level);   // like qaytarib olinsa qayta ishga tushmaydi
+  const goal = (level + 1) * LIKE_STEP;
+  $('#likes').textContent = `${n} / ${goal}`;
+  $('#likefill').style.width = ((n - level * LIKE_STEP) / LIKE_STEP * 100) + '%';
+}
 function tally(cc, n, who) {
   st.score[cc] = (st.score[cc] || 0) + n;
   if (!who || who === 'Anonim') return;
@@ -316,17 +346,17 @@ function clock() {
   checkRound();
   const left = secondsLeft();
   $('#clock b').textContent = String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0');
-  const hot = left <= 60;
+  const hot = mult() === 2;
   if (hot !== $('#clock').classList.contains('hot')) {
     $('#clock').classList.toggle('hot', hot);
     $('#clock small').textContent = hot ? '🔥 ×2 POINTS' : 'ROUND ENDS IN';
-    if (hot) { say('🔥 FINAL MINUTE — every vote counts ×2!'); fireworks(); }
+    if (hot && left <= 60) { say('🔥 FINAL MINUTE — every vote counts ×2!'); fireworks(); }
   }
 }
 setInterval(clock, 250);
 
 // ---- Pastki yozuv ----
-const LINES = ['👇 Write your country in the chat!', '🚩 Chatga davlatingizni yozing!', '👍 LIKE = fireworks for everyone', '⚡ Donate + write your country = BOOST', '📣 Call your friends — save your country!', '🌍 Напишите свою страну в чат!'];
+const LINES = ['👇 Write your country in the chat!', '🚩 Chatga davlatingizni yozing!', '👍 Reach the like goal → ×2 points', '⚡ Donate + write your country = BOOST', '📣 Call your friends — save your country!', '🌍 Напишите свою страну в чат!'];
 let line = 0, holdUntil = 0;
 const setTicker = t => { $('#ticker').innerHTML = `<span>${esc(t)}</span>`; };
 function say(t) { holdUntil = Date.now() + 5000; setTicker(t); }
@@ -437,6 +467,7 @@ if (DEMO) {
       if (boot === j.boot && after != null) spread(j.items.map(v => ({ cc: v.cc, name: v.name })), 4000);
       after = j.seq; boot = j.boot;
       status(j.status);
+      onLikes(j.likes ?? NaN);
     } catch { status('server javob bermayapti (node jang.mjs)'); }
     setTimeout(poll, 4000);
   };
@@ -444,14 +475,14 @@ if (DEMO) {
 }
 
 // GitHub "live-events" tarmog'i: like -> salyut; Pages'da ovozlar ham shu yerdan (events.mjs -> votes)
-let lastVoteNo = null, prevLikes = null;
+let lastVoteNo = null;
 async function pollEvents() {
   try {
     const r = await fetch('https://raw.githubusercontent.com/dostonbekikromov/Youtube-live-count/live-events/events.json?t=' + Date.now(), { cache: 'no-store' });
     if (!r.ok) return;
     const e = await r.json();
-    if (Number.isFinite(e.likes)) { if (prevLikes != null && e.likes > prevLikes) { fireworks(); say(`👍 NEW LIKE! ${e.likes} likes — thank you!`); } prevLikes = e.likes; }
     if (!LOCAL) {
+      onLikes(e.likes);
       const votes = e.votes || [];
       if (lastVoteNo != null) spread(votes.filter(v => v.n > lastVoteNo), 28000);
       lastVoteNo = e.voteNo || 0;
@@ -459,7 +490,34 @@ async function pollEvents() {
     }
   } catch {}
 }
-if (!DEMO) { pollEvents(); setInterval(pollEvents, 30000); }
+if (!DEMO && !LOCAL) { pollEvents(); setInterval(pollEvents, 30000); }
+if (DEMO) { let n = 30; setInterval(() => onLikes(n += 1 + Math.random() * 3 | 0), 2000); }
+
+// ---- Homiy banneri: data/donat.json -> promo, yoki ism "@kanal" bilan promoMin dan katta donat (24 soat) ----
+let promoMin = 20000, manualPromo = [], donPromo = [], promoK = 0;
+const DAY = 24 * 3600 * 1000;
+async function loadPromo() {
+  try {
+    const d = await (await fetch('data/donat.json?t=' + Date.now(), { cache: 'no-store' })).json();
+    promoMin = d.promoMin || 20000;
+    manualPromo = (d.promo || []).map(([name, t, by]) => ({ name, by: by || '', from: Date.parse(String(t).replace(' ', 'T') + ':00+05:00') }));
+  } catch {}
+  try {
+    const items = (await (await fetch('data/donations.json?t=' + Date.now(), { cache: 'no-store' })).json()).items || [];
+    donPromo = items.filter(d => !d.anonymous && /^@\S+/.test(d.name) && d.currency === 'UZS' && d.amount >= promoMin)
+      .map(d => ({ name: d.name, by: '', from: Date.parse(d.time + 'Z') }));
+  } catch {}
+}
+function showPromo() {
+  const now = Date.now(), list = [...manualPromo, ...donPromo].filter(p => p.from <= now && now < p.from + DAY);
+  const p = DEMO && !list.length && promoK % 2 ? { name: '@DemoShop', by: '' } : list[promoK % (list.length || 1)];
+  promoK++;
+  const html = p
+    ? `<small>📺 SPONSOR · HOMIY</small><b>${esc(p.name)}</b>${p.by ? `<span>${esc(p.by)}</span>` : ''}`
+    : `<small>📺 YOUR CHANNEL HERE · 24H</small><b>${promoMin.toLocaleString('ru-RU')} so‘m</b><span>Donat ismiga @kanal yozing</span>`;
+  if ($('#sponsor').dataset.k !== html) { $('#sponsor').dataset.k = html; $('#sponsor').innerHTML = html; }
+}
+loadPromo().then(showPromo); setInterval(loadPromo, 30000); setInterval(showPromo, 8000);
 
 // ---- Donat: QR va rahmat ----
 function toast(html, ms) { const t = $('#toast'); t.innerHTML = html; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), ms); }
@@ -501,7 +559,7 @@ async function pollDonations() {
 pollDonations(); setInterval(pollDonations, 10000);
 
 render(); clock();
-window.__vote = vote; window.__boost = boost; window.__fireworks = fireworks;
+window.__vote = vote; window.__boost = boost; window.__fireworks = fireworks; window.__likes = onLikes;
 
 // GitHub'dan yangi versiya kelsa, sahifa o'zini qayta yuklaydi (efir uzilmaydi)
 (async () => {
