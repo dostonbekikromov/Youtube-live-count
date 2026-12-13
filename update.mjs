@@ -59,13 +59,19 @@ const list = [];
 function track(id, subs) {
   const step = stepOf(subs);
   const st = state[id] || (state[id] = { subs, t: now, rate: prev[id]?.rate || 0, anchored: false });
+  // Haqiqatga to'g'ri kelmaydigan tezlik chegarasi: kuzatilgan taxminning 5 baravari, kamida 300 000/kun.
+  const cap = Math.max((priors[id] || 0) * 5, 300000) / 86400;
+  if (st.rate > cap) st.rate = 0;                          // oldin noto'g'ri saqlangan qiymatni tozalaydi
   if (subs !== st.subs) {
     changed++;
-    if (st.anchored && subs > st.subs) {
+    // API ba'zan ikki qiymat orasida "sakraydi" (83.9M <-> 84.0M). Faqat yangi eng yuqori qiymat o'sish hisoblanadi.
+    const hi = st.hi ?? st.subs, up = subs > hi;
+    if (up && st.anchored) {
       const r = (subs - st.subs) / ((now - st.t) / 1000);
-      st.rate = st.rate ? st.rate * 0.5 + r * 0.5 : r;
+      if (r <= cap) st.rate = st.rate ? st.rate * 0.5 + r * 0.5 : r;
     }
-    st.subs = subs; st.t = now; st.anchored = true; // endi zinapoya chegarasida turibmiz
+    st.hi = Math.max(hi, subs);
+    st.subs = subs; st.t = now; st.anchored = up;          // yangi cho'qqida — zinapoya chegarasida turibmiz
   }
   const prior = (priors[id] || 0) / 86400;                // kuniga -> soniyasiga
   const rate = st.rate > 0 ? st.rate : prior;
