@@ -43,6 +43,10 @@ h1{font-size:68px;font-weight:900;letter-spacing:2px;line-height:1;
   background:linear-gradient(90deg,hsl(var(--h) 90% 45%),hsl(calc(var(--h) + 45) 95% 62%));position:relative;overflow:hidden}
 .bar::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,transparent 0 22px,#ffffff2e 22px 34px);animation:flow 1s linear infinite;width:200%}
 @keyframes flow{from{transform:translateX(-38px)}to{transform:translateX(0)}}
+.row .nm{text-overflow:ellipsis}
+.two .row{width:700px;gap:12px;padding:0 12px}
+.two .row .pos{width:44px;font-size:28px}.two .row .nm{width:196px;font-size:27px}.two .row .sc{width:84px;font-size:36px}
+.two .boost{left:250px}
 .row .sc{width:120px;text-align:right;font-size:42px;font-weight:900;font-variant-numeric:tabular-nums}
 .row.first{border-color:#ffd60a;background:linear-gradient(90deg,#4a3a00cc,#121748cc 60%)}
 .row.first .pos{color:#ffd60a}
@@ -136,7 +140,9 @@ const P = new URLSearchParams(location.search);
 const DEMO = P.has('demo'), VERT = P.has('vertical');
 const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
 const ROUND_MS = Math.max(1, Number(P.get('round')) || 10) * 60000;
-const ROWS = 10, WIN_MS = 9000;
+const WIN_MS = 9000;
+// Kompyuter (yotiq) ko'rinishda 2 ustunda 20 davlat, vertikalda 10. ?rows=10 bilan o'zgartirish mumkin.
+const ROWS = Math.max(3, Math.min(VERT ? 10 : 20, Number(P.get('rows')) || (VERT ? 10 : 20))), PER_COL = 10, TWO = ROWS > PER_COL, COL_W = 720;
 const W = VERT ? 1080 : 1920, H = VERT ? 1920 : 1080;
 const $ = s => document.querySelector(s);
 const stage = $('#stage'), board = $('#board');
@@ -147,6 +153,7 @@ const PER_UZS = 1000, POINTS = 10;    // har 1 000 so'm = +10 ball
 
 stage.style.width = W + 'px'; stage.style.height = H + 'px';
 if (VERT) stage.classList.add('v');
+if (TWO) board.classList.add('two');
 function fit() { const k = Math.min(innerWidth / W, innerHeight / H); stage.style.transform = `translate(${(innerWidth - W * k) / 2}px,${(innerHeight - H * k) / 2}px) scale(${k})`; }
 addEventListener('resize', fit); fit();
 
@@ -218,10 +225,10 @@ function render() {
       el.innerHTML = `<div class="pos"></div>${flagCanvas(cc, 96, 68)}<div class="nm">${esc(nameOf(cc))}</div><div class="track"><div class="bar"></div></div><div class="sc"></div>`;
       el.style.setProperty('--h', hue(cc));
       board.appendChild(el);
-      r = { el, y: ROWS * ROW_H(), vy: 0, ty: 0, b: 0, vb: 0, tb: 0, num: 0, n: 0, o: 0 };
+      r = { el, x: Math.floor(i / PER_COL) * COL_W, vx: 0, tx: 0, y: PER_COL * ROW_H(), vy: 0, ty: 0, b: 0, vb: 0, tb: 0, num: 0, n: 0, o: 0 };
       rows.set(cc, r);
     }
-    r.ty = i * ROW_H(); r.tb = Math.max(.04, n / max); r.n = n; r.i = i;
+    r.tx = Math.floor(i / PER_COL) * COL_W; r.ty = (i % PER_COL) * ROW_H(); r.tb = Math.max(.04, n / max); r.n = n; r.i = i;
     r.el.classList.toggle('first', i === 0);
     r.el.querySelector('.pos').textContent = i === 0 ? '👑' : i + 1;
   });
@@ -242,12 +249,13 @@ function springRows(dt) {
     for (let k = 0; k < 3; k++) {            // barqaror bo'lishi uchun kichik qadamlar
       const d = dt / 3;
       r.vy += ((r.ty - r.y) * .045 - r.vy * .27) * d; r.y += r.vy * d;
+      r.vx += ((r.tx - r.x) * .045 - r.vx * .3) * d; r.x += r.vx * d;
       r.vb += ((r.tb - r.b) * .05 - r.vb * .25) * d; r.b += r.vb * d;
     }
     r.o = Math.min(1, r.o + .06 * dt);
     r.num += (r.n - r.num) * Math.min(1, .18 * dt);
-    const lift = Math.min(1, Math.abs(r.vy) / 9), up = r.vy < -.4;
-    r.el.style.transform = `translate3d(${up ? lift * 16 : 0}px,${r.y}px,0) scale(${1 + (up ? lift * .025 : 0)})`;
+    const lift = Math.min(1, (Math.abs(r.vy) + Math.abs(r.vx) / 4) / 9), up = r.vy < -.4 || r.vx < -.4;
+    r.el.style.transform = `translate3d(${r.x + (up ? lift * 16 : 0)}px,${r.y}px,0) scale(${1 + (up ? lift * .025 : 0)})`;
     r.el.style.zIndex = up ? 30 : ROWS - r.i;
     r.el.style.opacity = r.o;
     r.el.querySelector('.bar').style.transform = `scaleX(${Math.max(0, r.b)})`;
@@ -298,7 +306,7 @@ function addPoints(cc, n, label, who) {
   r.el.appendChild(p); setTimeout(() => p.remove(), 1600);
   return r;
 }
-const rowPoint = r => [board.offsetLeft + 150, board.offsetTop + r.ty + 36];
+const rowPoint = r => [board.offsetLeft + r.tx + 150, board.offsetTop + r.ty + 36];
 function vote(cc, name, n = 1) {
   if (!J.get(cc)) return;
   checkRound();
@@ -361,7 +369,15 @@ let line = 0, holdUntil = 0;
 const setTicker = t => { $('#ticker').innerHTML = `<span>${esc(t)}</span>`; };
 function say(t) { holdUntil = Date.now() + 5000; setTicker(t); }
 setTicker(LINES[0]);
-setInterval(() => { if (Date.now() > holdUntil) setTicker(LINES[++line % LINES.length]); }, 6000);
+function waiting() {
+  const rest = Object.entries(st.score).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(ROWS, ROWS + 5);
+  return rest.length ? '⏳ Almost in: ' + rest.map(([cc, n]) => `${nameOf(cc)} ${n}`).join(' · ') : null;
+}
+setInterval(() => {
+  if (Date.now() <= holdUntil) return;
+  const i = ++line % (LINES.length * 2);
+  setTicker((i % 2 && waiting()) || LINES[Math.floor(i / 2)]);
+}, 6000);
 
 // ---- Animatsiyalar: havo qarshiligi, tortishish, aylanib tushadigan qog'ozchalar ----
 const bg = $('#bg'), fx = $('#fx');
@@ -453,7 +469,7 @@ function spread(list, ms) {
 // ---- Manbalar ----
 const status = t => { $('#status').textContent = t; };
 if (DEMO) {
-  const pool = 'uz uz uz uz kz kz kz tr tr in in in in ru ru pk bd us br id kg tj sa eg de'.split(' ');
+  const pool = 'uz uz uz uz kz kz kz tr tr in in in in ru ru pk bd us br id kg tj sa eg de fr gb it es jp kr cn ua az af ir ng mx ar se pl ph vn'.split(' ');
   const names = ['Aziz', 'Madina', 'Arman', 'Priya', 'Mehmet', 'John', 'Lola', 'Ali'];
   (function demo() { vote(pool[Math.random() * pool.length | 0], names[Math.random() * names.length | 0]); setTimeout(demo, 250 + Math.random() * 700); })();
   setInterval(() => boost(pool[Math.random() * pool.length | 0], names[Math.random() * names.length | 0], 1000 * (1 + Math.random() * 5 | 0)), 17000);

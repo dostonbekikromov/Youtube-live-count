@@ -63,7 +63,19 @@ au|Avstraliya|australia,avstraliya,австралия`;
   // Ro'yxatda yo'q davlatning bayrog'i ham qabul qilinadi (nomi brauzerdan olinadi)
   let region = null;
   try { region = new Intl.DisplayNames(['en'], { type: 'region', fallback: 'none' }); } catch {}
-  const get = code => byCode[code] || (code !== 'zz' && region?.of(code.toUpperCase()) ? { code, name: region.of(code.toUpperCase()) } : null);
+  // Eskirgan (bu, su...) va texnik (zz, xa...) kodlar davlat emas
+  const real = code => !['zz', 'qo', 'xa', 'xb', 'ez'].includes(code) && Intl.getCanonicalLocales('und-' + code.toUpperCase())[0] === 'und-' + code.toUpperCase();
+  const get = code => byCode[code] || (real(code) && region?.of(code.toUpperCase()) ? { code, name: region.of(code.toUpperCase()) } : null);
+
+  // Qolgan hamma davlatlar nomi bilan ham taniladi (inglizcha, ruscha, o'zbekcha)
+  const locales = [];
+  for (const l of ['en', 'ru', 'uz', 'uz-Cyrl']) try { locales.push(new Intl.DisplayNames([l], { type: 'region', fallback: 'none' })); } catch {}
+  const AZ = 'abcdefghijklmnopqrstuvwxyz';
+  for (const a of AZ) for (const b of AZ) {
+    const code = a + b;
+    if (!get(code)) continue;
+    for (const d of locales) { const k = norm(d.of(code.toUpperCase()) || ''); if (k.length > 2 && !byAlias.has(k)) byAlias.set(k, code); }
+  }
 
   function detect(text) {
     const s = String(text || '');
