@@ -1,0 +1,82 @@
+// Davlatlar ro'yxati va chat matnidan davlatni aniqlash. Sahifa, jang.mjs va events.mjs birga ishlatadi.
+(function (g) {
+  // kod | ko'rinadigan nom | qabul qilinadigan yozuvlar (vergul bilan)
+  const RAW = `
+uz|O'zbekiston|uzbekistan,uzbekiston,ozbekiston,o'zbekiston,uzb,uz,ozbek,o'zbek,uzbek,узбекистан,ўзбекистон,узб
+kz|Qozog'iston|kazakhstan,kazakstan,qazaqstan,qozogiston,qozog'iston,kazakh,qozoq,kz,казахстан,қазақстан
+kg|Qirg'iziston|kyrgyzstan,kirgizstan,qirgiziston,qirg'iziston,kyrgyz,kg,киргизия,кыргызстан
+tj|Tojikiston|tajikistan,tojikiston,tojik,tj,таджикистан,тоҷикистон
+tm|Turkmaniston|turkmenistan,turkmaniston,turkmen,туркмения,туркменистан
+ru|Rossiya|russia,rossiya,россия,russian,рф
+tr|Turkiya|turkey,turkiye,türkiye,turkiya,turk,tr,турция
+az|Ozarbayjon|azerbaijan,azerbaycan,ozarbayjon,azeri,az,азербайджан
+in|Hindiston|india,hindiston,hindustan,bharat,indian,индия,भारत,इंडिया
+pk|Pokiston|pakistan,pokiston,pakistani,pk,пакистан,پاکستان
+bd|Bangladesh|bangladesh,bangla,bd,бангладеш,বাংলাদেশ
+np|Nepal|nepal,nepali,непал,नेपाल
+lk|Shri-Lanka|srilanka,sri lanka
+af|Afg'oniston|afghanistan,afgoniston,afg'oniston,afghan,афганистан,افغانستان
+ir|Eron|iran,eron,irani,иран,ایران
+iq|Iroq|iraq,iroq,ирак,العراق
+sa|Saudiya|saudi,saudiarabia,saudi arabia,saudiya,ksa,السعودية,саудовская
+ae|BAA|uae,dubai,baa,emirates,оаэ,الإمارات
+eg|Misr|egypt,misr,masr,египет,مصر
+ma|Marokash|morocco,maroc,marokash,марокко,المغرب
+dz|Jazoir|algeria,algerie,jazoir,алжир,الجزائر
+ng|Nigeriya|nigeria,nigeriya,naija,нигерия
+za|JAR|south africa,southafrica,юар
+ke|Keniya|kenya,keniya,кения
+us|AQSH|usa,us,america,united states,amerika,aqsh,сша,америка
+ca|Kanada|canada,kanada,канада
+mx|Meksika|mexico,méxico,meksika,мексика
+br|Braziliya|brazil,brasil,braziliya,br,бразилия
+ar|Argentina|argentina,аргентина
+co|Kolumbiya|colombia,kolumbiya,колумбия
+pe|Peru|peru,перу
+gb|Britaniya|uk,england,britain,united kingdom,angliya,британия,англия
+de|Germaniya|germany,deutschland,germaniya,германия
+fr|Fransiya|france,fransiya,франция
+es|Ispaniya|spain,españa,espana,ispaniya,испания
+it|Italiya|italy,italia,italiya,италия
+pt|Portugaliya|portugal,portugaliya,португалия
+pl|Polsha|poland,polska,polsha,польша
+ua|Ukraina|ukraine,ukraina,украина,україна
+by|Belarus|belarus,беларусь,белоруссия
+cn|Xitoy|china,xitoy,китай,中国
+jp|Yaponiya|japan,yaponiya,япония,日本
+kr|Koreya|korea,koreya,south korea,корея,한국
+id|Indoneziya|indonesia,indoneziya,индонезия
+ph|Filippin|philippines,pilipinas,filippin,филиппины
+vn|Vyetnam|vietnam,viet nam,vyetnam,вьетнам
+th|Tailand|thailand,tailand,таиланд,ไทย
+my|Malayziya|malaysia,malayziya,малайзия
+au|Avstraliya|australia,avstraliya,австралия`;
+
+  const list = RAW.trim().split('\n').map(l => { const [code, name, al] = l.split('|'); return { code, name, aliases: al.split(',') }; });
+  const byCode = Object.fromEntries(list.map(c => [c.code, c]));
+  const norm = s => String(s).toLowerCase().replace(/[‘’ʻʼ`´]/g, "'").replace(/[^\p{L}\p{M}' ]+/gu, ' ').replace(/\s+/g, ' ').trim();
+  const byAlias = new Map();
+  for (const c of list) for (const a of [...c.aliases, c.name]) byAlias.set(norm(a), c.code);
+  // Qisqa kodlar (uz, us, br...) faqat xabarning o'zi shu kod bo'lsa sanaladi: "us", "in" kabi oddiy so'zlar adashtirmasin.
+  const SHORT = 2;
+
+  function detect(text) {
+    const s = String(text || '');
+    const flag = s.match(/[\u{1F1E6}-\u{1F1FF}]{2}/u);
+    if (flag) {
+      const code = [...flag[0]].map(ch => String.fromCharCode(ch.codePointAt(0) - 0x1F1E6 + 97)).join('');
+      if (byCode[code]) return code;
+    }
+    const t = norm(s);
+    if (!t) return null;
+    if (byAlias.has(t)) return byAlias.get(t);
+    const w = t.split(' ');
+    for (let n = 3; n >= 1; n--) for (let i = 0; i + n <= w.length; i++) {
+      const k = w.slice(i, i + n).join(' ');
+      if (k.length > SHORT && byAlias.has(k)) return byAlias.get(k);
+    }
+    return null;
+  }
+
+  g.JANG = { list, byCode, detect };
+})(typeof globalThis !== 'undefined' ? globalThis : this);

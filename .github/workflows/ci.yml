@@ -27,15 +27,16 @@ jobs:
           done
 
       - name: JS sintaksis
-        run: node --check update.mjs && node --check serve.mjs && node --check donations.mjs
+        run: node --check update.mjs && node --check serve.mjs && node --check donations.mjs && node --check events.mjs && node --check jang.mjs && node --check jang-countries.js
 
       - name: index.html ichidagi skriptlar
         run: |
           node -e '
-          const h = require("fs").readFileSync("index.html", "utf8");
+          for (const f of ["index.html", "jang.html"]) {
+          const h = require("fs").readFileSync(f, "utf8");
           const s = [...h.matchAll(/<script(?![^>]*src)[^>]*>([\s\S]*?)<\/script>/g)].map(m => m[1]);
           s.forEach((c, i) => { try { new Function(c) } catch (e) { console.error("skript", i, e.message); process.exit(1) } });
-          console.log(s.length, "ta skript OK");'
+          console.log(f, s.length, "ta skript OK"); }'
 
       - name: Musiqa ro'yxati (audio/playlist.json)
         run: |

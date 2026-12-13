@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import './jang-countries.js';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const env = k => process.env[k] || (() => { try { return fs.readFileSync(path.join(root, '.env'), 'utf8').match(new RegExp('^\\s*' + k + '\\s*=\\s*(\\S+)', 'm'))?.[1]; } catch {} })();
@@ -20,9 +21,10 @@ if (!KEY) { console.error('YT_API_KEY topilmadi (.env)'); process.exit(1); }
 const gh = (args, input) => execFileSync('gh', args, { cwd: root, input, stdio: ['pipe', 'pipe', 'pipe'] }).toString();
 const api = async (p, q) => { const r = await fetch('https://www.googleapis.com/youtube/v3/' + p + '?' + new URLSearchParams({ ...q, key: KEY })); const j = await r.json(); if (!r.ok) throw new Error(p + ' ' + r.status + ' ' + (j.error?.errors?.[0]?.reason || '')); return j; };
 
-let state = { updated: null, likes: null, viewers: null, startedAt: null, chat: [] };
+let state = { updated: null, likes: null, viewers: null, startedAt: null, chat: [], votes: {} };
 let lastChat = 0, sha = null, pageToken = null, firstChat = true, lastPub = 0, lastKey = '';
 const seen = new Set();
+const lastVote = new Map();   // Davlatlar jangi: bitta odam 10 soniyada 1 ovoz
 
 async function ensureBranch() {
   try { const o = JSON.parse(gh(['api', `repos/${REPO}/contents/${FILE}?ref=${BRANCH}`])); sha = o.sha; state = { ...state, ...JSON.parse(Buffer.from(o.content, 'base64').toString()) }; for (const c of state.chat || []) seen.add(c.id); return; }
@@ -57,6 +59,8 @@ async function step() {
       if (firstChat || m.snippet?.type !== 'textMessageEvent' || a.isChatOwner) continue;   // eski xabarlar va egasi o'tkazib yuboriladi
       state.chat.push({ id: m.id, name: String(a.displayName || '').slice(0, 30), sub: !!a.isChatSponsor });
       fresh++;
+      const cc = globalThis.JANG.detect(m.snippet.displayMessage), at = Date.parse(m.snippet.publishedAt) || Date.now();
+      if (cc && at - (lastVote.get(a.channelId) || 0) >= 10000) { lastVote.set(a.channelId, at); state.votes = state.votes || {}; state.votes[cc] = (state.votes[cc] || 0) + 1; }
     }
     firstChat = false;
     state.chat = state.chat.slice(-30);

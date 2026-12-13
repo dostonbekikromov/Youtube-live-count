@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Country Battle — LIVE</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#05071a;color:#fff;font-family:"Segoe UI","Inter",Arial,sans-serif}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;
+  background:radial-gradient(1100px 700px at 10% 0,#1b2a7a88,transparent 65%),radial-gradient(1000px 700px at 100% 100%,#6a1b7a77,transparent 65%),#05071a}
+#bg,#fx{position:absolute;inset:0;pointer-events:none}
+#fx{z-index:20}
+header{position:absolute;left:40px;right:40px;top:24px;display:flex;align-items:center;justify-content:space-between}
+h1{font-size:68px;font-weight:900;letter-spacing:2px;line-height:1;
+  background:linear-gradient(100deg,#ffd60a 20%,#fff 35%,#ff7a3d 50%,#ffd60a 70%);background-size:250% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s linear infinite}
+@keyframes shine{to{background-position:-250% 0}}
+.sub{font-size:24px;color:#aab4ee;margin-top:8px}
+.live{display:inline-block;background:#ff2d4d;border-radius:8px;padding:2px 14px;font-weight:800;margin-right:12px;animation:blink 1.4s ease-in-out infinite}
+@keyframes blink{50%{opacity:.55}}
+#clock{text-align:center;min-width:300px;border:2px solid #3b47b8;border-radius:22px;padding:8px 28px;background:#121748cc}
+#clock small{display:block;font-size:19px;color:#aab4ee}
+#clock b{font-size:66px;font-variant-numeric:tabular-nums}
+#clock.hot{border-color:#ff5d6c;animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.06)}}
+#board{position:absolute;left:40px;top:160px;width:1420px;height:790px}
+.row{position:absolute;left:0;width:100%;height:73px;display:flex;align-items:center;gap:18px;padding:0 20px;border-radius:18px;
+  background:#121748cc;border:2px solid #2b3390;transition:transform .7s cubic-bezier(.3,1.4,.5,1),border-color .3s,opacity .4s}
+.row .pos{width:58px;text-align:center;font-size:32px;font-weight:900;color:#aab4ee}
+.flag{width:76px;height:51px;border-radius:7px;overflow:hidden;flex:none;background:#2b3390;display:grid;place-items:center;font-weight:900;font-size:24px;position:relative;box-shadow:0 3px 10px #0008}
+.flag img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.row .nm{width:270px;font-size:32px;font-weight:700;white-space:nowrap;overflow:hidden}
+.track{flex:1;height:40px;border-radius:20px;background:#ffffff14;overflow:hidden}
+.bar{height:100%;width:100%;border-radius:20px;transform-origin:left;transform:scaleX(0);transition:transform .8s cubic-bezier(.2,.9,.3,1.2);
+  background:linear-gradient(90deg,hsl(var(--h) 90% 45%),hsl(calc(var(--h) + 45) 95% 62%));position:relative;overflow:hidden}
+.bar::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,transparent 0 22px,#ffffff2e 22px 34px);animation:flow 1s linear infinite;width:200%}
+@keyframes flow{from{transform:translateX(-38px)}to{transform:translateX(0)}}
+.row .sc{width:120px;text-align:right;font-size:42px;font-weight:900;font-variant-numeric:tabular-nums}
+.row.first{border-color:#ffd60a;background:linear-gradient(90deg,#4a3a00cc,#121748cc 60%)}
+.row.first .pos{color:#ffd60a}
+.row.hit{border-color:#3ddc84}
+.row.hit .sc{animation:bump .45s ease-out}
+@keyframes bump{40%{transform:scale(1.45);color:#3ddc84}}
+.plus{position:absolute;right:24px;top:10px;z-index:3;font-size:28px;font-weight:800;color:#3ddc84;text-shadow:0 2px 6px #000;white-space:nowrap;animation:rise 1.6s ease-out forwards}
+@keyframes rise{to{transform:translateY(-55px);opacity:0}}
+#empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;text-align:center}
+#empty b{font-size:70px}#empty span{font-size:34px;color:#aab4ee}
+aside{position:absolute;right:40px;top:160px;width:380px;display:flex;flex-direction:column;gap:12px}
+.card{background:#121748cc;border:2px solid #2b3390;border-radius:22px;padding:18px 22px;text-align:center}
+aside .card{padding:12px 18px}
+.card h3{font-size:20px;color:#aab4ee;margin-bottom:4px}
+.how b{display:block;font-size:40px;margin:0;animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(8px)}}
+.how p{font-size:27px;font-weight:700;line-height:1.3}.how em{color:#ffd60a;font-style:normal}
+.stat{font-size:46px;font-weight:900;line-height:1.1}
+#winner{font-size:30px;font-weight:800;display:flex;gap:12px;align-items:center;justify-content:center}
+#qrbox svg{width:160px;height:160px;background:#fff;border-radius:12px}
+#qrbox p{font-size:19px;color:#aab4ee;margin-top:6px}
+#ticker{position:absolute;left:40px;right:40px;bottom:30px;height:76px;border-radius:20px;background:#121748cc;border:2px solid #2b3390;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:800}
+#ticker span{animation:swap .5s ease-out}
+@keyframes swap{from{opacity:0;transform:translateY(26px)}}
+#pop{position:absolute;inset:0;z-index:15;display:none;align-items:center;justify-content:center;flex-direction:column;gap:18px;text-align:center;background:#05071ae6}
+#pop.on{display:flex;animation:fade .4s}
+@keyframes fade{from{opacity:0}}
+#pop .cup{font-size:170px;animation:zoom .8s cubic-bezier(.2,1.8,.4,1)}
+@keyframes zoom{from{transform:scale(0) rotate(-30deg)}}
+#pop h2{font-size:54px;color:#ffd60a}
+#pop .flag{width:330px;height:220px;font-size:90px;border-radius:18px}
+#pop .big{font-size:90px;font-weight:900}
+#toast{position:absolute;z-index:16;left:50%;top:150px;transform:translate(-50%,-260px);transition:transform .6s cubic-bezier(.2,1.4,.4,1);
+  background:#0d3b24;border:3px solid #3ddc84;border-radius:22px;padding:18px 40px;font-size:34px;font-weight:800;text-align:center;white-space:nowrap}
+#toast.on{transform:translate(-50%,0)}
+#status{position:absolute;right:44px;bottom:6px;font-size:14px;color:#6b76b8}
+
+/* ---- Vertikal (1080x1920): ?vertical=1 ---- */
+.v header{flex-direction:column;gap:20px;text-align:center;top:40px}
+.v #board{top:370px;width:1000px;height:900px}
+.v .row{height:82px;gap:12px;padding:0 14px}
+.v .row .pos{width:44px}.v .row .nm{width:240px;font-size:29px}.v .row .sc{width:100px;font-size:38px}
+.v aside{top:1300px;left:40px;right:40px;width:auto;display:grid;grid-template-columns:1fr 1fr;align-content:start}
+.v #ticker{bottom:40px;font-size:29px}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="bg"></canvas>
+  <header>
+    <div>
+      <h1>COUNTRY BATTLE</h1>
+      <div class="sub"><span class="live">LIVE</span>Davlatlar jangi · Битва стран</div>
+    </div>
+    <div id="clock"><small>ROUND ENDS IN</small><b>10:00</b></div>
+  </header>
+  <div id="board"><div id="empty"><b>🌍 WHO WILL WIN?</b><span>Write your country in the chat<br>Chatga davlatingizni yozing</span></div></div>
+  <aside>
+    <div class="card how"><h3>HOW TO PLAY</h3><p>Type your <em>country</em><br>or <em>flag</em> in chat</p><b>👇</b><p style="font-size:21px;color:#aab4ee">1 vote every 10 seconds</p></div>
+    <div class="card"><h3>VOTES THIS ROUND</h3><div class="stat" id="total">0</div></div>
+    <div class="card"><h3>👑 LAST WINNER</h3><div id="winner">—</div></div>
+    <div class="card" id="qrbox" style="display:none"><h3>💚 SUPPORT THE STREAM</h3><div id="qr"></div></div>
+  </aside>
+  <div id="ticker"><span></span></div>
+  <div id="toast"></div>
+  <div id="pop"></div>
+  <canvas id="fx"></canvas>
+  <div id="status"></div>
+</div>
+<script src="qr.js"></script>
+<script src="jang-countries.js"></script>
+<script>
+(() => {
+'use strict';
+const P = new URLSearchParams(location.search);
+const DEMO = P.has('demo'), VERT = P.has('vertical');
+const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
+const ROUND_MS = Math.max(1, Number(P.get('round')) || 10) * 60000;
+const ROWS = 10, WIN_MS = 9000;
+const W = VERT ? 1080 : 1920, H = VERT ? 1920 : 1080;
+const $ = s => document.querySelector(s);
+const stage = $('#stage'), board = $('#board');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const C = window.JANG.byCode;
+
+stage.style.width = W + 'px'; stage.style.height = H + 'px';
+if (VERT) stage.classList.add('v');
+function fit() { const k = Math.min(innerWidth / W, innerHeight / H); stage.style.transform = `translate(${(innerWidth - W * k) / 2}px,${(innerHeight - H * k) / 2}px) scale(${k})`; }
+addEventListener('resize', fit); fit();
+
+// Bayroq rasmi (Windows'da emoji bayroq ko'rinmaydi); yuklanmasa davlat kodi qoladi
+const flag = cc => `<div class="flag">${cc.toUpperCase()}<img src="https://flagcdn.com/w320/${cc}.png" alt="" onerror="this.remove()"></div>`;
+
+// ---- Holat (sahifa qayta yuklansa ham raund saqlanadi) ----
+const roundNo = () => Math.floor(Date.now() / ROUND_MS);
+const KEY = 'jang' + (DEMO ? 'Demo' : '') + ROUND_MS;
+let st = { round: roundNo(), score: {}, last: null };
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.score) st = s; } catch {}
+if (st.round !== roundNo()) { st.round = roundNo(); st.score = {}; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch {} };
+
+// ---- Jadval ----
+const rows = new Map();
+let leader = null;
+const ROW_H = () => VERT ? 90 : 79;
+const hue = cc => (cc.charCodeAt(0) * 37 + cc.charCodeAt(1) * 71) % 360;
+function render() {
+  const top = Object.entries(st.score).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  const shown = top.slice(0, ROWS), max = shown[0]?.[1] || 1;
+  $('#empty').style.display = shown.length ? 'none' : 'flex';
+  const keep = new Set();
+  shown.forEach(([cc, n], i) => {
+    keep.add(cc);
+    let el = rows.get(cc);
+    if (!el) {
+      el = document.createElement('div'); el.className = 'row';
+      el.innerHTML = `<div class="pos"></div>${flag(cc)}<div class="nm">${esc(C[cc].name)}</div><div class="track"><div class="bar"></div></div><div class="sc"></div>`;
+      el.style.setProperty('--h', hue(cc));
+      el.style.transform = `translateY(${ROWS * ROW_H()}px)`; el.style.opacity = 0;
+      board.appendChild(el); rows.set(cc, el); void el.offsetWidth;
+    }
+    el.style.transform = `translateY(${i * ROW_H()}px)`; el.style.opacity = 1; el.style.zIndex = ROWS - i;
+    el.classList.toggle('first', i === 0);
+    el.querySelector('.pos').textContent = i === 0 ? '👑' : i + 1;
+    el.querySelector('.sc').textContent = n;
+    el.querySelector('.bar').style.transform = `scaleX(${Math.max(.04, n / max)})`;
+  });
+  for (const [cc, el] of rows) if (!keep.has(cc)) { el.remove(); rows.delete(cc); }
+  $('#total').textContent = top.reduce((a, [, n]) => a + n, 0);
+  $('#winner').innerHTML = st.last ? `${flag(st.last.cc)}<span>${esc(C[st.last.cc].name)} · ${st.last.n}</span>` : '—';
+  const first = shown[0];
+  if (first && leader && leader !== first[0] && first[1] > (st.score[leader] || 0)) {
+    say(`🔥 ${C[first[0]].name.toUpperCase()} TAKES THE LEAD!`);
+    burst(VERT ? 540 : 750, board.offsetTop + 36, 60);
+  }
+  leader = first && (!leader || first[1] > (st.score[leader] || 0)) ? first[0] : (leader && st.score[leader] ? leader : null);
+}
+
+function vote(cc, name, n = 1) {
+  if (!C[cc]) return;
+  checkRound();
+  st.score[cc] = (st.score[cc] || 0) + n;
+  save(); render();
+  const el = rows.get(cc);
+  if (!el) return;
+  el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit');
+  clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('hit'), 700);
+  const p = document.createElement('div'); p.className = 'plus'; p.textContent = '+' + n + (name ? ' ' + name : '');
+  el.appendChild(p); setTimeout(() => p.remove(), 1600);
+  const i = Math.round(new DOMMatrix(el.style.transform).m42 / ROW_H());
+  shot(cc, board.offsetLeft + 180, board.offsetTop + i * ROW_H() + 36);
+}
+
+// ---- Raund ----
+function checkRound() {
+  const r = roundNo();
+  if (r === st.round) return;
+  const top = Object.entries(st.score).sort((a, b) => b[1] - a[1])[0];
+  st.round = r; st.score = {}; leader = null;
+  if (top) {
+    st.last = { cc: top[0], n: top[1] };
+    $('#pop').innerHTML = `<div class="cup">🏆</div><h2>ROUND WINNER</h2>${flag(top[0])}<div class="big">${esc(C[top[0]].name)}</div><h2>${top[1]} votes</h2>`;
+    $('#pop').classList.add('on');
+    rain(WIN_MS - 1500);
+    setTimeout(() => $('#pop').classList.remove('on'), WIN_MS);
+  }
+  save(); render();
+}
+function clock() {
+  checkRound();
+  const left = Math.ceil((ROUND_MS - Date.now() % ROUND_MS) / 1000);
+  $('#clock b').textContent = String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0');
+  $('#clock').classList.toggle('hot', left <= 30);
+}
+setInterval(clock, 250);
+
+// ---- Pastki yozuv ----
+const LINES = ['👇 Write your country in the chat!', '🚩 Chatga davlatingizni yozing!', '👍 LIKE = fireworks for everyone', '📣 Call your friends — save your country!', '🌍 Напишите свою страну в чат!'];
+let line = 0, holdUntil = 0;
+const setTicker = t => { $('#ticker').innerHTML = `<span>${esc(t)}</span>`; };
+function say(t) { holdUntil = Date.now() + 5000; setTicker(t); }
+setTicker(LINES[0]);
+setInterval(() => { if (Date.now() > holdUntil) setTicker(LINES[++line % LINES.length]); }, 6000);
+
+// ---- Animatsiyalar ----
+const bg = $('#bg'), fx = $('#fx');
+bg.width = fx.width = W; bg.height = fx.height = H;
+const bx = bg.getContext('2d'), x = fx.getContext('2d');
+const stars = Array.from({ length: 110 }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 2.4 + .6, v: Math.random() * .5 + .12, p: Math.random() * 6 }));
+let parts = [], shots = [];
+const COL = ['#ffd60a', '#3ddc84', '#5b8cff', '#ff5d6c', '#c77dff', '#fff'];
+const imgs = {};
+const img = cc => imgs[cc] || (imgs[cc] = Object.assign(new Image(), { src: `https://flagcdn.com/w80/${cc}.png` }));
+function burst(px, py, n, color) {
+  for (let i = 0; i < n && parts.length < 600; i++) { const a = Math.random() * 6.283, s = Math.random() * 9 + 2;
+    parts.push({ x: px, y: py, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 2, g: .22, life: 50 + Math.random() * 30, c: color || COL[i % COL.length], w: 8 }); }
+}
+function rain(ms) {
+  const end = Date.now() + ms;
+  const t = setInterval(() => {
+    if (Date.now() > end) return clearInterval(t);
+    for (let i = 0; i < 14 && parts.length < 600; i++) parts.push({ x: Math.random() * W, y: -20, vx: Math.random() * 3 - 1.5, vy: Math.random() * 4 + 3, g: .05, life: 220, c: COL[i % COL.length], w: 12 });
+  }, 80);
+}
+function fireworks() { for (let i = 0; i < 5; i++) setTimeout(() => burst(200 + Math.random() * (W - 400), 150 + Math.random() * (H / 2), 80, COL[i]), i * 350); }
+// Bayroq pastdan o'z qatoriga uchib boradi
+function shot(cc, tx, ty) { if (shots.length < 40) shots.push({ cc, t: 0, sx: Math.random() * W, sy: H + 40, tx, ty }); img(cc); }
+
+let prevT = performance.now();
+function frame(now) {
+  const dt = Math.min(3, (now - prevT) / 16.67); prevT = now;
+  bx.clearRect(0, 0, W, H);
+  for (const s of stars) {
+    s.y -= s.v * dt; if (s.y < -5) { s.y = H + 5; s.x = Math.random() * W; }
+    bx.globalAlpha = .25 + .35 * Math.abs(Math.sin(now / 900 + s.p));
+    bx.fillStyle = '#9fb4ff'; bx.beginPath(); bx.arc(s.x, s.y, s.r, 0, 6.283); bx.fill();
+  }
+  x.clearRect(0, 0, W, H);
+  shots = shots.filter(s => {
+    s.t += .022 * dt;
+    if (s.t >= 1) { burst(s.tx, s.ty, 16); return false; }
+    const e = s.t * s.t * (3 - 2 * s.t), px = s.sx + (s.tx - s.sx) * e, py = s.sy + (s.ty - s.sy) * e - Math.sin(s.t * Math.PI) * 180;
+    const im = img(s.cc), k = 1.5 - .7 * s.t;
+    x.save(); x.translate(px, py); x.rotate(Math.sin(s.t * 9) * .3);
+    x.shadowColor = '#ffd60a'; x.shadowBlur = 18;
+    if (im.complete && im.naturalWidth) x.drawImage(im, -36 * k, -24 * k, 72 * k, 48 * k);
+    else { x.fillStyle = '#ffd60a'; x.fillRect(-20 * k, -14 * k, 40 * k, 28 * k); }
+    x.restore(); return true;
+  });
+  parts = parts.filter(p => {
+    p.x += p.vx * dt; p.y += p.vy * dt; p.vy += p.g * dt; p.life -= dt;
+    x.globalAlpha = Math.max(0, Math.min(1, p.life / 30)); x.fillStyle = p.c;
+    x.fillRect(p.x, p.y, p.w, p.w * .6);
+    return p.life > 0 && p.y < H + 30;
+  });
+  x.globalAlpha = 1;
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+// Ovozlarni bir vaqtda emas, keyingi so'rovgacha yoyib ko'rsatamiz (jadval doim harakatda)
+function spread(list, ms) {
+  if (list.length > 60) { for (const v of list.slice(60)) st.score[v.cc] = (st.score[v.cc] || 0) + (v.n || 1); list = list.slice(0, 60); }
+  list.forEach((v, i) => setTimeout(() => vote(v.cc, v.name, v.count || 1), i * ms / list.length));
+}
+
+// ---- Manbalar ----
+const status = t => { $('#status').textContent = t; };
+if (DEMO) {
+  const pool = 'uz uz uz uz kz kz kz tr tr in in in in ru ru pk bd us br id kg tj sa eg de'.split(' ');
+  const names = ['Aziz', 'Madina', 'Arman', 'Priya', 'Mehmet', 'John', 'Lola', 'Ali'];
+  (function demo() { vote(pool[Math.random() * pool.length | 0], names[Math.random() * names.length | 0]); setTimeout(demo, 250 + Math.random() * 700); })();
+  status('DEMO');
+} else if (LOCAL) {
+  // OBS: jang.mjs chatni o'qib beradi
+  let after = null, boot = null;
+  const poll = async () => {
+    try {
+      const j = await (await fetch('chat?after=' + (after ?? ''), { cache: 'no-store' })).json();
+      if (boot === j.boot && after != null) spread(j.items.map(v => ({ cc: v.cc, name: v.name })), 4000);
+      after = j.seq; boot = j.boot;
+      status(j.status);
+    } catch { status('server javob bermayapti (node jang.mjs)'); }
+    setTimeout(poll, 4000);
+  };
+  poll();
+}
+
+// GitHub "live-events" tarmog'i: like -> salyut; Pages'da ovozlar ham shu yerdan (events.mjs -> votes)
+let prevVotes = null, prevLikes = null;
+async function pollEvents() {
+  try {
+    const r = await fetch('https://raw.githubusercontent.com/dostonbekikromov/Youtube-live-count/live-events/events.json?t=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) return;
+    const e = await r.json();
+    if (Number.isFinite(e.likes)) { if (prevLikes != null && e.likes > prevLikes) { fireworks(); say(`👍 NEW LIKE! ${e.likes} likes — thank you!`); } prevLikes = e.likes; }
+    if (!LOCAL) {
+      const votes = e.votes || {};
+      if (prevVotes) {
+        const list = [];
+        for (const cc in votes) { const d = votes[cc] - (prevVotes[cc] || 0); for (let i = 0; i < Math.min(d, 20); i++) list.push({ cc }); }
+        spread(list, 28000);
+      }
+      prevVotes = votes;
+      status('');
+    }
+  } catch {}
+}
+if (!DEMO) { pollEvents(); setInterval(pollEvents, 30000); }
+
+// ---- Donat: QR va rahmat ----
+function toast(html, ms) { const t = $('#toast'); t.innerHTML = html; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), ms); }
+(async () => {
+  try {
+    const own = (await (await fetch('data/channels.json', { cache: 'no-store' })).json()).own;
+    if (own?.supportUrl && typeof qrcode === 'function') {
+      const q = qrcode(0, 'M'); q.addData(/^https?:/.test(own.supportUrl) ? own.supportUrl : 'https://' + own.supportUrl); q.make();
+      $('#qr').innerHTML = q.createSvgTag({ cellSize: 4, margin: 12, scalable: true }).replace(/(width|height)="\d+px?"/g, '');
+      $('#qrbox').style.display = '';
+    }
+  } catch {}
+})();
+let seenDon = null;
+async function pollDonations() {
+  try {
+    const items = (await (await fetch('data/donations.json?t=' + Date.now(), { cache: 'no-store' })).json()).items || [];
+    if (seenDon) for (const d of items) if (!seenDon.has(d.id)) {
+      toast(`💚 ${esc(d.anonymous ? 'Anonim' : d.name)} · ${Number(d.amount).toLocaleString('ru-RU')} ${esc(d.currency || 'UZS')} · THANK YOU!`, 8000);
+      fireworks();
+    }
+    seenDon = new Set(items.map(d => d.id));
+  } catch {}
+}
+pollDonations(); setInterval(pollDonations, 20000);
+
+render(); clock();
+window.__vote = vote; window.__fireworks = fireworks;
+
+// GitHub'dan yangi versiya kelsa, sahifa o'zini qayta yuklaydi (efir uzilmaydi)
+(async () => {
+  const get = async () => (await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' })).text();
+  let first; try { first = await get(); } catch {}
+  setInterval(async () => {
+    try {
+      const now = await get();
+      if (first && now !== first) { const u = new URL(location.href); u.searchParams.set('r', Date.now()); location.replace(u.toString()); }
+    } catch {}
+  }, 60000);
+})();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+// Davlatlar jangi — OBS uchun mahalliy server: sahifani beradi va efir chatini o'qiydi.
+//   node jang.mjs VIDEO_ID        (efir havolasidagi ID yoki to'liq havola)
+//   node jang.mjs                 (chatsiz; sinov uchun http://localhost:5174/?demo=1)
+// Kalit: .env ichida JANG_API_KEY (tavsiya) yoki YT_API_KEY.
+// DIQQAT: chatni o'qish YouTube kvotasini sarflaydi (har so'rov ~5 birlik, kuniga ~10 000).
+//   CHAT_SEC=15 (default) bilan taxminan 8 soatga yetadi. Top 50 efiri bilan bitta kalit ishlatilsa,
+//   kvota ikkalasiga umumiy — uzoq efir uchun alohida Google loyihasidan JANG_API_KEY oling.
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import './jang-countries.js';
+
+const root = path.dirname(fileURLToPath(import.meta.url));
+const env = k => process.env[k] || (() => { try { return fs.readFileSync(path.join(root, '.env'), 'utf8').match(new RegExp('^\\s*' + k + '\\s*=\\s*(\\S+)', 'm'))?.[1]; } catch {} })();
+const KEY = env('JANG_API_KEY') || env('YT_API_KEY');
+const arg = process.argv[2] || env('JANG_VIDEO_ID') || '';
+const VID = arg.match(/(?:v=|youtu\.be\/|\/live\/)([\w-]{11})/)?.[1] || arg;
+const PORT = Number(env('JANG_PORT')) || 5174;
+const CHAT_MS = Math.max(5, Number(env('CHAT_SEC')) || 15) * 1000;
+const COOLDOWN = 10000;          // bitta odam 10 soniyada 1 ovoz
+
+const feed = [];                 // { n, cc, name }
+let seq = 0;
+const boot = Date.now();
+const lastVote = new Map();
+let status = VID ? 'ulanmoqda' : 'video ID berilmagan';
+
+const api = async (p, q) => {
+  const r = await fetch('https://www.googleapis.com/youtube/v3/' + p + '?' + new URLSearchParams({ ...q, key: KEY }));
+  const j = await r.json();
+  if (!r.ok) throw new Error(p + ' ' + r.status + ' ' + (j.error?.errors?.[0]?.reason || ''));
+  return j;
+};
+
+async function chatLoop() {
+  let chatId = null, pageToken = null, first = true;
+  for (;;) {
+    let wait = CHAT_MS;
+    try {
+      if (!chatId) {
+        const v = (await api('videos', { part: 'liveStreamingDetails', id: VID })).items?.[0];
+        chatId = v?.liveStreamingDetails?.activeLiveChatId || null;
+        if (!chatId) { status = 'jonli chat topilmadi (efir boshlanganmi?)'; wait = 30000; }
+      }
+      if (chatId) {
+        const j = await api('liveChat/messages', { liveChatId: chatId, part: 'snippet,authorDetails', maxResults: '500', ...(pageToken ? { pageToken } : {}) });
+        pageToken = j.nextPageToken;
+        wait = Math.max(CHAT_MS, j.pollingIntervalMillis || 0);
+        let got = 0;
+        for (const m of first ? [] : j.items || []) {
+          if (m.snippet?.type !== 'textMessageEvent') continue;
+          const a = m.authorDetails || {}, cc = globalThis.JANG.detect(m.snippet.displayMessage);
+          if (!cc) continue;
+          const at = Date.parse(m.snippet.publishedAt) || Date.now();
+          if (at - (lastVote.get(a.channelId) || 0) < COOLDOWN) continue;
+          lastVote.set(a.channelId, at);
+          feed.push({ n: ++seq, cc, name: String(a.displayName || '').slice(0, 24) });
+          got++;
+        }
+        first = false;
+        if (feed.length > 1000) feed.splice(0, feed.length - 1000);
+        status = 'chat ulandi';
+        if (got) console.log(new Date().toLocaleTimeString(), '+' + got, 'ovoz');
+      }
+    } catch (e) {
+      status = String(e.message);
+      console.warn('xato:', status);
+      wait = /quota/i.test(status) ? 600000 : 30000;
+      if (/liveChatEnded|liveChatNotFound|pageToken/i.test(status)) { chatId = null; pageToken = null; first = true; }
+    }
+    await new Promise(r => setTimeout(r, wait));
+  }
+}
+
+const types = { '.html': 'text/html; charset=utf-8', '.json': 'application/json; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png' };
+// Faqat shu fayllar beriladi (.env va boshqalar ochilmaydi)
+const ALLOWED = new Set(['jang.html', 'jang-countries.js', 'qr.js', 'data/channels.json', 'data/donations.json']);
+
+http.createServer((req, res) => {
+  const u = new URL(req.url, 'http://x');
+  let p = u.pathname.replace(/^\/+/, '') || 'jang.html';
+  const send = (code, type, body) => { res.writeHead(code, { 'Content-Type': type, 'Cache-Control': 'no-store' }); res.end(body); };
+  if (p === 'chat') {
+    const after = Number(u.searchParams.get('after'));
+    return send(200, types['.json'], JSON.stringify({ boot, seq, status, items: Number.isFinite(after) ? feed.filter(x => x.n > after) : [] }));
+  }
+  if (!ALLOWED.has(p)) return send(404, 'text/plain', 'topilmadi');
+  fs.readFile(path.join(root, p), (err, buf) => err ? send(404, 'text/plain', 'topilmadi') : send(200, types[path.extname(p)] || 'application/octet-stream', buf));
+}).listen(PORT, '127.0.0.1', () => {
+  console.log(`Davlatlar jangi: http://localhost:${PORT}/   (sinov: http://localhost:${PORT}/?demo=1)`);
+  if (VID && !KEY) console.error('API kalit topilmadi (.env: YT_API_KEY)');
+  else if (VID) chatLoop();
+});
