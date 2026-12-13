@@ -25,7 +25,7 @@ const IDLE_MS = Math.max(CHAT_MS, 20000), OVER_MS = 180000;
 const BUDGET = Number(env('JANG_BUDGET')) || (OWN_KEY ? 9000 : 2500);   // birlik / 24 soat
 let spent = 0, spentSince = Date.now(), lastVoteAt = 0;
 const over = () => { if (Date.now() - spentSince > 24 * 3600000) { spent = 0; spentSince = Date.now(); } return spent >= BUDGET; };
-const COOLDOWN = 10000;          // bitta odam 10 soniyada 1 ovoz
+const COOLDOWN = 3000;           // bitta odam 3 soniyada 1 ovoz
 
 const feed = [];                 // { n, cc, name }
 let seq = 0;

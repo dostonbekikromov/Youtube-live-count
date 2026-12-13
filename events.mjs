@@ -24,7 +24,7 @@ const api = async (p, q) => { const r = await fetch('https://www.googleapis.com/
 let state = { updated: null, likes: null, viewers: null, startedAt: null, chat: [], votes: [], voteNo: 0 };
 let lastChat = 0, sha = null, pageToken = null, firstChat = true, lastPub = 0, lastKey = '';
 const seen = new Set();
-const lastVote = new Map();   // Davlatlar jangi: bitta odam 10 soniyada 1 ovoz
+const lastVote = new Map();   // Davlatlar jangi: bitta odam 3 soniyada 1 ovoz
 
 async function ensureBranch() {
   try { const o = JSON.parse(gh(['api', `repos/${REPO}/contents/${FILE}?ref=${BRANCH}`])); sha = o.sha; state = { ...state, ...JSON.parse(Buffer.from(o.content, 'base64').toString()) }; for (const c of state.chat || []) seen.add(c.id); return; }
@@ -60,7 +60,7 @@ async function step() {
       state.chat.push({ id: m.id, name: String(a.displayName || '').slice(0, 30), sub: !!a.isChatSponsor });
       fresh++;
       const cc = globalThis.JANG.detect(m.snippet.displayMessage), at = Date.parse(m.snippet.publishedAt) || Date.now();
-      if (cc && at - (lastVote.get(a.channelId) || 0) >= 10000) { lastVote.set(a.channelId, at); state.voteNo = (state.voteNo || 0) + 1; state.votes = [...(Array.isArray(state.votes) ? state.votes : []), { n: state.voteNo, cc, name: String(a.displayName || '').slice(0, 24) }].slice(-300); }
+      if (cc && at - (lastVote.get(a.channelId) || 0) >= 3000) { lastVote.set(a.channelId, at); state.voteNo = (state.voteNo || 0) + 1; state.votes = [...(Array.isArray(state.votes) ? state.votes : []), { n: state.voteNo, cc, name: String(a.displayName || '').slice(0, 24) }].slice(-300); }
     }
     firstChat = false;
     state.chat = state.chat.slice(-30);

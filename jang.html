@@ -140,7 +140,7 @@ aside .card{padding:9px 16px}
   </header>
   <div id="board"></div>
   <aside>
-    <div class="card how"><h3>💬 CHATGA YOZING · TYPE IN CHAT</h3><div class="say"><span id="typed"></span><i></i><b>➤</b></div><div id="got">&nbsp;</div><div class="tiny">kod, nom yoki bayroq · 1 vote / 10 sec</div></div>
+    <div class="card how"><h3>💬 CHATGA YOZING · TYPE IN CHAT</h3><div class="say"><span id="typed"></span><i></i><b>➤</b></div><div id="got">&nbsp;</div><div class="tiny">kod, nom yoki bayroq · 1 vote / 3 sec</div></div>
     <div class="card"><h3>👍 LIKE GOAL → ×2 FOR 2 MIN</h3><div id="likes">—</div><div class="likebar"><i id="likefill"></i></div><div class="tiny">Round points: <b id="total">0</b></div></div>
     <div class="card" id="infocard"><h3 id="infotitle">👑 LAST WINNER</h3><div id="winner">—</div><div id="boosters" hidden></div></div>
     <div class="card" id="qrbox" style="display:none"><h3>⚡ BOOST YOUR COUNTRY</h3>
@@ -416,7 +416,7 @@ function showWait(name) {
   if (Date.now() < holdUntil) return;
   holdUntil = Date.now() + 3500;
   $('#ticker').className = 'wait';
-  $('#ticker').innerHTML = `<span>⏳ ${esc(name)} — 1 vote every 10 seconds · 10 soniyada 1 ovoz</span>`;
+  $('#ticker').innerHTML = `<span>⏳ ${esc(name)} — 1 vote every 3 seconds · 3 soniyada 1 ovoz</span>`;
 }
 function say(t) { holdUntil = Date.now() + 5000; setTicker(t); }
 setTicker(LINES[0]);
