@@ -3,7 +3,7 @@
 //   node jang.mjs                 (chatsiz; sinov uchun http://localhost:5174/?demo=1)
 // Kalit: .env ichida JANG_API_KEY (tavsiya) yoki YT_API_KEY.
 // DIQQAT: chatni o'qish YouTube kvotasini sarflaydi (har so'rov ~5 birlik, kuniga ~10 000).
-//   CHAT_SEC=15: ovoz kelib turganda; jim bo'lsa 45 s. Kunlik limit JANG_BUDGET (umumiy kalitda 2500), oshsa 3 daqiqada bir.
+//   CHAT_SEC=15: ovoz kelib turganda; jim bo'lsa 20 s. Kunlik limit JANG_BUDGET (umumiy kalitda 2500), oshsa 3 daqiqada bir.
 //   Top 50 efiri bilan bitta kalit ishlatilsa,
 //   kvota ikkalasiga umumiy — uzoq efir uchun alohida Google loyihasidan JANG_API_KEY oling.
 import http from 'node:http';
@@ -21,7 +21,7 @@ const PORT = Number(env('JANG_PORT')) || 5174;
 const CHAT_MS = Math.max(5, Number(env('CHAT_SEC')) || 15) * 1000;
 // Umumiy kalitda (Top 50 bilan bitta) kvota tejaladi: chat jim bo'lsa sekin so'raladi, limitdan oshsa juda sekin.
 const OWN_KEY = !!env('JANG_API_KEY');
-const IDLE_MS = Math.max(CHAT_MS, 45000), OVER_MS = 180000;
+const IDLE_MS = Math.max(CHAT_MS, 20000), OVER_MS = 180000;
 const BUDGET = Number(env('JANG_BUDGET')) || (OWN_KEY ? 9000 : 2500);   // birlik / 24 soat
 let spent = 0, spentSince = Date.now(), lastVoteAt = 0;
 const over = () => { if (Date.now() - spentSince > 24 * 3600000) { spent = 0; spentSince = Date.now(); } return spent >= BUDGET; };
@@ -62,7 +62,7 @@ async function chatLoop() {
           const a = m.authorDetails || {}, cc = globalThis.JANG.detect(m.snippet.displayMessage);
           if (!cc) continue;
           const at = Date.parse(m.snippet.publishedAt) || Date.now();
-          if (at - (lastVote.get(a.channelId) || 0) < COOLDOWN) continue;
+          if (at - (lastVote.get(a.channelId) || 0) < COOLDOWN) { feed.push({ n: ++seq, cc, name: String(a.displayName || '').slice(0, 24), cool: 1 }); continue; }
           lastVote.set(a.channelId, at);
           feed.push({ n: ++seq, cc, name: String(a.displayName || '').slice(0, 24) });
           got++;

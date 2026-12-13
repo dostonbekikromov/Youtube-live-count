@@ -51,11 +51,16 @@ h1{font-size:68px;font-weight:900;letter-spacing:2px;line-height:1;
 .row .sc{width:120px;text-align:right;font-size:42px;font-weight:900;font-variant-numeric:tabular-nums}
 .row.first{border-color:#ffd60a;background:linear-gradient(90deg,#4a3a00cc,#121748cc 60%)}
 .row.first .pos{color:#ffd60a}
-.row.hit{border-color:#3ddc84}
-.row.hit .sc{animation:bump .45s ease-out}
+.row.hit{border-color:#3ddc84;border-width:4px;background:linear-gradient(90deg,#0f6b3a,#121748 75%);box-shadow:0 0 36px #3ddc84}
+#ticker.vote{background:linear-gradient(90deg,#0d3b24,#146b41,#0d3b24);border-color:#3ddc84;box-shadow:0 0 34px #3ddc8499}
+#ticker.wait{background:#3a2c00;border-color:#ffd60a}
+#ticker span{display:flex;align-items:center;white-space:nowrap;gap:8px}
+#ticker .fl{width:88px;height:62px;margin:0 6px}
+#ticker b{color:#7dffb4;font-size:44px;margin-left:14px}
+.row.hit .sc{animation:bump .6s ease-out 2;color:#7dffb4}
 @keyframes bump{40%{transform:scale(1.45);color:#3ddc84}}
-.plus{position:absolute;right:150px;top:10px;z-index:3;font-size:28px;font-weight:800;color:#3ddc84;text-shadow:0 2px 6px #000;white-space:nowrap;animation:rise 1.6s ease-out forwards}
-@keyframes rise{to{transform:translateY(-55px);opacity:0}}
+.plus{position:absolute;right:150px;top:10px;z-index:3;font-size:30px;font-weight:900;color:#fff;background:#12a35a;border-radius:14px;padding:0 12px;box-shadow:0 4px 14px #000a;white-space:nowrap;animation:rise 3.2s ease-in forwards}
+@keyframes rise{0%{transform:scale(.3);opacity:0}8%{transform:scale(1.35);opacity:1}16%,75%{transform:scale(1);opacity:1}100%{transform:translateY(-45px);opacity:0}}
 aside{position:absolute;right:40px;top:160px;width:380px;display:flex;flex-direction:column;gap:12px}
 .card{background:#121748cc;border:2px solid #2b3390;border-radius:22px;padding:18px 22px;text-align:center}
 aside .card{padding:9px 16px}
@@ -315,16 +320,18 @@ function addPoints(cc, n, label, who) {
   const r = rows.get(cc);
   if (!r) return null;
   r.el.classList.remove('hit'); void r.el.offsetWidth; r.el.classList.add('hit');
-  clearTimeout(r.hitT); r.hitT = setTimeout(() => r.el.classList.remove('hit'), 700);
+  clearTimeout(r.hitT); r.hitT = setTimeout(() => r.el.classList.remove('hit'), 3000);
   const p = document.createElement('div'); p.className = 'plus'; p.textContent = '+' + n + (label ? ' ' + label : '');
-  r.el.appendChild(p); setTimeout(() => p.remove(), 1600);
+  r.el.appendChild(p); setTimeout(() => p.remove(), 3200);
   return r;
 }
 const rowPoint = r => [board.offsetLeft + r.tx + 150, board.offsetTop + r.ty + 36];
 function vote(cc, name, n = 1) {
   if (!J.get(cc)) return;
   checkRound();
-  const r = addPoints(cc, n * mult(), name, name);
+  const pts = n * mult();
+  const r = addPoints(cc, pts, name, name);
+  if (name) showVote(cc, name, pts);
   if (r) shot(cc, ...rowPoint(r));
 }
 // Donat: xabarda davlat bo'lsa, o'sha davlat ko'tariladi
@@ -380,7 +387,18 @@ setInterval(clock, 250);
 // ---- Pastki yozuv ----
 const LINES = ['👇 Write your country in the chat!', '🚩 Chatga davlatingizni yozing!', '👍 Reach the like goal → ×2 points', '⚡ 5 000 UZS = +50 points for your country!', '🏅 Top booster gets their name on screen — donate & write your country', '📣 Call your friends — save your country!', '🌍 Напишите свою страну в чат!'];
 let line = 0, holdUntil = 0;
-const setTicker = t => { $('#ticker').innerHTML = `<span>${esc(t)}</span>`; };
+const setTicker = t => { $('#ticker').className = ''; $('#ticker').innerHTML = `<span>${esc(t)}</span>`; };
+function showVote(cc, name, pts) {
+  holdUntil = Date.now() + 4500;
+  $('#ticker').className = 'vote';
+  $('#ticker').innerHTML = `<span>✅ ${esc(name)} →${flagCanvas(cc, 88, 62)}${esc(nameOf(cc))}<b>+${pts}</b></span>`;
+}
+function showWait(name) {
+  if (Date.now() < holdUntil) return;
+  holdUntil = Date.now() + 3500;
+  $('#ticker').className = 'wait';
+  $('#ticker').innerHTML = `<span>⏳ ${esc(name)} — 1 vote every 10 seconds · 10 soniyada 1 ovoz</span>`;
+}
 function say(t) { holdUntil = Date.now() + 5000; setTicker(t); }
 setTicker(LINES[0]);
 function waiting() {
@@ -476,8 +494,8 @@ requestAnimationFrame(frame);
 
 // Ovozlarni bir vaqtda emas, keyingi so'rovgacha yoyib ko'rsatamiz (jadval doim harakatda)
 function spread(list, ms) {
-  if (list.length > 60) { for (const v of list.slice(60)) tally(v.cc, mult(), v.name); list = list.slice(0, 60); }
-  list.forEach((v, i) => setTimeout(() => vote(v.cc, v.name), i * ms / list.length));
+  if (list.length > 60) { for (const v of list.slice(60)) if (!v.cool) tally(v.cc, mult(), v.name); list = list.slice(0, 60); }
+  list.forEach((v, i) => setTimeout(() => v.cool ? showWait(v.name) : vote(v.cc, v.name), i * ms / list.length));
 }
 
 // ---- Manbalar ----
@@ -494,12 +512,12 @@ if (DEMO) {
   const poll = async () => {
     try {
       const j = await (await fetch('chat?after=' + (after ?? ''), { cache: 'no-store' })).json();
-      if (boot === j.boot && after != null) spread(j.items.map(v => ({ cc: v.cc, name: v.name })), 4000);
+      if (boot === j.boot && after != null) spread(j.items.map(v => ({ cc: v.cc, name: v.name, cool: v.cool })), 3000);
       after = j.seq; boot = j.boot;
       status(j.status);
       onLikes(j.likes ?? NaN);
     } catch { status('server javob bermayapti (node jang.mjs)'); }
-    setTimeout(poll, 4000);
+    setTimeout(poll, 3000);
   };
   poll();
 }
