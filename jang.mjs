@@ -3,7 +3,8 @@
 //   node jang.mjs                 (chatsiz; sinov uchun http://localhost:5174/?demo=1)
 // Kalit: .env ichida JANG_API_KEY (tavsiya) yoki YT_API_KEY.
 // DIQQAT: chatni o'qish YouTube kvotasini sarflaydi (har so'rov ~5 birlik, kuniga ~10 000).
-//   CHAT_SEC=15 (default) bilan taxminan 8 soatga yetadi. Top 50 efiri bilan bitta kalit ishlatilsa,
+//   CHAT_SEC=15: ovoz kelib turganda; jim bo'lsa 45 s. Kunlik limit JANG_BUDGET (umumiy kalitda 2500), oshsa 3 daqiqada bir.
+//   Top 50 efiri bilan bitta kalit ishlatilsa,
 //   kvota ikkalasiga umumiy — uzoq efir uchun alohida Google loyihasidan JANG_API_KEY oling.
 import http from 'node:http';
 import fs from 'node:fs';
@@ -18,6 +19,12 @@ const arg = process.argv[2] || env('JANG_VIDEO_ID') || '';
 const VID = arg.match(/(?:v=|youtu\.be\/|\/live\/)([\w-]{11})/)?.[1] || arg;
 const PORT = Number(env('JANG_PORT')) || 5174;
 const CHAT_MS = Math.max(5, Number(env('CHAT_SEC')) || 15) * 1000;
+// Umumiy kalitda (Top 50 bilan bitta) kvota tejaladi: chat jim bo'lsa sekin so'raladi, limitdan oshsa juda sekin.
+const OWN_KEY = !!env('JANG_API_KEY');
+const IDLE_MS = Math.max(CHAT_MS, 45000), OVER_MS = 180000;
+const BUDGET = Number(env('JANG_BUDGET')) || (OWN_KEY ? 9000 : 2500);   // birlik / 24 soat
+let spent = 0, spentSince = Date.now(), lastVoteAt = 0;
+const over = () => { if (Date.now() - spentSince > 24 * 3600000) { spent = 0; spentSince = Date.now(); } return spent >= BUDGET; };
 const COOLDOWN = 10000;          // bitta odam 10 soniyada 1 ovoz
 
 const feed = [];                 // { n, cc, name }
@@ -28,6 +35,7 @@ let status = VID ? 'ulanmoqda' : 'video ID berilmagan';
 let likes = null;
 
 const api = async (p, q) => {
+  spent += p === 'liveChat/messages' ? 5 : 1;
   const r = await fetch('https://www.googleapis.com/youtube/v3/' + p + '?' + new URLSearchParams({ ...q, key: KEY }));
   const j = await r.json();
   if (!r.ok) throw new Error(p + ' ' + r.status + ' ' + (j.error?.errors?.[0]?.reason || ''));
@@ -47,7 +55,7 @@ async function chatLoop() {
       if (chatId) {
         const j = await api('liveChat/messages', { liveChatId: chatId, part: 'snippet,authorDetails', maxResults: '500', ...(pageToken ? { pageToken } : {}) });
         pageToken = j.nextPageToken;
-        wait = Math.max(CHAT_MS, j.pollingIntervalMillis || 0);
+        wait = Math.max(over() ? OVER_MS : Date.now() - lastVoteAt < 120000 ? CHAT_MS : IDLE_MS, j.pollingIntervalMillis || 0);
         let got = 0;
         for (const m of first ? [] : j.items || []) {
           if (m.snippet?.type !== 'textMessageEvent') continue;
@@ -58,10 +66,11 @@ async function chatLoop() {
           lastVote.set(a.channelId, at);
           feed.push({ n: ++seq, cc, name: String(a.displayName || '').slice(0, 24) });
           got++;
+          lastVoteAt = Date.now();
         }
         first = false;
         if (feed.length > 1000) feed.splice(0, feed.length - 1000);
-        status = 'chat ulandi';
+        status = over() ? 'kvota limiti: chat sekin o\'qilyapti' : 'chat ulandi';
         if (got) console.log(new Date().toLocaleTimeString(), '+' + got, 'ovoz');
       }
     } catch (e) {
@@ -81,7 +90,7 @@ async function likeLoop() {
       const v = (await api('videos', { part: 'statistics', id: VID })).items?.[0];
       if (v) likes = Number(v.statistics?.likeCount ?? 0);
     } catch (e) { console.warn('like xato:', String(e.message)); }
-    await new Promise(r => setTimeout(r, 30000));
+    await new Promise(r => setTimeout(r, over() ? OVER_MS : 60000));
   }
 }
 

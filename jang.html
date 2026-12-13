@@ -56,8 +56,6 @@ h1{font-size:68px;font-weight:900;letter-spacing:2px;line-height:1;
 @keyframes bump{40%{transform:scale(1.45);color:#3ddc84}}
 .plus{position:absolute;right:150px;top:10px;z-index:3;font-size:28px;font-weight:800;color:#3ddc84;text-shadow:0 2px 6px #000;white-space:nowrap;animation:rise 1.6s ease-out forwards}
 @keyframes rise{to{transform:translateY(-55px);opacity:0}}
-#empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;text-align:center}
-#empty b{font-size:70px}#empty span{font-size:34px;color:#aab4ee}
 aside{position:absolute;right:40px;top:160px;width:380px;display:flex;flex-direction:column;gap:12px}
 .card{background:#121748cc;border:2px solid #2b3390;border-radius:22px;padding:18px 22px;text-align:center}
 aside .card{padding:9px 16px}
@@ -128,7 +126,7 @@ aside .card{padding:9px 16px}
     </div>
     <div id="clock"><small>ROUND ENDS IN</small><b>10:00</b></div>
   </header>
-  <div id="board"><div id="empty"><b>🌍 WHO WILL WIN?</b><span>Write your country in the chat<br>Chatga davlatingizni yozing</span></div></div>
+  <div id="board"></div>
   <aside>
     <div class="card how"><h3>HOW TO PLAY</h3><p>Type your <em>country</em> or <em>flag</em><br>in the chat 👇</p><div class="tiny">1 vote every 10 seconds</div></div>
     <div class="card"><h3>👍 LIKE GOAL → ×2 FOR 2 MIN</h3><div id="likes">—</div><div class="likebar"><i id="likefill"></i></div><div class="tiny">Round points: <b id="total">0</b></div></div>
@@ -226,10 +224,12 @@ const rows = new Map();
 let leader = null;
 const ROW_H = () => VERT ? 84 : 79;
 const hue = cc => (cc.charCodeAt(0) * 37 + cc.charCodeAt(1) * 71) % 360;
+// Ovoz bo'lmasa ham jadval to'la turadi: shu davlatlar 0 ball bilan kutadi, ovoz olgani ularni siqib chiqaradi
+const SEED = 'uz kz kg tj tm ru tr az in pk bd id sa eg us br de fr gb kr'.split(' ');
+const seedNo = cc => { const i = SEED.indexOf(cc); return i < 0 ? SEED.length : i; };
 function render() {
   const top = Object.entries(st.score).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-  const shown = top.slice(0, ROWS), max = shown[0]?.[1] || 1;
-  $('#empty').style.display = shown.length ? 'none' : 'flex';
+  const shown = [...top, ...SEED.filter(cc => !st.score[cc]).map(cc => [cc, 0])].slice(0, ROWS), max = shown[0]?.[1] || 1;
   const keep = new Set();
   shown.forEach(([cc, n], i) => {
     keep.add(cc);
@@ -242,15 +242,15 @@ function render() {
       r = { el, x: Math.floor(i / PER_COL) * COL_W, vx: 0, tx: 0, y: PER_COL * ROW_H(), vy: 0, ty: 0, b: 0, vb: 0, tb: 0, num: 0, n: 0, o: 0 };
       rows.set(cc, r);
     }
-    r.tx = Math.floor(i / PER_COL) * COL_W; r.ty = (i % PER_COL) * ROW_H(); r.tb = Math.max(.04, n / max); r.n = n; r.i = i;
-    r.el.classList.toggle('first', i === 0);
-    r.el.querySelector('.pos').textContent = i === 0 ? '👑' : i + 1;
+    r.tx = Math.floor(i / PER_COL) * COL_W; r.ty = (i % PER_COL) * ROW_H(); r.tb = n ? Math.max(.04, n / max) : 0; r.n = n; r.i = i;
+    r.el.classList.toggle('first', i === 0 && n > 0);
+    r.el.querySelector('.pos').textContent = i === 0 && n > 0 ? '👑' : i + 1;
   });
   for (const [cc, r] of rows) if (!keep.has(cc)) { r.el.remove(); rows.delete(cc); }
   $('#total').textContent = top.reduce((a, [, n]) => a + n, 0);
   const lw = st.last ? st.last.cc + st.last.n : '—';
   if ($('#winner').dataset.k !== lw) { $('#winner').dataset.k = lw; $('#winner').innerHTML = st.last ? `${flagCanvas(st.last.cc, 66, 46)}<span>${esc(nameOf(st.last.cc))} · ${st.last.n}${st.last.hero ? `<small>⭐ ${esc(st.last.hero)}</small>` : ''}</span>` : '—'; }
-  const first = shown[0];
+  const first = top[0];
   if (first && leader && leader !== first[0] && first[1] > (st.score[leader] || 0)) {
     say(`🔥 ${nameOf(first[0]).toUpperCase()} TAKES THE LEAD!`);
     burst(VERT ? 540 : 750, board.offsetTop + 36, 60);
