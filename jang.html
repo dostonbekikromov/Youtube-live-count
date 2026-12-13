@@ -24,8 +24,12 @@ h1{font-size:68px;font-weight:900;letter-spacing:2px;line-height:1;
 #clock small{display:block;font-size:19px;color:#aab4ee}
 #clock b{font-size:66px;font-variant-numeric:tabular-nums}
 #clock.hot{border-color:#ff5d6c;animation:pulse 1s ease-in-out infinite}
+#clock.hot small{color:#ffd60a;font-weight:900;font-size:22px}
+.hero{display:flex;align-items:center;gap:16px;font-size:44px;font-weight:900;background:linear-gradient(90deg,#4a3a00,#7a5a00,#4a3a00);border:3px solid #ffd60a;border-radius:22px;padding:14px 40px;animation:zoom .8s .5s both cubic-bezier(.2,1.8,.4,1)}
+.hero small{display:block;font-size:22px;color:#ffd60a;text-align:left}
+#winner small{font-size:19px;color:#ffd60a;display:block}
 @keyframes pulse{50%{transform:scale(1.06)}}
-#board{position:absolute;left:40px;top:160px;width:1420px;height:790px}
+#board{z-index:1;position:absolute;left:40px;top:160px;width:1420px;height:790px}
 .row{position:absolute;left:0;top:0;width:100%;height:73px;display:flex;align-items:center;gap:18px;padding:0 20px;border-radius:18px;
   background:#121748e6;border:2px solid #2b3390;transition:border-color .3s;will-change:transform}
 .row .pos{width:58px;text-align:center;font-size:32px;font-weight:900;color:#aab4ee}
@@ -181,7 +185,7 @@ const roundNo = () => Math.floor(Date.now() / ROUND_MS);
 const KEY = 'jang' + (DEMO ? 'Demo' : '') + ROUND_MS;
 let st = { round: roundNo(), score: {}, last: null };
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.score) st = s; } catch {}
-if (st.round !== roundNo()) { st.round = roundNo(); st.score = {}; }
+if (st.round !== roundNo()) { st.round = roundNo(); st.score = {}; st.heroes = {}; }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch {} };
 
 // ---- Jadval (qatorlar prujina fizikasi bilan joy almashadi) ----
@@ -212,7 +216,7 @@ function render() {
   for (const [cc, r] of rows) if (!keep.has(cc)) { r.el.remove(); rows.delete(cc); }
   $('#total').textContent = top.reduce((a, [, n]) => a + n, 0);
   const lw = st.last ? st.last.cc + st.last.n : '—';
-  if ($('#winner').dataset.k !== lw) { $('#winner').dataset.k = lw; $('#winner').innerHTML = st.last ? `${flagCanvas(st.last.cc, 66, 46)}<span>${esc(nameOf(st.last.cc))} · ${st.last.n}</span>` : '—'; }
+  if ($('#winner').dataset.k !== lw) { $('#winner').dataset.k = lw; $('#winner').innerHTML = st.last ? `${flagCanvas(st.last.cc, 66, 46)}<span>${esc(nameOf(st.last.cc))} · ${st.last.n}${st.last.hero ? `<small>⭐ ${esc(st.last.hero)}</small>` : ''}</span>` : '—'; }
   const first = shown[0];
   if (first && leader && leader !== first[0] && first[1] > (st.score[leader] || 0)) {
     say(`🔥 ${nameOf(first[0]).toUpperCase()} TAKES THE LEAD!`);
@@ -239,9 +243,22 @@ function springRows(dt) {
   }
 }
 
-function addPoints(cc, n, label) {
-  checkRound();
+// Oxirgi 60 soniyada ballar ikki baravar
+const secondsLeft = () => Math.ceil((ROUND_MS - Date.now() % ROUND_MS) / 1000);
+const mult = () => secondsLeft() <= 60 ? 2 : 1;
+function tally(cc, n, who) {
   st.score[cc] = (st.score[cc] || 0) + n;
+  if (!who || who === 'Anonim') return;
+  const h = (st.heroes ||= {})[cc] ||= {};
+  h['~' + who] = (h['~' + who] || 0) + n;          // '~' — "__proto__" kabi ismlar zarar qilmasin
+}
+function heroOf(cc) {
+  const best = Object.entries(st.heroes?.[cc] || {}).sort((a, b) => b[1] - a[1])[0];
+  return best ? { name: best[0].slice(1), pts: best[1] } : null;
+}
+function addPoints(cc, n, label, who) {
+  checkRound();
+  tally(cc, n, who);
   save(); render();
   const r = rows.get(cc);
   if (!r) return null;
@@ -254,14 +271,17 @@ function addPoints(cc, n, label) {
 const rowPoint = r => [board.offsetLeft + 150, board.offsetTop + r.ty + 36];
 function vote(cc, name, n = 1) {
   if (!J.get(cc)) return;
-  const r = addPoints(cc, n, name);
+  checkRound();
+  const r = addPoints(cc, n * mult(), name, name);
   if (r) shot(cc, ...rowPoint(r));
 }
 // Donat: xabarda davlat bo'lsa, o'sha davlat ko'tariladi
 function boost(cc, donor, amount) {
-  const pts = Math.floor(amount / PER_UZS) * POINTS;
-  if (!pts || !J.get(cc)) return false;
-  const r = addPoints(cc, pts, '⚡' + donor);
+  if (!J.get(cc)) return false;
+  checkRound();
+  const pts = Math.floor(amount / PER_UZS) * POINTS * mult();
+  if (!pts) return false;
+  const r = addPoints(cc, pts, '⚡' + donor, donor);
   say(`⚡ ${donor} boosted ${nameOf(cc).toUpperCase()} +${pts}!`);
   if (!r) return true;
   r.el.querySelector('.boost')?.remove();
@@ -278,11 +298,13 @@ function checkRound() {
   const r = roundNo();
   if (r === st.round) return;
   const top = Object.entries(st.score).sort((a, b) => b[1] - a[1])[0];
-  st.round = r; st.score = {}; leader = null;
+  const hero = top ? heroOf(top[0]) : null;
+  st.round = r; st.score = {}; st.heroes = {}; leader = null;
   rows.forEach(x => x.el.remove()); rows.clear();
   if (top) {
-    st.last = { cc: top[0], n: top[1] };
-    $('#pop').innerHTML = `<div class="cup">🏆</div><h2>ROUND WINNER</h2>${flagCanvas(top[0], 520, 360)}<div class="big">${esc(nameOf(top[0]))}</div><h2>${top[1]} votes</h2>`;
+    st.last = { cc: top[0], n: top[1], hero: hero?.name };
+    $('#pop').innerHTML = `<div class="cup">🏆</div><h2>ROUND WINNER</h2>${flagCanvas(top[0], 520, 360)}<div class="big">${esc(nameOf(top[0]))}</div><h2>${top[1]} points</h2>` +
+      (hero ? `<div class="hero">⭐<div><small>COUNTRY HERO · DAVLAT QAHRAMONI</small>${esc(hero.name)} · +${hero.pts}</div></div>` : '');
     $('#pop').classList.add('on');
     rain(WIN_MS - 1500);
     fireworks();
@@ -292,9 +314,14 @@ function checkRound() {
 }
 function clock() {
   checkRound();
-  const left = Math.ceil((ROUND_MS - Date.now() % ROUND_MS) / 1000);
+  const left = secondsLeft();
   $('#clock b').textContent = String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0');
-  $('#clock').classList.toggle('hot', left <= 30);
+  const hot = left <= 60;
+  if (hot !== $('#clock').classList.contains('hot')) {
+    $('#clock').classList.toggle('hot', hot);
+    $('#clock small').textContent = hot ? '🔥 ×2 POINTS' : 'ROUND ENDS IN';
+    if (hot) { say('🔥 FINAL MINUTE — every vote counts ×2!'); fireworks(); }
+  }
 }
 setInterval(clock, 250);
 
@@ -389,8 +416,8 @@ requestAnimationFrame(frame);
 
 // Ovozlarni bir vaqtda emas, keyingi so'rovgacha yoyib ko'rsatamiz (jadval doim harakatda)
 function spread(list, ms) {
-  if (list.length > 60) { for (const v of list.slice(60)) st.score[v.cc] = (st.score[v.cc] || 0) + (v.n || 1); list = list.slice(0, 60); }
-  list.forEach((v, i) => setTimeout(() => vote(v.cc, v.name, v.count || 1), i * ms / list.length));
+  if (list.length > 60) { for (const v of list.slice(60)) tally(v.cc, mult(), v.name); list = list.slice(0, 60); }
+  list.forEach((v, i) => setTimeout(() => vote(v.cc, v.name), i * ms / list.length));
 }
 
 // ---- Manbalar ----
@@ -417,7 +444,7 @@ if (DEMO) {
 }
 
 // GitHub "live-events" tarmog'i: like -> salyut; Pages'da ovozlar ham shu yerdan (events.mjs -> votes)
-let prevVotes = null, prevLikes = null;
+let lastVoteNo = null, prevLikes = null;
 async function pollEvents() {
   try {
     const r = await fetch('https://raw.githubusercontent.com/dostonbekikromov/Youtube-live-count/live-events/events.json?t=' + Date.now(), { cache: 'no-store' });
@@ -425,13 +452,9 @@ async function pollEvents() {
     const e = await r.json();
     if (Number.isFinite(e.likes)) { if (prevLikes != null && e.likes > prevLikes) { fireworks(); say(`👍 NEW LIKE! ${e.likes} likes — thank you!`); } prevLikes = e.likes; }
     if (!LOCAL) {
-      const votes = e.votes || {};
-      if (prevVotes) {
-        const list = [];
-        for (const cc in votes) { const d = votes[cc] - (prevVotes[cc] || 0); for (let i = 0; i < Math.min(d, 20); i++) list.push({ cc }); }
-        spread(list, 28000);
-      }
-      prevVotes = votes;
+      const votes = e.votes || [];
+      if (lastVoteNo != null) spread(votes.filter(v => v.n > lastVoteNo), 28000);
+      lastVoteNo = e.voteNo || 0;
       status('');
     }
   } catch {}
