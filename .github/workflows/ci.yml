@@ -27,7 +27,7 @@ jobs:
           done
 
       - name: JS sintaksis
-        run: node --check update.mjs && node --check serve.mjs && node --check donations.mjs && node --check events.mjs && node --check jang.mjs && node --check jang-countries.js
+        run: node --check update.mjs && node --check serve.mjs && node --check donations.mjs && node --check events.mjs && node --check jang.mjs && node --check local/jang-ornatish.mjs && node --check jang-countries.js
 
       - name: index.html ichidagi skriptlar
         run: |

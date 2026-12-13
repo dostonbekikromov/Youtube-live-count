@@ -10,6 +10,26 @@ cd Youtube-live-count
 ```
 Keyingi kunlarda: `git pull --rebase --autostash` (botlar ham commit qiladi).
 
+## Davlatlar jangi efiri (ishxonadan)
+Kerak: Node.js 20+, git, OBS Studio (bir marta ochib yopilgan).
+
+**Bir martalik**
+1. `git clone https://github.com/dostonbekikromov/Youtube-live-count.git`
+2. `local\JANG-ORNATISH.bat` ni ikki marta bosing: OBS profili, sahnasi va `.env` yaratiladi.
+3. Ochilgan `.env` da `JANG_API_KEY=` dan keyin kalit yozing. Yaxshisi ishxona uchun yangi Google loyihasidan yangi kalit oling (YouTube Data API v3): kvota Top 50 bilan bo'linmaydi. Uydagi kalitni ko'chirsangiz, parol menejeri yoki USB orqali; chatga va GitHub'ga yozmang.
+4. OBS'da profil va sahna to'plami "Davlatlar jangi" ni tanlang, Настройки → Трансляция da YouTube akkauntini ulang.
+
+**Har safar**
+1. `local\JANG-BOSHLASH.bat` (yangi kodni o'zi oladi), havolani hali bo'lmasa Enter.
+2. OBS'da "Управлять трансляцией" → yangi efir (Unlisted yoki Public, "bolalar uchun emas") → boshlang.
+3. Efir havolasini nusxalang, qora oynani yopib `JANG-BOSHLASH.bat` ni qayta oching va havolani qo'ying.
+4. Tugagach efirni to'xtating va qora oynani yoping.
+
+**Esda tuting**
+- Jang efirini uyda va ishxonada bir vaqtda yoqmang (bitta kanalda ikkita bir xil efir bo'lib qoladi).
+- Donat va events kuzatuvchilarini ishxonada yoqmang. Donatlar uy kompyuteridan GitHub orqali keladi (bir necha daqiqagacha kechikishi mumkin), shuning uchun uy kompyuteri yoniq tursin.
+- Ishxona kompyuteridan boshqalar ham foydalansa, ishdan keyin OBS'da YouTube akkauntini uzing.
+
 ## 2. Ishlash
 - Sinash: `node serve.mjs` -> http://localhost:5173/?demo=1 (kartalar: konsolda `__showCard(i)`).
 - Commit + push. `[skip ci]` QO'YMANG, aks holda sayt yangilanmaydi. Kerak bo'lsa: `gh workflow run live.yml`.

@@ -27,6 +27,8 @@ Egasi "jang efirini boshla" yoki "efirda ... ni o'zgartir" desa, shu bo'lim bo'y
 4. Unlisted efir havolasini API topa olmaydi: egasidan so'rang va serverni shu havola bilan qayta ishga tushiring.
 5. Tugagach: OBS'da efirni to'xtating va serverni yoping (API kvota Top 50 bilan umumiy).
 
+Ikkinchi kompyuter (ishxona): `local/JANG-ORNATISH.bat` bir marta, batafsil `ISHXONA.md`. Ikki joyda bir vaqtda efir yoqmang.
+
 **Efirni uzmasdan o'zgartirish**
 - OBS sahifani shu papkadan oladi: `jang.html` saqlansa, 60 soniya ichida efirda o'zi yangilanadi. Commit shart emas, xato ham darhol efirga chiqadi.
 - Shuning uchun katta o'zgarishni nusxada qiling: `jang-sinov.html` → `node serve.mjs` → http://localhost:5173/jang-sinov.html?demo=1, tekshirib `jang.html` ustiga ko'chiring va nusxani o'chiring.

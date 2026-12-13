@@ -105,6 +105,24 @@ async function flagPng(cc) {
   return flagCache.get(cc);
 }
 
+// Donatlarni uy kompyuteridagi kuzatuvchi yozib GitHub'ga yuboradi: boshqa kompyuterda o'sha yerdan olinadi.
+// Mahalliy fayl bilan solishtirib, yangirog'i beriladi.
+const DON_URL = 'https://raw.githubusercontent.com/dostonbekikromov/Youtube-live-count/main/data/donations.json';
+let donAt = 0, donRemote = null;
+const newest = b => { try { return Math.max(0, ...JSON.parse(b).items.map(d => Date.parse(d.time + 'Z') || 0)); } catch { return -1; } };
+async function donations() {
+  if (Date.now() - donAt > 30000) {
+    donAt = Date.now();
+    try {
+      const r = await fetch(DON_URL + '?t=' + donAt, { signal: AbortSignal.timeout(5000) });
+      if (r.ok) donRemote = Buffer.from(await r.arrayBuffer());
+    } catch {}
+  }
+  let local = null;
+  try { local = fs.readFileSync(path.join(root, 'data/donations.json')); } catch {}
+  return donRemote && newest(donRemote) > newest(local) ? donRemote : local;
+}
+
 // Faqat shu fayllar beriladi (.env va boshqalar ochilmaydi)
 const ALLOWED = new Set(['jang.html', 'jang-countries.js', 'qr.js', 'data/channels.json', 'data/donations.json', 'data/donat.json']);
 
@@ -120,6 +138,7 @@ http.createServer((req, res) => {
   const fm = p.match(/^flags\/([a-z]{2})\.png$/);
   if (fm) return flagPng(fm[1]).then(b => send(200, 'image/png', b), () => send(404, 'text/plain', 'topilmadi'));
   if (!ALLOWED.has(p)) return send(404, 'text/plain', 'topilmadi');
+  if (p === 'data/donations.json') return donations().then(b => b ? send(200, types['.json'], b) : send(404, 'text/plain', 'topilmadi'));
   fs.readFile(path.join(root, p), (err, buf) => err ? send(404, 'text/plain', 'topilmadi') : send(200, types[path.extname(p)] || 'application/octet-stream', buf));
 }).listen(PORT, '127.0.0.1', () => {
   console.log(`Davlatlar jangi: http://localhost:${PORT}/   (sinov: http://localhost:${PORT}/?demo=1)`);
