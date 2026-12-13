@@ -20,14 +20,13 @@ h1{font-size:68px;font-weight:900;letter-spacing:2px;line-height:1;
 .sub{font-size:24px;color:#aab4ee;margin-top:8px}
 .live{display:inline-block;background:#ff2d4d;border-radius:8px;padding:2px 14px;font-weight:800;margin-right:12px;animation:blink 1.4s ease-in-out infinite}
 @keyframes blink{50%{opacity:.55}}
-#clock{text-align:center;min-width:300px;border:2px solid #3b47b8;border-radius:22px;padding:8px 28px;background:#121748cc}
-#clock small{display:block;font-size:19px;color:#aab4ee}
-#clock b{font-size:66px;font-variant-numeric:tabular-nums}
-#clock.hot{border-color:#ff5d6c;animation:pulse 1s ease-in-out infinite}
-#clock.hot small{color:#ffd60a;font-weight:900;font-size:22px}
-.hero{display:flex;align-items:center;gap:16px;font-size:44px;font-weight:900;background:linear-gradient(90deg,#4a3a00,#7a5a00,#4a3a00);border:3px solid #ffd60a;border-radius:22px;padding:14px 40px;animation:zoom .8s .5s both cubic-bezier(.2,1.8,.4,1)}
-.hero small{display:block;font-size:22px;color:#ffd60a;text-align:left}
-#winner small{font-size:19px;color:#ffd60a;display:block}
+#duel{width:340px;height:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px solid #ff7a3d;border-radius:22px;background:linear-gradient(100deg,#3a1420,#121748 70%);white-space:nowrap;overflow:hidden}
+#duel small{font-size:16px;font-weight:800;color:#ffb38a;letter-spacing:1px}
+#duel .vs{display:flex;align-items:center;gap:10px;font-size:36px;font-weight:900;line-height:1.1;margin:2px 0}
+#duel .vs .fl{width:66px;height:46px}
+#duel .vs b{color:#ffd60a}
+#duel p{font-size:18px;font-weight:700;color:#dfe3ff}
+#duel.hot{border-color:#ffd60a;animation:pulse 1s ease-in-out infinite}
 @keyframes pulse{50%{transform:scale(1.06)}}
 #board{z-index:1;position:absolute;left:40px;top:160px;width:1420px;height:790px}
 .row{position:absolute;left:0;top:0;width:100%;height:73px;display:flex;align-items:center;gap:18px;padding:0 20px;border-radius:18px;
@@ -45,7 +44,7 @@ h1{font-size:68px;font-weight:900;letter-spacing:2px;line-height:1;
 @keyframes flow{from{transform:translateX(-38px)}to{transform:translateX(0)}}
 .row .nm{text-overflow:ellipsis}
 .two .row{width:700px;gap:12px;padding:0 12px}
-.two .row .pos{width:44px;font-size:28px}.two .row .nm{width:186px;font-size:27px}.two .row .sc{width:84px;font-size:36px}
+.two .row .pos{width:44px;font-size:28px}.two .row .nm{width:186px;font-size:27px}.two .row .sc{min-width:84px;width:auto;font-size:36px}
 .two .boost{left:250px}
 .two .plus{right:110px}
 .row .sc{width:120px;text-align:right;font-size:42px;font-weight:900;font-variant-numeric:tabular-nums}
@@ -82,25 +81,18 @@ aside .card{padding:9px 16px}
 #ticker{position:absolute;left:40px;right:40px;bottom:30px;height:76px;border-radius:20px;background:#121748cc;border:2px solid #2b3390;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:800}
 #ticker span{animation:swap .5s ease-out}
 @keyframes swap{from{opacity:0;transform:translateY(26px)}}
-#pop{position:absolute;inset:0;z-index:15;display:none;align-items:center;justify-content:center;flex-direction:column;gap:18px;text-align:center;background:#05071ae6}
-#pop.on{display:flex;animation:fade .4s}
-@keyframes fade{from{opacity:0}}
-#pop .cup{font-size:170px;animation:zoom .8s cubic-bezier(.2,1.8,.4,1)}
-@keyframes zoom{from{transform:scale(0) rotate(-30deg)}}
-#pop h2{font-size:54px;color:#ffd60a}
-#pop .fl{width:520px;height:360px}
+#winner small{display:block;font-size:19px;color:#ffd60a}
 #winner .fl{width:66px;height:46px}
 .tiers{display:flex;gap:8px;margin:2px 0 8px}
 .tiers span{flex:1;background:#2a2100;border:2px solid #ffd60a;border-radius:14px;padding:4px 0;font-size:26px;font-weight:900;color:#3ddc84;line-height:1.15}
 .tiers b{display:block;font-size:20px;color:#fff}
 .url{font-size:20px;font-weight:800;color:#ffd60a;margin-top:4px;word-break:break-all}
-#boosters{font-size:24px;font-weight:800;text-align:left}
+#boosters{font-size:20px;line-height:1.15;font-weight:800;text-align:left}
 #boosters div{display:flex;justify-content:space-between;gap:10px;white-space:nowrap}
 #boosters em{font-style:normal;color:#ffd60a}
 #qrbox{border-color:#ffd60a;animation:glow 2.4s ease-in-out infinite}
 @keyframes glow{50%{box-shadow:0 0 34px #ffd60a88}}
 .hint{font-size:18px;color:#dfe3ff;margin-top:4px;line-height:1.3}
-#pop .big{font-size:90px;font-weight:900}
 #toast{position:absolute;z-index:16;left:50%;top:24px;transform:translate(-50%,-260px);transition:transform .6s cubic-bezier(.2,1.4,.4,1);
   background:#0d3b24;border:3px solid #3ddc84;border-radius:22px;padding:18px 40px;font-size:34px;font-weight:800;text-align:center;white-space:nowrap}
 #toast.on{transform:translate(-50%,0)}
@@ -136,13 +128,13 @@ aside .card{padding:9px 16px}
       <h1>COUNTRY BATTLE</h1>
       <div class="sub"><span class="live">LIVE</span>Davlatlar jangi · Битва стран</div>
     </div>
-    <div id="clock"><small>ROUND ENDS IN</small><b>10:00</b></div>
+    <div id="duel"></div>
   </header>
   <div id="board"></div>
   <aside>
     <div class="card how"><h3>💬 CHATGA YOZING · TYPE IN CHAT</h3><div class="say"><span id="typed"></span><i></i><b>➤</b></div><div id="got">&nbsp;</div><div class="tiny">kod, nom yoki bayroq · 1 vote / 3 sec</div></div>
-    <div class="card"><h3>👍 LIKE GOAL → ×2 FOR 2 MIN</h3><div id="likes">—</div><div class="likebar"><i id="likefill"></i></div><div class="tiny">Round points: <b id="total">0</b></div></div>
-    <div class="card" id="infocard"><h3 id="infotitle">👑 LAST WINNER</h3><div id="winner">—</div><div id="boosters" hidden></div></div>
+    <div class="card"><h3>👍 LIKE GOAL → ×2 FOR 2 MIN</h3><div id="likes">—</div><div class="likebar"><i id="likefill"></i></div><div class="tiny">Jami · Total votes: <b id="total">0</b></div></div>
+    <div class="card" id="infocard"><h3 id="infotitle">⭐ TOP FAN · ENG FAOL</h3><div id="winner">—</div><div id="boosters" hidden></div></div>
     <div class="card" id="qrbox" style="display:none"><h3>⚡ BOOST YOUR COUNTRY</h3>
       <div class="tiers"><span><b>1 000</b>+10</span><span><b>5 000</b>+50</span><span><b>10 000</b>+100</span></div>
       <div id="qr"></div><div class="url" id="donurl"></div>
@@ -151,7 +143,6 @@ aside .card{padding:9px 16px}
   <div id="ticker"><span></span></div>
   <div id="sponsor"></div>
   <div id="toast"></div>
-  <div id="pop"></div>
   <canvas id="fx"></canvas>
   <div id="status"></div>
 </div>
@@ -163,8 +154,6 @@ aside .card{padding:9px 16px}
 const P = new URLSearchParams(location.search);
 const DEMO = P.has('demo'), VERT = P.has('vertical');
 const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
-const ROUND_MS = Math.max(1, Number(P.get('round')) || 10) * 60000;
-const WIN_MS = 9000;
 // Kompyuter (yotiq) ko'rinishda 2 ustunda 20 davlat, vertikalda 10. ?rows=10 bilan o'zgartirish mumkin.
 const ROWS = Math.max(3, Math.min(VERT ? 10 : 20, Number(P.get('rows')) || (VERT ? 10 : 20))), PER_COL = 10, TWO = ROWS > PER_COL, COL_W = 720;
 const W = VERT ? 1080 : 1920, H = VERT ? 1920 : 1080;
@@ -223,12 +212,14 @@ function paintFlags(t) {
   }
 }
 
-// ---- Holat (sahifa qayta yuklansa ham raund saqlanadi) ----
-const roundNo = () => Math.floor(Date.now() / ROUND_MS);
-const KEY = 'jang' + (DEMO ? 'Demo' : '') + ROUND_MS;
-let st = { round: roundNo(), score: {}, last: null };
-try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.score) st = s; } catch {}
-if (st.round !== roundNo()) { st.round = roundNo(); st.score = {}; st.heroes = {}; }
+// ---- Holat: ballar doimiy yig'iladi (sahifa yoki OBS qayta ochilsa ham saqlanadi) ----
+const KEY = DEMO ? 'jangAllDemo' : 'jangAll';
+let st = { score: {}, fans: {} };
+try {
+  // 'jang600000' — eski raundli versiya: undagi joriy ballar yo'qolmasin
+  const s = JSON.parse(localStorage.getItem(KEY) || (DEMO ? null : localStorage.getItem('jang600000')));
+  if (s && s.score) st = { score: s.score, fans: s.fans || {}, boostUntil: s.boostUntil };
+} catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch {} };
 
 // ---- Jadval (qatorlar prujina fizikasi bilan joy almashadi) ----
@@ -260,8 +251,8 @@ function render() {
   });
   for (const [cc, r] of rows) if (!keep.has(cc)) { r.el.remove(); rows.delete(cc); }
   $('#total').textContent = top.reduce((a, [, n]) => a + n, 0);
-  const lw = st.last ? st.last.cc + st.last.n : '—';
-  if ($('#winner').dataset.k !== lw) { $('#winner').dataset.k = lw; $('#winner').innerHTML = st.last ? `${flagCanvas(st.last.cc, 66, 46)}<span>${esc(nameOf(st.last.cc))} · ${st.last.n}${st.last.hero ? `<small>⭐ ${esc(st.last.hero)}</small>` : ''}</span>` : '—'; }
+  showFan();
+  duel();
   const first = top[0];
   if (first && leader && leader !== first[0] && first[1] > (st.score[leader] || 0)) {
     say(`🔥 ${nameOf(first[0]).toUpperCase()} TAKES THE LEAD!`);
@@ -289,10 +280,40 @@ function springRows(dt) {
   }
 }
 
-// Oxirgi 60 soniyada ballar ikki baravar
-const secondsLeft = () => Math.ceil((ROUND_MS - Date.now() % ROUND_MS) / 1000);
 const likeBoost = () => (st.boostUntil || 0) > Date.now();
-const mult = () => secondsLeft() <= 60 || likeBoost() ? 2 : 1;   // ikkalasi birga bo'lsa ham x2
+const mult = () => likeBoost() ? 2 : 1;
+
+// ---- Eng yaqin jang: kim kimni quvib o'tishiga necha ovoz qoldi (taymer o'rnida) ----
+let duelK = 0;
+function duel() {
+  const el = $('#duel');
+  let html;
+  if (likeBoost()) {
+    const left = Math.ceil((st.boostUntil - Date.now()) / 1000);
+    html = `<small>🔥 LIKE BONUS</small><div class="vs"><b>×2</b> ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}</div><p>Har ovoz 2 ball · every vote ×2</p>`;
+  } else {
+    const list = Object.entries(st.score).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, ROWS);
+    if (list.length === 1) list.push([SEED.find(cc => cc !== list[0][0]), 0]);
+    // yonma-yon turgan juftliklardan farqi eng kichik 3 tasi navbat bilan ko'rsatiladi
+    const near = list.slice(1).map(([cc, n], i) => ({ cc, ahead: list[i][0], need: list[i][1] - n + 1 })).sort((a, b) => a.need - b.need).slice(0, 3);
+    const d = near[duelK % (near.length || 1)];
+    html = d
+      ? `<small>⚔️ CLOSEST BATTLE · YAQIN JANG</small><div class="vs">${flagCanvas(d.cc, 66, 46)}<b>+${d.need}</b>➜${flagCanvas(d.ahead, 66, 46)}</div><p>${esc(nameOf(d.cc).slice(0, 14))} passes ${esc(nameOf(d.ahead).slice(0, 14))}</p>`
+      : `<small>⚔️ THE BATTLE IS OPEN</small><div class="vs">BE FIRST!</div><p>Chatga davlatingizni yozing</p>`;
+  }
+  el.classList.toggle('hot', likeBoost());
+  if (el.dataset.k !== html) { el.dataset.k = html; el.innerHTML = html; }
+}
+setInterval(duel, 250);
+setInterval(() => duelK++, 7000);
+
+function showFan() {
+  const best = Object.entries(st.fans).sort((a, b) => b[1].n - a[1].n)[0];
+  const html = best
+    ? `${flagCanvas(best[1].cc, 66, 46)}<span>${esc(best[0].slice(1, 19))}<small>${best[1].n} points</small></span>`
+    : '—';
+  if ($('#winner').dataset.k !== html) { $('#winner').dataset.k = html; $('#winner').innerHTML = html; }
+}
 
 // ---- Like maqsadi: har LIKE_STEP like'da 2 daqiqa x2 ----
 const LIKE_STEP = Math.max(1, Number(P.get('likes')) || 50), BOOST_MS = 120000;
@@ -313,15 +334,12 @@ function onLikes(n) {
 function tally(cc, n, who) {
   st.score[cc] = (st.score[cc] || 0) + n;
   if (!who || who === 'Anonim') return;
-  const h = (st.heroes ||= {})[cc] ||= {};
-  h['~' + who] = (h['~' + who] || 0) + n;          // '~' — "__proto__" kabi ismlar zarar qilmasin
-}
-function heroOf(cc) {
-  const best = Object.entries(st.heroes?.[cc] || {}).sort((a, b) => b[1] - a[1])[0];
-  return best ? { name: best[0].slice(1), pts: best[1] } : null;
+  const k = '~' + who;          // '~' — "__proto__" kabi ismlar zarar qilmasin
+  st.fans[k] = { n: (st.fans[k]?.n || 0) + n, cc };
+  // uzoq efirda xotira cheksiz o'smasin: eng faol 1000 kishi qoladi
+  if (Object.keys(st.fans).length > 2000) st.fans = Object.fromEntries(Object.entries(st.fans).sort((a, b) => b[1].n - a[1].n).slice(0, 1000));
 }
 function addPoints(cc, n, label, who) {
-  checkRound();
   tally(cc, n, who);
   save(); render();
   const r = rows.get(cc);
@@ -335,7 +353,6 @@ function addPoints(cc, n, label, who) {
 const rowPoint = r => [board.offsetLeft + r.tx + 150, board.offsetTop + r.ty + 36];
 function vote(cc, name, n = 1) {
   if (!J.get(cc)) return;
-  checkRound();
   const pts = n * mult();
   const r = addPoints(cc, pts, name, name);
   if (name) showVote(cc, name, pts);
@@ -344,7 +361,6 @@ function vote(cc, name, n = 1) {
 // Donat: xabarda davlat bo'lsa, o'sha davlat ko'tariladi
 function boost(cc, donor, amount) {
   if (!J.get(cc)) return false;
-  checkRound();
   const pts = Math.floor(amount / PER_UZS) * POINTS * mult();
   if (!pts) return false;
   const r = addPoints(cc, pts, '⚡' + donor, donor);
@@ -358,38 +374,6 @@ function boost(cc, donor, amount) {
   rocket(rowPoint(r)[0] + 500, rowPoint(r)[1]);
   return true;
 }
-
-// ---- Raund ----
-function checkRound() {
-  const r = roundNo();
-  if (r === st.round) return;
-  const top = Object.entries(st.score).sort((a, b) => b[1] - a[1])[0];
-  const hero = top ? heroOf(top[0]) : null;
-  st.round = r; st.score = {}; st.heroes = {}; leader = null;
-  rows.forEach(x => x.el.remove()); rows.clear();
-  if (top) {
-    st.last = { cc: top[0], n: top[1], hero: hero?.name };
-    $('#pop').innerHTML = `<div class="cup">🏆</div><h2>ROUND WINNER</h2>${flagCanvas(top[0], 520, 360)}<div class="big">${esc(nameOf(top[0]))}</div><h2>${top[1]} points</h2>` +
-      (hero ? `<div class="hero">⭐<div><small>COUNTRY HERO · DAVLAT QAHRAMONI</small>${esc(hero.name)} · +${hero.pts}</div></div>` : '');
-    $('#pop').classList.add('on');
-    rain(WIN_MS - 1500);
-    fireworks();
-    setTimeout(() => $('#pop').classList.remove('on'), WIN_MS);
-  }
-  save(); render();
-}
-function clock() {
-  checkRound();
-  const left = secondsLeft();
-  $('#clock b').textContent = String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0');
-  const hot = mult() === 2;
-  if (hot !== $('#clock').classList.contains('hot')) {
-    $('#clock').classList.toggle('hot', hot);
-    $('#clock small').textContent = hot ? '🔥 ×2 POINTS' : 'ROUND ENDS IN';
-    if (hot && left <= 60) { say('🔥 FINAL MINUTE — every vote counts ×2!'); fireworks(); }
-  }
-}
-setInterval(clock, 250);
 
 // ---- Qo'llanma: chatga nima yozilishi ko'z oldida "teriladi" ----
 const SAMPLES = ['uz', 'kz', 'russia', 'tr', "o'zbekiston"];
@@ -620,7 +604,7 @@ function countBoosters(items) {
 }
 setInterval(() => {
   showBoosters = !showBoosters && boosters.length > 0;
-  $('#infotitle').textContent = showBoosters ? '🏅 TOP BOOSTERS · 24H' : '👑 LAST WINNER';
+  $('#infotitle').textContent = showBoosters ? '🏅 TOP BOOSTERS · 24H' : '⭐ TOP FAN · ENG FAOL';
   $('#winner').hidden = showBoosters; $('#boosters').hidden = !showBoosters;
   if (showBoosters) $('#boosters').innerHTML = boosters.map(([n, a], i) => `<div><span>${'🥇🥈🥉'.match(/./gu)[i]} ${esc(String(n).slice(0, 14))}</span><em>${a.toLocaleString('ru-RU')}</em></div>`).join('');
 }, 8000);
@@ -639,7 +623,7 @@ async function pollDonations() {
 }
 pollDonations(); setInterval(pollDonations, 10000);
 
-render(); clock();
+render();
 window.__vote = vote; window.__boost = boost; window.__fireworks = fireworks; window.__likes = onLikes;
 
 // GitHub'dan yangi versiya kelsa, sahifa o'zini qayta yuklaydi (efir uzilmaydi)
