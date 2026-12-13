@@ -17,6 +17,29 @@ Egasi bilan o'zbekcha gaplashing. Kanal: Simple Life (@simplelife_creative). Bu 
 
 Jonli sahifa: https://dostonbekikromov.github.io/Youtube-live-count/
 
+## Davlatlar jangi efiri: Claude bilan boshlash va o'zgartirish
+Egasi "jang efirini boshla" yoki "efirda ... ni o'zgartir" desa, shu bo'lim bo'yicha ishlang. Efir OBS'dan (uy kompyuteri) ketadi va Top 50 efiridan butunlay alohida: `index.html` va OBS'dagi "Live Sub Count" to'plamiga tegmang.
+
+**Boshlash**
+1. `local/JANG-BOSHLASH.bat` (yoki `node jang.mjs HAVOLA`). Havolasiz ham sahifa ishlaydi, faqat chat o'qilmaydi.
+2. OBS: profil va sahna to'plami "Davlatlar jangi" (brauzer manbai http://localhost:5174/ + `audio/music.wav`), 720p, 30 kadr, 3000 kbps (1080p60 da video qotgan).
+3. "Начать трансляцию" → "Управлять трансляцией" → yangi efir. Oynada Top 50 sarlavhasi va tavsifi oldindan turadi: ALMASHTIRING. "Unlisted" tanlang (Public faqat egasi aytsa), "bolalar uchun emas".
+4. Unlisted efir havolasini API topa olmaydi: egasidan so'rang va serverni shu havola bilan qayta ishga tushiring.
+5. Tugagach: OBS'da efirni to'xtating va serverni yoping (API kvota Top 50 bilan umumiy).
+
+**Efirni uzmasdan o'zgartirish**
+- OBS sahifani shu papkadan oladi: `jang.html` saqlansa, 60 soniya ichida efirda o'zi yangilanadi. Commit shart emas, xato ham darhol efirga chiqadi.
+- Shuning uchun katta o'zgarishni nusxada qiling: `jang-sinov.html` → `node serve.mjs` → http://localhost:5173/jang-sinov.html?demo=1, tekshirib `jang.html` ustiga ko'chiring va nusxani o'chiring.
+- Sahifa faqat `jang.html` o'zgarganini sezadi: faqat `jang-countries.js` o'zgarsa, `jang.html` ga ham biror o'zgarish kiriting.
+- `jang.mjs` yoki `jang-countries.js` o'zgarsa serverni qayta ishga tushiring (efir uzilmaydi, ballar brauzerda saqlanadi).
+- OBS'ning o'lcham/kadr/bitreytini o'zgartirish uchun efirni to'xtatish kerak (havola yangilanadi): avval egasidan so'rang.
+
+**Qayerda nima** (`jang.html`)
+- Ko'rinish: `<style>` (qatorlar `.row`, o'ng ustun `aside`, pastki yozuv `#ticker`), tuzilish: `<div id="stage">`.
+- Matnlar: `LINES` (pastki yozuv), `SAMPLES` (chat namunasi). Bo'sh jadvaldagi davlatlar: `SEED`.
+- Qoidalar: `ROUND_MS`, `PER_UZS`, `POINTS`. Ovozlar orasi: `jang.mjs` → `COOLDOWN` (3 s; `events.mjs` da ham).
+- Davlat nomlari va kodlari: `jang-countries.js`.
+
 ## Ish tartibi (muhim)
 1. Ish boshlashdan oldin `git pull --rebase --autostash`. Donat kuzatuvchisi `data/donations.json` ni, events kuzatuvchisi `live-events` tarmog'ini bot sifatida yangilaydi.
 2. O'zgarishni mahalliy sinang (`node serve.mjs`, `?demo=1`; kartalarni `__showCard(i)` bilan ko'rish mumkin).
