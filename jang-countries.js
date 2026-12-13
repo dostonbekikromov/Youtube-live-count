@@ -57,6 +57,8 @@ au|Avstraliya|australia,avstraliya,австралия`;
   const norm = s => String(s).toLowerCase().replace(/[‘’ʻʼ`´]/g, "'").replace(/[^\p{L}\p{M}' ]+/gu, ' ').replace(/\s+/g, ' ').trim();
   const byAlias = new Map();
   for (const c of list) for (const a of [...c.aliases, c.name]) byAlias.set(norm(a), c.code);
+  // Ekranda davlat yonida ko'rsatiladigan qisqa kodlar ham ishlashi shart. by, my, it, ma oddiy so'z bo'lgani uchun yo'q.
+  for (const c of 'uz kz kg tj tm ru tr az in pk bd np af ir iq sa ae eg dz ng za ke us ca mx br ar co pe gb de fr es pt pl ua cn jp kr id ph vn th au'.split(' ')) byAlias.set(c, c);
   // Qisqa kodlar (uz, us, br...) faqat xabarning o'zi shu kod bo'lsa sanaladi: "us", "in" kabi oddiy so'zlar adashtirmasin.
   const SHORT = 2;
 
@@ -88,6 +90,7 @@ au|Avstraliya|australia,avstraliya,австралия`;
     if (!t) return null;
     if (byAlias.has(t)) return byAlias.get(t);
     const w = t.split(' ');
+    if (w.every(x => byAlias.has(x))) return byAlias.get(w[0]);   // "kz kz", "kz, uz": birinchisi sanaladi
     for (let n = 3; n >= 1; n--) for (let i = 0; i + n <= w.length; i++) {
       const k = w.slice(i, i + n).join(' ');
       if (k.length > SHORT && byAlias.has(k)) return byAlias.get(k);

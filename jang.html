@@ -45,7 +45,7 @@ h1{font-size:68px;font-weight:900;letter-spacing:2px;line-height:1;
 @keyframes flow{from{transform:translateX(-38px)}to{transform:translateX(0)}}
 .row .nm{text-overflow:ellipsis}
 .two .row{width:700px;gap:12px;padding:0 12px}
-.two .row .pos{width:44px;font-size:28px}.two .row .nm{width:196px;font-size:27px}.two .row .sc{width:84px;font-size:36px}
+.two .row .pos{width:44px;font-size:28px}.two .row .nm{width:186px;font-size:27px}.two .row .sc{width:84px;font-size:36px}
 .two .boost{left:250px}
 .two .plus{right:110px}
 .row .sc{width:120px;text-align:right;font-size:42px;font-weight:900;font-variant-numeric:tabular-nums}
@@ -65,12 +65,19 @@ aside{position:absolute;right:40px;top:160px;width:380px;display:flex;flex-direc
 .card{background:#121748cc;border:2px solid #2b3390;border-radius:22px;padding:18px 22px;text-align:center}
 aside .card{padding:9px 16px}
 .card h3{font-size:20px;color:#aab4ee;margin-bottom:4px}
-.how p{font-size:25px;font-weight:700;line-height:1.3}.how em{color:#ffd60a;font-style:normal}
-.how .tiny{margin-top:2px}
+.how{border-color:#3ddc84}
+.say{display:flex;align-items:center;height:48px;margin:2px 0;padding:0 6px 0 18px;border-radius:24px;background:#fff;color:#0b0f2e;font-size:30px;font-weight:900;white-space:nowrap}
+.say i{width:3px;height:30px;margin-left:2px;background:#0b0f2e;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.say b{margin-left:auto;width:38px;height:38px;border-radius:50%;background:#12a35a;color:#fff;font-size:20px;display:flex;align-items:center;justify-content:center}
+#got{height:36px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:22px;font-weight:800;color:#7dffb4;white-space:nowrap}
+#got .fl{width:48px;height:34px}
+.how .tiny{font-size:16px;line-height:1.35}
+.code{flex:none;min-width:58px;text-align:center;font-size:26px;font-weight:900;color:#0b0f2e;background:#ffd60a;border-radius:10px;padding:1px 6px}
 .stat{font-size:46px;font-weight:900;line-height:1.1}
 #winner[hidden],#boosters[hidden]{display:none}
 #winner{font-size:30px;font-weight:800;display:flex;gap:12px;align-items:center;justify-content:center}
-#qrbox svg{width:142px;height:142px;background:#fff;border-radius:12px}
+#qrbox svg{width:132px;height:132px;background:#fff;border-radius:12px}
 #qrbox p{font-size:19px;color:#aab4ee;margin-top:6px}
 #ticker{position:absolute;left:40px;right:40px;bottom:30px;height:76px;border-radius:20px;background:#121748cc;border:2px solid #2b3390;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:800}
 #ticker span{animation:swap .5s ease-out}
@@ -133,7 +140,7 @@ aside .card{padding:9px 16px}
   </header>
   <div id="board"></div>
   <aside>
-    <div class="card how"><h3>HOW TO PLAY</h3><p>Type your <em>country</em> or <em>flag</em><br>in the chat 👇</p><div class="tiny">1 vote every 10 seconds</div></div>
+    <div class="card how"><h3>💬 CHATGA YOZING · TYPE IN CHAT</h3><div class="say"><span id="typed"></span><i></i><b>➤</b></div><div id="got">&nbsp;</div><div class="tiny">kod, nom yoki bayroq · 1 vote / 10 sec</div></div>
     <div class="card"><h3>👍 LIKE GOAL → ×2 FOR 2 MIN</h3><div id="likes">—</div><div class="likebar"><i id="likefill"></i></div><div class="tiny">Round points: <b id="total">0</b></div></div>
     <div class="card" id="infocard"><h3 id="infotitle">👑 LAST WINNER</h3><div id="winner">—</div><div id="boosters" hidden></div></div>
     <div class="card" id="qrbox" style="display:none"><h3>⚡ BOOST YOUR COUNTRY</h3>
@@ -241,7 +248,7 @@ function render() {
     let r = rows.get(cc);
     if (!r) {
       const el = document.createElement('div'); el.className = 'row';
-      el.innerHTML = `<div class="pos"></div>${flagCanvas(cc, 96, 68)}<div class="nm">${esc(nameOf(cc))}</div><div class="track"><div class="bar"></div></div><div class="sc"></div>`;
+      el.innerHTML = `<div class="pos"></div>${flagCanvas(cc, 96, 68)}<div class="nm">${esc(nameOf(cc))}</div>${JANG.detect(cc) === cc ? `<div class="code">${cc}</div>` : ''}<div class="track"><div class="bar"></div></div><div class="sc"></div>`;
       el.style.setProperty('--h', hue(cc));
       board.appendChild(el);
       r = { el, x: Math.floor(i / PER_COL) * COL_W, vx: 0, tx: 0, y: PER_COL * ROW_H(), vy: 0, ty: 0, b: 0, vb: 0, tb: 0, num: 0, n: 0, o: 0 };
@@ -384,8 +391,20 @@ function clock() {
 }
 setInterval(clock, 250);
 
+// ---- Qo'llanma: chatga nima yozilishi ko'z oldida "teriladi" ----
+const SAMPLES = ['uz', 'kz', 'russia', 'tr', "o'zbekiston"];
+let sample = 0, ch = 0;
+(function type() {
+  const text = SAMPLES[sample % SAMPLES.length];
+  $('#typed').textContent = text.slice(0, ++ch);
+  if (ch < text.length) return setTimeout(type, 180);
+  const cc = JANG.detect(text);
+  $('#got').innerHTML = `→ ${flagCanvas(cc, 48, 34)} ${esc(nameOf(cc))} +1`;
+  setTimeout(() => { ch = 0; sample++; $('#typed').textContent = ''; $('#got').innerHTML = '&nbsp;'; type(); }, 2600);
+})();
+
 // ---- Pastki yozuv ----
-const LINES = ['👇 Write your country in the chat!', '🚩 Chatga davlatingizni yozing!', '👍 Reach the like goal → ×2 points', '⚡ 5 000 UZS = +50 points for your country!', '🏅 Top booster gets their name on screen — donate & write your country', '📣 Call your friends — save your country!', '🌍 Напишите свою страну в чат!'];
+const LINES = ['💬 Chatga yozing: uz · kz · ru · tr — yoki davlat nomi / bayroq', '💬 Type in chat: uz · kz · ru · tr — or a country name / flag', '👍 Reach the like goal → ×2 points', '⚡ 5 000 UZS = +50 points for your country!', '🏅 Top booster gets their name on screen — donate & write your country', '📣 Call your friends — save your country!', '🌍 Напишите свою страну в чат!'];
 let line = 0, holdUntil = 0;
 const setTicker = t => { $('#ticker').className = ''; $('#ticker').innerHTML = `<span>${esc(t)}</span>`; };
 function showVote(cc, name, pts) {
