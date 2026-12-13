@@ -74,6 +74,16 @@ async function chatLoop() {
 }
 
 const types = { '.html': 'text/html; charset=utf-8', '.json': 'application/json; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png' };
+const flagCache = new Map();
+async function flagPng(cc) {
+  if (!flagCache.has(cc)) {
+    const r = await fetch(`https://flagcdn.com/w320/${cc}.png`);
+    if (!r.ok) throw new Error('bayroq ' + r.status);
+    flagCache.set(cc, Buffer.from(await r.arrayBuffer()));
+  }
+  return flagCache.get(cc);
+}
+
 // Faqat shu fayllar beriladi (.env va boshqalar ochilmaydi)
 const ALLOWED = new Set(['jang.html', 'jang-countries.js', 'qr.js', 'data/channels.json', 'data/donations.json']);
 
@@ -85,6 +95,9 @@ http.createServer((req, res) => {
     const after = Number(u.searchParams.get('after'));
     return send(200, types['.json'], JSON.stringify({ boot, seq, status, items: Number.isFinite(after) ? feed.filter(x => x.n > after) : [] }));
   }
+  // Bayroq rasmlari (flagcdn.com) xotirada keshlanadi
+  const fm = p.match(/^flags\/([a-z]{2})\.png$/);
+  if (fm) return flagPng(fm[1]).then(b => send(200, 'image/png', b), () => send(404, 'text/plain', 'topilmadi'));
   if (!ALLOWED.has(p)) return send(404, 'text/plain', 'topilmadi');
   fs.readFile(path.join(root, p), (err, buf) => err ? send(404, 'text/plain', 'topilmadi') : send(200, types[path.extname(p)] || 'application/octet-stream', buf));
 }).listen(PORT, '127.0.0.1', () => {

@@ -9,6 +9,7 @@ Egasi bilan o'zbekcha gaplashing. Kanal: Simple Life (@simplelife_creative). Bu 
 - `data/candidates.json` — nomzod kanallar (UC… ID).
 - `data/donat.json` — donat maqsadi, bosqichlar, homiylar, homiy reklamasi.
 - `jang.html` + `jang.mjs` + `jang-countries.js` — "Davlatlar jangi" o'yini (chatga davlat yoziladi). OBS: `node jang.mjs VIDEO_ID` → http://localhost:5174/ (`?demo=1` sinov, `?vertical=1`). Pages'da ovozlar `events.mjs` → `votes` dan keladi. Top 50 o'rniga qo'yish: `top50.html` ga saqlab, `jang.html` ni `index.html` ustiga nusxalash — sahifa 60 s ichida o'zi qayta yuklanadi.
+- Jang donat qoidasi: xabarida davlat bor UZS donat shu davlatni ko'taradi (1 000 so'm = +10, `jang.html` → `PER_UZS`, `POINTS`).
 - `serve.mjs` — mahalliy server (`node serve.mjs` → http://localhost:5173/). `?demo=1` — soxta o'sish va soxta donatlar (efirga qo'ymang).
 - `test/mock-api.mjs` — soxta API bilan `update.mjs` sinovi (`node test/mock-api.mjs`).
 - `server/` — Ubuntu serverda 24/7 efir uchun skriptlar (hali sinalmagan, server yo'q).

@@ -26,14 +26,16 @@ h1{font-size:68px;font-weight:900;letter-spacing:2px;line-height:1;
 #clock.hot{border-color:#ff5d6c;animation:pulse 1s ease-in-out infinite}
 @keyframes pulse{50%{transform:scale(1.06)}}
 #board{position:absolute;left:40px;top:160px;width:1420px;height:790px}
-.row{position:absolute;left:0;width:100%;height:73px;display:flex;align-items:center;gap:18px;padding:0 20px;border-radius:18px;
-  background:#121748cc;border:2px solid #2b3390;transition:transform .7s cubic-bezier(.3,1.4,.5,1),border-color .3s,opacity .4s}
+.row{position:absolute;left:0;top:0;width:100%;height:73px;display:flex;align-items:center;gap:18px;padding:0 20px;border-radius:18px;
+  background:#121748e6;border:2px solid #2b3390;transition:border-color .3s;will-change:transform}
 .row .pos{width:58px;text-align:center;font-size:32px;font-weight:900;color:#aab4ee}
-.flag{width:76px;height:51px;border-radius:7px;overflow:hidden;flex:none;background:#2b3390;display:grid;place-items:center;font-weight:900;font-size:24px;position:relative;box-shadow:0 3px 10px #0008}
-.flag img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.fl{flex:none;display:block}
+.row .fl{width:96px;height:68px}
+.boost{position:absolute;left:390px;top:-12px;z-index:4;font-size:20px;font-weight:900;color:#1a1400;background:linear-gradient(90deg,#ffd60a,#ff9f1c);border-radius:12px;padding:2px 14px;white-space:nowrap;box-shadow:0 4px 14px #ffb70388}
+.row.boosted{border-color:#ffb703;box-shadow:0 0 28px #ffb703aa}
 .row .nm{width:270px;font-size:32px;font-weight:700;white-space:nowrap;overflow:hidden}
 .track{flex:1;height:40px;border-radius:20px;background:#ffffff14;overflow:hidden}
-.bar{height:100%;width:100%;border-radius:20px;transform-origin:left;transform:scaleX(0);transition:transform .8s cubic-bezier(.2,.9,.3,1.2);
+.bar{height:100%;width:100%;border-radius:20px;transform-origin:left;transform:scaleX(0);
   background:linear-gradient(90deg,hsl(var(--h) 90% 45%),hsl(calc(var(--h) + 45) 95% 62%));position:relative;overflow:hidden}
 .bar::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,transparent 0 22px,#ffffff2e 22px 34px);animation:flow 1s linear infinite;width:200%}
 @keyframes flow{from{transform:translateX(-38px)}to{transform:translateX(0)}}
@@ -56,7 +58,7 @@ aside .card{padding:12px 18px}
 .how p{font-size:27px;font-weight:700;line-height:1.3}.how em{color:#ffd60a;font-style:normal}
 .stat{font-size:46px;font-weight:900;line-height:1.1}
 #winner{font-size:30px;font-weight:800;display:flex;gap:12px;align-items:center;justify-content:center}
-#qrbox svg{width:160px;height:160px;background:#fff;border-radius:12px}
+#qrbox svg{width:150px;height:150px;background:#fff;border-radius:12px}
 #qrbox p{font-size:19px;color:#aab4ee;margin-top:6px}
 #ticker{position:absolute;left:40px;right:40px;bottom:30px;height:76px;border-radius:20px;background:#121748cc;border:2px solid #2b3390;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:800}
 #ticker span{animation:swap .5s ease-out}
@@ -67,9 +69,12 @@ aside .card{padding:12px 18px}
 #pop .cup{font-size:170px;animation:zoom .8s cubic-bezier(.2,1.8,.4,1)}
 @keyframes zoom{from{transform:scale(0) rotate(-30deg)}}
 #pop h2{font-size:54px;color:#ffd60a}
-#pop .flag{width:330px;height:220px;font-size:90px;border-radius:18px}
+#pop .fl{width:520px;height:360px}
+#winner .fl{width:66px;height:46px}
+.rate{font-size:27px;font-weight:900;color:#ffd60a;line-height:1.25}
+.hint{font-size:19px;color:#dfe3ff;margin:4px 0 8px}
 #pop .big{font-size:90px;font-weight:900}
-#toast{position:absolute;z-index:16;left:50%;top:150px;transform:translate(-50%,-260px);transition:transform .6s cubic-bezier(.2,1.4,.4,1);
+#toast{position:absolute;z-index:16;left:50%;top:24px;transform:translate(-50%,-260px);transition:transform .6s cubic-bezier(.2,1.4,.4,1);
   background:#0d3b24;border:3px solid #3ddc84;border-radius:22px;padding:18px 40px;font-size:34px;font-weight:800;text-align:center;white-space:nowrap}
 #toast.on{transform:translate(-50%,0)}
 #status{position:absolute;right:44px;bottom:6px;font-size:14px;color:#6b76b8}
@@ -98,7 +103,7 @@ aside .card{padding:12px 18px}
     <div class="card how"><h3>HOW TO PLAY</h3><p>Type your <em>country</em><br>or <em>flag</em> in chat</p><b>👇</b><p style="font-size:21px;color:#aab4ee">1 vote every 10 seconds</p></div>
     <div class="card"><h3>VOTES THIS ROUND</h3><div class="stat" id="total">0</div></div>
     <div class="card"><h3>👑 LAST WINNER</h3><div id="winner">—</div></div>
-    <div class="card" id="qrbox" style="display:none"><h3>💚 SUPPORT THE STREAM</h3><div id="qr"></div></div>
+    <div class="card" id="qrbox" style="display:none"><h3>⚡ BOOST YOUR COUNTRY</h3><div class="rate">1 000 UZS = +10</div><div class="hint">Donat xabariga davlatingizni yozing</div><div id="qr"></div></div>
   </aside>
   <div id="ticker"><span></span></div>
   <div id="toast"></div>
@@ -120,15 +125,56 @@ const W = VERT ? 1080 : 1920, H = VERT ? 1920 : 1080;
 const $ = s => document.querySelector(s);
 const stage = $('#stage'), board = $('#board');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const C = window.JANG.byCode;
+const J = window.JANG;
+const nameOf = cc => J.get(cc).name;
+const PER_UZS = 1000, POINTS = 10;    // har 1 000 so'm = +10 ball
 
 stage.style.width = W + 'px'; stage.style.height = H + 'px';
 if (VERT) stage.classList.add('v');
 function fit() { const k = Math.min(innerWidth / W, innerHeight / H); stage.style.transform = `translate(${(innerWidth - W * k) / 2}px,${(innerHeight - H * k) / 2}px) scale(${k})`; }
 addEventListener('resize', fit); fit();
 
-// Bayroq rasmi (Windows'da emoji bayroq ko'rinmaydi); yuklanmasa davlat kodi qoladi
-const flag = cc => `<div class="flag">${cc.toUpperCase()}<img src="https://flagcdn.com/w320/${cc}.png" alt="" onerror="this.remove()"></div>`;
+// ---- Haqiqiy bayroqlar: rasm yuklanadi va canvas'da shamoldagidek hilpiratiladi ----
+const sources = cc => [...(LOCAL ? [`flags/${cc}.png`] : []), `https://flagcdn.com/w320/${cc}.png`, `https://cdn.jsdelivr.net/gh/lipis/flag-icons@7.2.3/flags/4x3/${cc}.svg`];
+const imgs = {};
+function img(cc) {
+  if (imgs[cc]) return imgs[cc];
+  const im = imgs[cc] = new Image(), list = sources(cc);
+  let k = 0;
+  im.onerror = () => { if (++k < list.length) im.src = list[k]; };
+  im.src = list[0];
+  return im;
+}
+// Bayroq ustunga (chapda) mahkamlangan: to'lqin erkin uchiga qarab kuchayadi, burmalarda soya va yaltirash bor
+function drawFlag(c, cc, ox, oy, w, h, t, amp) {
+  const im = img(cc), ok = im.complete && im.naturalWidth;
+  const step = Math.max(2, w / 48);
+  for (let i = 0; i < w; i += step) {
+    const u = i / w, ph = u * 7.5 - t * 6, dy = Math.sin(ph) * amp * (.15 + u * .85), shade = Math.cos(ph) * (.15 + u * .85);
+    const sw = Math.min(step + .7, w - i);
+    if (ok) c.drawImage(im, u * im.naturalWidth, 0, im.naturalWidth * sw / w, im.naturalHeight, ox + i, oy + dy, sw, h);
+    else { c.fillStyle = '#2b3390'; c.fillRect(ox + i, oy + dy, sw, h); }
+    c.fillStyle = shade > 0 ? `rgba(255,255,255,${shade * .28})` : `rgba(0,0,0,${-shade * .42})`;
+    c.fillRect(ox + i, oy + dy, sw, h);
+  }
+  if (!ok) { c.fillStyle = '#fff'; c.font = `900 ${h * .5}px Segoe UI`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(cc.toUpperCase(), ox + w / 2, oy + h / 2); }
+}
+function drawPole(c, px, top, bottom, r) {
+  const g = c.createLinearGradient(px - r, 0, px + r, 0); g.addColorStop(0, '#6d7280'); g.addColorStop(.5, '#f4f6ff'); g.addColorStop(1, '#6d7280');
+  c.fillStyle = g; c.fillRect(px - r / 2, top, r, bottom - top);
+  c.fillStyle = '#ffd60a'; c.beginPath(); c.arc(px, top, r, 0, 6.283); c.fill();
+}
+// DOM ichidagi bayroq canvas'lari (qatorlar, g'olib): bitta siklda chiziladi
+const flagCanvas = (cc, w, h) => `<canvas class="fl" data-cc="${cc}" width="${w}" height="${h}"></canvas>`;
+function paintFlags(t) {
+  for (const cv of stage.querySelectorAll('canvas.fl')) {
+    if (!cv.offsetParent) continue;
+    const c = cv.getContext('2d'), w = cv.width, h = cv.height, pole = Math.max(3, w * .045), fw = w - pole * 2.5, fh = h * .74, top = h * .13;
+    c.clearRect(0, 0, w, h);
+    drawFlag(c, cv.dataset.cc, pole * 1.8, top, fw, fh, t + cv.dataset.cc.charCodeAt(1), h * .07);
+    drawPole(c, pole, top - pole, h, pole);
+  }
+}
 
 // ---- Holat (sahifa qayta yuklansa ham raund saqlanadi) ----
 const roundNo = () => Math.floor(Date.now() / ROUND_MS);
@@ -138,7 +184,7 @@ try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.score) st = s;
 if (st.round !== roundNo()) { st.round = roundNo(); st.score = {}; }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch {} };
 
-// ---- Jadval ----
+// ---- Jadval (qatorlar prujina fizikasi bilan joy almashadi) ----
 const rows = new Map();
 let leader = null;
 const ROW_H = () => VERT ? 90 : 79;
@@ -150,44 +196,81 @@ function render() {
   const keep = new Set();
   shown.forEach(([cc, n], i) => {
     keep.add(cc);
-    let el = rows.get(cc);
-    if (!el) {
-      el = document.createElement('div'); el.className = 'row';
-      el.innerHTML = `<div class="pos"></div>${flag(cc)}<div class="nm">${esc(C[cc].name)}</div><div class="track"><div class="bar"></div></div><div class="sc"></div>`;
+    let r = rows.get(cc);
+    if (!r) {
+      const el = document.createElement('div'); el.className = 'row';
+      el.innerHTML = `<div class="pos"></div>${flagCanvas(cc, 96, 68)}<div class="nm">${esc(nameOf(cc))}</div><div class="track"><div class="bar"></div></div><div class="sc"></div>`;
       el.style.setProperty('--h', hue(cc));
-      el.style.transform = `translateY(${ROWS * ROW_H()}px)`; el.style.opacity = 0;
-      board.appendChild(el); rows.set(cc, el); void el.offsetWidth;
+      board.appendChild(el);
+      r = { el, y: ROWS * ROW_H(), vy: 0, ty: 0, b: 0, vb: 0, tb: 0, num: 0, n: 0, o: 0 };
+      rows.set(cc, r);
     }
-    el.style.transform = `translateY(${i * ROW_H()}px)`; el.style.opacity = 1; el.style.zIndex = ROWS - i;
-    el.classList.toggle('first', i === 0);
-    el.querySelector('.pos').textContent = i === 0 ? '👑' : i + 1;
-    el.querySelector('.sc').textContent = n;
-    el.querySelector('.bar').style.transform = `scaleX(${Math.max(.04, n / max)})`;
+    r.ty = i * ROW_H(); r.tb = Math.max(.04, n / max); r.n = n; r.i = i;
+    r.el.classList.toggle('first', i === 0);
+    r.el.querySelector('.pos').textContent = i === 0 ? '👑' : i + 1;
   });
-  for (const [cc, el] of rows) if (!keep.has(cc)) { el.remove(); rows.delete(cc); }
+  for (const [cc, r] of rows) if (!keep.has(cc)) { r.el.remove(); rows.delete(cc); }
   $('#total').textContent = top.reduce((a, [, n]) => a + n, 0);
-  $('#winner').innerHTML = st.last ? `${flag(st.last.cc)}<span>${esc(C[st.last.cc].name)} · ${st.last.n}</span>` : '—';
+  const lw = st.last ? st.last.cc + st.last.n : '—';
+  if ($('#winner').dataset.k !== lw) { $('#winner').dataset.k = lw; $('#winner').innerHTML = st.last ? `${flagCanvas(st.last.cc, 66, 46)}<span>${esc(nameOf(st.last.cc))} · ${st.last.n}</span>` : '—'; }
   const first = shown[0];
   if (first && leader && leader !== first[0] && first[1] > (st.score[leader] || 0)) {
-    say(`🔥 ${C[first[0]].name.toUpperCase()} TAKES THE LEAD!`);
+    say(`🔥 ${nameOf(first[0]).toUpperCase()} TAKES THE LEAD!`);
     burst(VERT ? 540 : 750, board.offsetTop + 36, 60);
+    leader = first[0];
   }
-  leader = first && (!leader || first[1] > (st.score[leader] || 0)) ? first[0] : (leader && st.score[leader] ? leader : null);
+  if (!leader || !st.score[leader]) leader = first ? first[0] : null;
+}
+function springRows(dt) {
+  for (const r of rows.values()) {
+    for (let k = 0; k < 3; k++) {            // barqaror bo'lishi uchun kichik qadamlar
+      const d = dt / 3;
+      r.vy += ((r.ty - r.y) * .045 - r.vy * .27) * d; r.y += r.vy * d;
+      r.vb += ((r.tb - r.b) * .05 - r.vb * .25) * d; r.b += r.vb * d;
+    }
+    r.o = Math.min(1, r.o + .06 * dt);
+    r.num += (r.n - r.num) * Math.min(1, .18 * dt);
+    const lift = Math.min(1, Math.abs(r.vy) / 9), up = r.vy < -.4;
+    r.el.style.transform = `translate3d(${up ? lift * 16 : 0}px,${r.y}px,0) scale(${1 + (up ? lift * .025 : 0)})`;
+    r.el.style.zIndex = up ? 30 : ROWS - r.i;
+    r.el.style.opacity = r.o;
+    r.el.querySelector('.bar').style.transform = `scaleX(${Math.max(0, r.b)})`;
+    r.el.querySelector('.sc').textContent = Math.round(r.num);
+  }
 }
 
-function vote(cc, name, n = 1) {
-  if (!C[cc]) return;
+function addPoints(cc, n, label) {
   checkRound();
   st.score[cc] = (st.score[cc] || 0) + n;
   save(); render();
-  const el = rows.get(cc);
-  if (!el) return;
-  el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit');
-  clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('hit'), 700);
-  const p = document.createElement('div'); p.className = 'plus'; p.textContent = '+' + n + (name ? ' ' + name : '');
-  el.appendChild(p); setTimeout(() => p.remove(), 1600);
-  const i = Math.round(new DOMMatrix(el.style.transform).m42 / ROW_H());
-  shot(cc, board.offsetLeft + 180, board.offsetTop + i * ROW_H() + 36);
+  const r = rows.get(cc);
+  if (!r) return null;
+  r.el.classList.remove('hit'); void r.el.offsetWidth; r.el.classList.add('hit');
+  clearTimeout(r.hitT); r.hitT = setTimeout(() => r.el.classList.remove('hit'), 700);
+  const p = document.createElement('div'); p.className = 'plus'; p.textContent = '+' + n + (label ? ' ' + label : '');
+  r.el.appendChild(p); setTimeout(() => p.remove(), 1600);
+  return r;
+}
+const rowPoint = r => [board.offsetLeft + 150, board.offsetTop + r.ty + 36];
+function vote(cc, name, n = 1) {
+  if (!J.get(cc)) return;
+  const r = addPoints(cc, n, name);
+  if (r) shot(cc, ...rowPoint(r));
+}
+// Donat: xabarda davlat bo'lsa, o'sha davlat ko'tariladi
+function boost(cc, donor, amount) {
+  const pts = Math.floor(amount / PER_UZS) * POINTS;
+  if (!pts || !J.get(cc)) return false;
+  const r = addPoints(cc, pts, '⚡' + donor);
+  say(`⚡ ${donor} boosted ${nameOf(cc).toUpperCase()} +${pts}!`);
+  if (!r) return true;
+  r.el.querySelector('.boost')?.remove();
+  const b = document.createElement('div'); b.className = 'boost'; b.textContent = `⚡ BOOST +${pts} · ${donor}`;
+  r.el.appendChild(b); r.el.classList.add('boosted'); r.vy -= 6;
+  clearTimeout(r.boostT); r.boostT = setTimeout(() => { b.remove(); r.el.classList.remove('boosted'); }, 12000);
+  for (let i = 0; i < Math.min(12, 3 + pts / 10); i++) setTimeout(() => shot(cc, ...rowPoint(r)), i * 130);
+  rocket(rowPoint(r)[0] + 500, rowPoint(r)[1]);
+  return true;
 }
 
 // ---- Raund ----
@@ -196,11 +279,13 @@ function checkRound() {
   if (r === st.round) return;
   const top = Object.entries(st.score).sort((a, b) => b[1] - a[1])[0];
   st.round = r; st.score = {}; leader = null;
+  rows.forEach(x => x.el.remove()); rows.clear();
   if (top) {
     st.last = { cc: top[0], n: top[1] };
-    $('#pop').innerHTML = `<div class="cup">🏆</div><h2>ROUND WINNER</h2>${flag(top[0])}<div class="big">${esc(C[top[0]].name)}</div><h2>${top[1]} votes</h2>`;
+    $('#pop').innerHTML = `<div class="cup">🏆</div><h2>ROUND WINNER</h2>${flagCanvas(top[0], 520, 360)}<div class="big">${esc(nameOf(top[0]))}</div><h2>${top[1]} votes</h2>`;
     $('#pop').classList.add('on');
     rain(WIN_MS - 1500);
+    fireworks();
     setTimeout(() => $('#pop').classList.remove('on'), WIN_MS);
   }
   save(); render();
@@ -214,40 +299,50 @@ function clock() {
 setInterval(clock, 250);
 
 // ---- Pastki yozuv ----
-const LINES = ['👇 Write your country in the chat!', '🚩 Chatga davlatingizni yozing!', '👍 LIKE = fireworks for everyone', '📣 Call your friends — save your country!', '🌍 Напишите свою страну в чат!'];
+const LINES = ['👇 Write your country in the chat!', '🚩 Chatga davlatingizni yozing!', '👍 LIKE = fireworks for everyone', '⚡ Donate + write your country = BOOST', '📣 Call your friends — save your country!', '🌍 Напишите свою страну в чат!'];
 let line = 0, holdUntil = 0;
 const setTicker = t => { $('#ticker').innerHTML = `<span>${esc(t)}</span>`; };
 function say(t) { holdUntil = Date.now() + 5000; setTicker(t); }
 setTicker(LINES[0]);
 setInterval(() => { if (Date.now() > holdUntil) setTicker(LINES[++line % LINES.length]); }, 6000);
 
-// ---- Animatsiyalar ----
+// ---- Animatsiyalar: havo qarshiligi, tortishish, aylanib tushadigan qog'ozchalar ----
 const bg = $('#bg'), fx = $('#fx');
 bg.width = fx.width = W; bg.height = fx.height = H;
 const bx = bg.getContext('2d'), x = fx.getContext('2d');
 const stars = Array.from({ length: 110 }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 2.4 + .6, v: Math.random() * .5 + .12, p: Math.random() * 6 }));
-let parts = [], shots = [];
+let parts = [], shots = [], rockets = [];
 const COL = ['#ffd60a', '#3ddc84', '#5b8cff', '#ff5d6c', '#c77dff', '#fff'];
-const imgs = {};
-const img = cc => imgs[cc] || (imgs[cc] = Object.assign(new Image(), { src: `https://flagcdn.com/w80/${cc}.png` }));
+const rnd = (a, b) => a + Math.random() * (b - a);
+// kind: 's' = uchqun (iz qoldiradi), 'c' = qog'ozcha (aylanib, chayqalib tushadi)
+function add(p) { if (parts.length < 700) parts.push(p); }
 function burst(px, py, n, color) {
-  for (let i = 0; i < n && parts.length < 600; i++) { const a = Math.random() * 6.283, s = Math.random() * 9 + 2;
-    parts.push({ x: px, y: py, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 2, g: .22, life: 50 + Math.random() * 30, c: color || COL[i % COL.length], w: 8 }); }
+  for (let i = 0; i < n; i++) { const a = rnd(0, 6.283), s = Math.pow(Math.random(), .5) * 11;
+    add({ kind: 's', x: px, y: py, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 1, g: .13, drag: .955, life: rnd(35, 75), c: color || COL[i % COL.length], w: rnd(2.5, 4.5) }); }
 }
+const paper = (px, py, vx, vy, i) => add({ kind: 'c', x: px, y: py, vx, vy, g: .09, drag: .975, life: 300, c: COL[i % COL.length], w: rnd(10, 18), rot: rnd(0, 6), vr: rnd(-.12, .12), flip: rnd(0, 6), vf: rnd(.12, .3) });
 function rain(ms) {
   const end = Date.now() + ms;
+  for (let i = 0; i < 90; i++) paper(i % 2 ? -10 : W + 10, H * .75, (i % 2 ? 1 : -1) * rnd(6, 28), rnd(-22, -6), i);   // ikki yondan otilish
   const t = setInterval(() => {
     if (Date.now() > end) return clearInterval(t);
-    for (let i = 0; i < 14 && parts.length < 600; i++) parts.push({ x: Math.random() * W, y: -20, vx: Math.random() * 3 - 1.5, vy: Math.random() * 4 + 3, g: .05, life: 220, c: COL[i % COL.length], w: 12 });
-  }, 80);
+    for (let i = 0; i < 8; i++) paper(rnd(0, W), -20, rnd(-1, 1), rnd(1, 3), i);
+  }, 100);
 }
-function fireworks() { for (let i = 0; i < 5; i++) setTimeout(() => burst(200 + Math.random() * (W - 400), 150 + Math.random() * (H / 2), 80, COL[i]), i * 350); }
-// Bayroq pastdan o'z qatoriga uchib boradi
-function shot(cc, tx, ty) { if (shots.length < 40) shots.push({ cc, t: 0, sx: Math.random() * W, sy: H + 40, tx, ty }); img(cc); }
+// Raketa: pastdan iz qoldirib ko'tariladi, tepada portlaydi
+function rocket(px = rnd(200, W - 200), py = rnd(150, H * .45), color = COL[Math.random() * COL.length | 0]) {
+  if (rockets.length < 8) rockets.push({ sx: px + rnd(-80, 80), x: px, y: py, t: 0, c: color });
+}
+function fireworks() { for (let i = 0; i < 5; i++) setTimeout(() => rocket(), i * 320); }
+// Ustunli bayroqcha pastdan otilib, yoysimon uchib o'z qatoriga qo'nadi
+function shot(cc, tx, ty) { img(cc); if (shots.length < 24) shots.push({ cc, t: 0, sx: rnd(W * .1, W * .9), sy: H + 60, tx, ty, h: rnd(120, 320) }); }
 
 let prevT = performance.now();
 function frame(now) {
   const dt = Math.min(3, (now - prevT) / 16.67); prevT = now;
+  const sec = now / 1000;
+  springRows(dt);
+  paintFlags(sec);
   bx.clearRect(0, 0, W, H);
   for (const s of stars) {
     s.y -= s.v * dt; if (s.y < -5) { s.y = H + 5; s.x = Math.random() * W; }
@@ -255,22 +350,37 @@ function frame(now) {
     bx.fillStyle = '#9fb4ff'; bx.beginPath(); bx.arc(s.x, s.y, s.r, 0, 6.283); bx.fill();
   }
   x.clearRect(0, 0, W, H);
+  rockets = rockets.filter(k => {
+    k.t += .024 * dt;
+    if (k.t >= 1) { burst(k.x, k.y, 70, k.c); burst(k.x, k.y, 20, '#fff'); return false; }
+    const e = 1 - (1 - k.t) * (1 - k.t), px = k.sx + (k.x - k.sx) * e, py = H + (k.y - H) * e;
+    add({ kind: 's', x: px, y: py, vx: rnd(-.6, .6), vy: rnd(0, 1.5), g: .05, drag: .96, life: rnd(12, 26), c: '#ffd9a0', w: 3 });
+    return true;
+  });
   shots = shots.filter(s => {
-    s.t += .022 * dt;
-    if (s.t >= 1) { burst(s.tx, s.ty, 16); return false; }
-    const e = s.t * s.t * (3 - 2 * s.t), px = s.sx + (s.tx - s.sx) * e, py = s.sy + (s.ty - s.sy) * e - Math.sin(s.t * Math.PI) * 180;
-    const im = img(s.cc), k = 1.5 - .7 * s.t;
-    x.save(); x.translate(px, py); x.rotate(Math.sin(s.t * 9) * .3);
-    x.shadowColor = '#ffd60a'; x.shadowBlur = 18;
-    if (im.complete && im.naturalWidth) x.drawImage(im, -36 * k, -24 * k, 72 * k, 48 * k);
-    else { x.fillStyle = '#ffd60a'; x.fillRect(-20 * k, -14 * k, 40 * k, 28 * k); }
+    s.t += .016 * dt;
+    if (s.t >= 1) { burst(s.tx, s.ty, 14); return false; }
+    const u = s.t, px = s.sx + (s.tx - s.sx) * u, py = s.sy + (s.ty - s.sy) * u - 4 * s.h * u * (1 - u);
+    const vx = s.tx - s.sx, vy = s.ty - s.sy - 4 * s.h * (1 - 2 * u), tilt = Math.max(-.6, Math.min(.6, Math.atan2(vy, Math.abs(vx) + 500) * .7)), k = 1.35 - .6 * u;
+    x.save(); x.translate(px, py); x.rotate(tilt); x.scale(k, k);
+    x.shadowColor = '#0009'; x.shadowBlur = 10; x.fillStyle = '#0000';
+    drawPole(x, -34, -30, 40, 4);
+    x.shadowBlur = 0;
+    drawFlag(x, s.cc, -32, -28, 66, 44, sec * 1.6 + s.h, 5);
     x.restore(); return true;
   });
   parts = parts.filter(p => {
-    p.x += p.vx * dt; p.y += p.vy * dt; p.vy += p.g * dt; p.life -= dt;
-    x.globalAlpha = Math.max(0, Math.min(1, p.life / 30)); x.fillStyle = p.c;
-    x.fillRect(p.x, p.y, p.w, p.w * .6);
-    return p.life > 0 && p.y < H + 30;
+    const d = Math.pow(p.drag, dt);
+    p.vx *= d; p.vy = p.vy * d + p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
+    x.globalAlpha = Math.max(0, Math.min(1, p.life / 25));
+    if (p.kind === 's') {
+      x.strokeStyle = p.c; x.lineWidth = p.w; x.lineCap = 'round';
+      x.beginPath(); x.moveTo(p.x, p.y); x.lineTo(p.x - p.vx * 2.2, p.y - p.vy * 2.2); x.stroke();
+    } else {
+      p.rot += p.vr * dt; p.flip += p.vf * dt; p.x += Math.sin(p.flip * .6) * 1.4 * dt;
+      x.save(); x.translate(p.x, p.y); x.rotate(p.rot); x.scale(1, Math.cos(p.flip)); x.fillStyle = p.c; x.fillRect(-p.w / 2, -p.w * .3, p.w, p.w * .6); x.restore();
+    }
+    return p.life > 0 && p.y < H + 40;
   });
   x.globalAlpha = 1;
   requestAnimationFrame(frame);
@@ -289,6 +399,7 @@ if (DEMO) {
   const pool = 'uz uz uz uz kz kz kz tr tr in in in in ru ru pk bd us br id kg tj sa eg de'.split(' ');
   const names = ['Aziz', 'Madina', 'Arman', 'Priya', 'Mehmet', 'John', 'Lola', 'Ali'];
   (function demo() { vote(pool[Math.random() * pool.length | 0], names[Math.random() * names.length | 0]); setTimeout(demo, 250 + Math.random() * 700); })();
+  setInterval(() => boost(pool[Math.random() * pool.length | 0], names[Math.random() * names.length | 0], 1000 * (1 + Math.random() * 5 | 0)), 17000);
   status('DEMO');
 } else if (LOCAL) {
   // OBS: jang.mjs chatni o'qib beradi
@@ -339,21 +450,35 @@ function toast(html, ms) { const t = $('#toast'); t.innerHTML = html; t.classLis
     }
   } catch {}
 })();
+// Ko'rilgan donatlar saqlanadi: sahifa qayta yuklansa ham ikki marta sanalmaydi
+const DON_KEY = 'jangDon';
 let seenDon = null;
+try { const a = JSON.parse(localStorage.getItem(DON_KEY)); if (Array.isArray(a)) seenDon = new Set(a); } catch {}
+function newDonation(d) {
+  const donor = d.anonymous ? 'Anonim' : String(d.name || 'Anonim').slice(0, 24);
+  const amount = Number(d.amount) || 0, uzs = (d.currency || 'UZS') === 'UZS';
+  const cc = J.detect(d.message);
+  const done = !!cc && uzs && boost(cc, donor, amount);
+  toast(`💚 ${esc(donor)} · ${amount.toLocaleString('ru-RU')} ${esc(d.currency || 'UZS')} · THANK YOU!` +
+    (done ? '' : '<br><span style="font-size:24px">Xabarga davlat yozsangiz, u ko‘tariladi ⚡</span>'), 8000);
+  fireworks();
+}
 async function pollDonations() {
+  if (DEMO) return;
   try {
     const items = (await (await fetch('data/donations.json?t=' + Date.now(), { cache: 'no-store' })).json()).items || [];
-    if (seenDon) for (const d of items) if (!seenDon.has(d.id)) {
-      toast(`💚 ${esc(d.anonymous ? 'Anonim' : d.name)} · ${Number(d.amount).toLocaleString('ru-RU')} ${esc(d.currency || 'UZS')} · THANK YOU!`, 8000);
-      fireworks();
+    if (seenDon) for (const d of [...items].reverse()) {
+      // Uzoq tanaffusdan keyin eski donatlar qayta chiqmasin (vaqt UTC, 30 daqiqa)
+      if (!seenDon.has(d.id) && Date.now() - Date.parse(d.time + 'Z') < 30 * 60000) newDonation(d);
     }
-    seenDon = new Set(items.map(d => d.id));
+    seenDon = new Set([...(seenDon || []), ...items.map(d => d.id)]);
+    try { localStorage.setItem(DON_KEY, JSON.stringify([...seenDon].slice(-1200))); } catch {}
   } catch {}
 }
-pollDonations(); setInterval(pollDonations, 20000);
+pollDonations(); setInterval(pollDonations, 10000);
 
 render(); clock();
-window.__vote = vote; window.__fireworks = fireworks;
+window.__vote = vote; window.__boost = boost; window.__fireworks = fireworks;
 
 // GitHub'dan yangi versiya kelsa, sahifa o'zini qayta yuklaydi (efir uzilmaydi)
 (async () => {

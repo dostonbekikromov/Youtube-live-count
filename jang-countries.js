@@ -3,30 +3,30 @@
   // kod | ko'rinadigan nom | qabul qilinadigan yozuvlar (vergul bilan)
   const RAW = `
 uz|O'zbekiston|uzbekistan,uzbekiston,ozbekiston,o'zbekiston,uzb,uz,ozbek,o'zbek,uzbek,узбекистан,ўзбекистон,узб
-kz|Qozog'iston|kazakhstan,kazakstan,qazaqstan,qozogiston,qozog'iston,kazakh,qozoq,kz,казахстан,қазақстан
-kg|Qirg'iziston|kyrgyzstan,kirgizstan,qirgiziston,qirg'iziston,kyrgyz,kg,киргизия,кыргызстан
-tj|Tojikiston|tajikistan,tojikiston,tojik,tj,таджикистан,тоҷикистон
-tm|Turkmaniston|turkmenistan,turkmaniston,turkmen,туркмения,туркменистан
+kz|Qozog'iston|kazakhstan,kazakstan,qazaqstan,qozogiston,qozog'iston,kazakh,qozoq,kz,казахстан,қазақстан,қозоғистон
+kg|Qirg'iziston|kyrgyzstan,kirgizstan,qirgiziston,qirg'iziston,kyrgyz,kg,киргизия,кыргызстан,қирғизистон
+tj|Tojikiston|tajikistan,tojikiston,tojik,tj,таджикистан,тоҷикистон,тожикистон
+tm|Turkmaniston|turkmenistan,turkmaniston,turkmen,туркмения,туркменистан,туркманистон
 ru|Rossiya|russia,rossiya,россия,russian,рф
-tr|Turkiya|turkey,turkiye,türkiye,turkiya,turk,tr,турция
-az|Ozarbayjon|azerbaijan,azerbaycan,ozarbayjon,azeri,az,азербайджан
-in|Hindiston|india,hindiston,hindustan,bharat,indian,индия,भारत,इंडिया
-pk|Pokiston|pakistan,pokiston,pakistani,pk,пакистан,پاکستان
+tr|Turkiya|turkey,turkiye,türkiye,turkiya,turk,tr,турция,туркия
+az|Ozarbayjon|azerbaijan,azerbaycan,ozarbayjon,azeri,az,азербайджан,озарбайжон
+in|Hindiston|india,hindiston,hindustan,bharat,indian,индия,भारत,इंडिया,ҳиндистон
+pk|Pokiston|pakistan,pokiston,pakistani,pk,пакистан,پاکستان,покистон
 bd|Bangladesh|bangladesh,bangla,bd,бангладеш,বাংলাদেশ
 np|Nepal|nepal,nepali,непал,नेपाल
 lk|Shri-Lanka|srilanka,sri lanka
-af|Afg'oniston|afghanistan,afgoniston,afg'oniston,afghan,афганистан,افغانستان
-ir|Eron|iran,eron,irani,иран,ایران
+af|Afg'oniston|afghanistan,afgoniston,afg'oniston,afghan,афганистан,افغانستان,афғонистон
+ir|Eron|iran,eron,irani,иран,ایران,эрон
 iq|Iroq|iraq,iroq,ирак,العراق
 sa|Saudiya|saudi,saudiarabia,saudi arabia,saudiya,ksa,السعودية,саудовская
 ae|BAA|uae,dubai,baa,emirates,оаэ,الإمارات
-eg|Misr|egypt,misr,masr,египет,مصر
+eg|Misr|egypt,misr,masr,египет,مصر,миср
 ma|Marokash|morocco,maroc,marokash,марокко,المغرب
 dz|Jazoir|algeria,algerie,jazoir,алжир,الجزائر
 ng|Nigeriya|nigeria,nigeriya,naija,нигерия
 za|JAR|south africa,southafrica,юар
 ke|Keniya|kenya,keniya,кения
-us|AQSH|usa,us,america,united states,amerika,aqsh,сша,америка
+us|AQSH|usa,us,america,united states,amerika,aqsh,сша,америка,америка қўшма штатлари
 ca|Kanada|canada,kanada,канада
 mx|Meksika|mexico,méxico,meksika,мексика
 br|Braziliya|brazil,brasil,braziliya,br,бразилия
@@ -42,9 +42,9 @@ pt|Portugaliya|portugal,portugaliya,португалия
 pl|Polsha|poland,polska,polsha,польша
 ua|Ukraina|ukraine,ukraina,украина,україна
 by|Belarus|belarus,беларусь,белоруссия
-cn|Xitoy|china,xitoy,китай,中国
+cn|Xitoy|china,xitoy,китай,中国,хитой
 jp|Yaponiya|japan,yaponiya,япония,日本
-kr|Koreya|korea,koreya,south korea,корея,한국
+kr|Koreya|korea,koreya,south korea,корея,한국,жанубий корея
 id|Indoneziya|indonesia,indoneziya,индонезия
 ph|Filippin|philippines,pilipinas,filippin,филиппины
 vn|Vyetnam|vietnam,viet nam,vyetnam,вьетнам
@@ -60,12 +60,17 @@ au|Avstraliya|australia,avstraliya,австралия`;
   // Qisqa kodlar (uz, us, br...) faqat xabarning o'zi shu kod bo'lsa sanaladi: "us", "in" kabi oddiy so'zlar adashtirmasin.
   const SHORT = 2;
 
+  // Ro'yxatda yo'q davlatning bayrog'i ham qabul qilinadi (nomi brauzerdan olinadi)
+  let region = null;
+  try { region = new Intl.DisplayNames(['en'], { type: 'region', fallback: 'none' }); } catch {}
+  const get = code => byCode[code] || (code !== 'zz' && region?.of(code.toUpperCase()) ? { code, name: region.of(code.toUpperCase()) } : null);
+
   function detect(text) {
     const s = String(text || '');
     const flag = s.match(/[\u{1F1E6}-\u{1F1FF}]{2}/u);
     if (flag) {
       const code = [...flag[0]].map(ch => String.fromCharCode(ch.codePointAt(0) - 0x1F1E6 + 97)).join('');
-      if (byCode[code]) return code;
+      if (get(code)) return code;
     }
     const t = norm(s);
     if (!t) return null;
@@ -75,8 +80,10 @@ au|Avstraliya|australia,avstraliya,австралия`;
       const k = w.slice(i, i + n).join(' ');
       if (k.length > SHORT && byAlias.has(k)) return byAlias.get(k);
     }
+    // Qo'shimchali shakllar: "o'zbekistondanman", "qozog'istonlik" (uzun nomlar uchungina)
+    for (const x of w) for (const [al, code] of byAlias) if (al.length >= 7 && x.startsWith(al)) return code;
     return null;
   }
 
-  g.JANG = { list, byCode, detect };
+  g.JANG = { list, byCode, get, detect };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
