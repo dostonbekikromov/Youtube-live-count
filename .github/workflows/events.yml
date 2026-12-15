@@ -35,5 +35,5 @@ jobs:
           YT_API_KEY: ${{ secrets.YT_API_KEY }}
           GH_TOKEN: ${{ github.token }}
           POLL_SEC: '60'
-          CHAT_SEC: '60'
+          CHAT_SEC: '90'
         run: timeout ${{ inputs.minutes || 340 }}m node events.mjs || true

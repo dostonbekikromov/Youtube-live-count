@@ -537,13 +537,13 @@ async function pollEvents() {
     if (!hasChat) {
       onLikes(e.likes);
       const votes = e.votes || [];
-      if (lastVoteNo != null) spread(votes.filter(v => v.n > lastVoteNo), 28000);
+      if (lastVoteNo != null) spread(votes.filter(v => v.n > lastVoteNo), 8000);
       lastVoteNo = e.voteNo || 0;
       status('');
     }
   } catch {}
 }
-if (!DEMO) { pollEvents(); setInterval(pollEvents, 30000); }
+if (!DEMO) { pollEvents(); setInterval(pollEvents, 5000); }
 if (DEMO) { let n = 30; setInterval(() => onLikes(n += 1 + Math.random() * 3 | 0), 2000); }
 
 // ---- Homiy banneri: data/donat.json -> promo, yoki ism "@kanal" bilan promoMin dan katta donat (24 soat) ----

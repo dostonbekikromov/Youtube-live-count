@@ -14,13 +14,17 @@ const root = path.dirname(fileURLToPath(import.meta.url));
 const env = k => process.env[k] || (() => { try { return fs.readFileSync(path.join(root, '.env'), 'utf8').match(new RegExp('^\\s*' + k + '\\s*=\\s*(\\S+)', 'm'))?.[1]; } catch {} })();
 const KEY = env('YT_EVENTS_KEY') || env('YT_API_KEY'), VID = env('VIDEO_ID') || 'Q-_LlDZ6pMg';
 const POLL = Math.max(30, Number(env('POLL_SEC')) || 30) * 1000;
-const CHAT_MS = Math.max(30, Number(env('CHAT_SEC')) || 60) * 1000;
+const CHAT_MS = Math.max(30, Number(env('CHAT_SEC')) || 60) * 1000;   // chat jim bo'lganda
+const FAST_MS = Math.max(5, Number(env('FAST_SEC')) || 10) * 1000;    // ovoz kelib turganda (kechikishni kamaytiradi)
+const BUDGET = Number(env('EVENTS_BUDGET')) || 8500;                  // kvota birligi / 24 soat (limit 10 000, qolgani Pages uchun)
+let spent = 0, spentSince = Date.now(), lastVoteAt = 0, lastVid = 0;
 const REPO = 'dostonbekikromov/Youtube-live-count', BRANCH = 'live-events', FILE = 'events.json';
 if (!KEY) { console.error('YT_API_KEY topilmadi (.env)'); process.exit(1); }
 
 const gh = (args, input) => execFileSync('gh', args, { cwd: root, input, stdio: ['pipe', 'pipe', 'pipe'] }).toString();
-const api = async (p, q) => { const r = await fetch('https://www.googleapis.com/youtube/v3/' + p + '?' + new URLSearchParams({ ...q, key: KEY })); const j = await r.json(); if (!r.ok) throw new Error(p + ' ' + r.status + ' ' + (j.error?.errors?.[0]?.reason || '')); return j; };
+const api = async (p, q) => { spent += p === 'liveChat/messages' ? 5 : 1; const r = await fetch('https://www.googleapis.com/youtube/v3/' + p + '?' + new URLSearchParams({ ...q, key: KEY })); const j = await r.json(); if (!r.ok) throw new Error(p + ' ' + r.status + ' ' + (j.error?.errors?.[0]?.reason || '')); return j; };
 
+let chatIdNow = null;
 let state = { updated: null, likes: null, viewers: null, startedAt: null, chat: [], votes: [], voteNo: 0 };
 let lastChat = 0, sha = null, pageToken = null, firstChat = true, lastPub = 0, lastKey = '';
 const seen = new Set();
@@ -42,14 +46,22 @@ function publish() {
 }
 
 async function step() {
-  const v = (await api('videos', { part: 'statistics,liveStreamingDetails', id: VID })).items?.[0];
-  if (!v) throw new Error('video topilmadi (private bo\'lishi mumkin)');
-  state.likes = Number(v.statistics?.likeCount ?? 0);
-  state.viewers = Number(v.liveStreamingDetails?.concurrentViewers ?? 0);
-  state.startedAt = v.liveStreamingDetails?.actualStartTime || state.startedAt;
+  if (Date.now() - spentSince > 24 * 3600000) { spent = 0; spentSince = Date.now(); }
+  const over = spent >= BUDGET;
+  // like/tomoshabin va chat ID: kamida POLL da bir marta (1 birlik), chat ID esda saqlanadi
+  if (!lastVid || Date.now() - lastVid >= (over ? 180000 : POLL)) {
+    const v = (await api('videos', { part: 'statistics,liveStreamingDetails', id: VID })).items?.[0];
+    if (!v) throw new Error('video topilmadi (private bo\'lishi mumkin)');
+    lastVid = Date.now();
+    state.likes = Number(v.statistics?.likeCount ?? 0);
+    state.viewers = Number(v.liveStreamingDetails?.concurrentViewers ?? 0);
+    state.startedAt = v.liveStreamingDetails?.actualStartTime || state.startedAt;
+    chatIdNow = v.liveStreamingDetails?.activeLiveChatId || null;
+  }
   let fresh = 0;
-  const chatId = v.liveStreamingDetails?.activeLiveChatId;
-  if (chatId && Date.now() - lastChat >= CHAT_MS) {
+  const chatId = chatIdNow;
+  const wantMs = over ? 180000 : Date.now() - lastVoteAt < 180000 ? FAST_MS : CHAT_MS;
+  if (chatId && Date.now() - lastChat >= wantMs) {
     lastChat = Date.now();
     const j = await api('liveChat/messages', { liveChatId: chatId, part: 'snippet,authorDetails', maxResults: '200', ...(pageToken ? { pageToken } : {}) });
     pageToken = j.nextPageToken;
@@ -60,12 +72,12 @@ async function step() {
       state.chat.push({ id: m.id, name: String(a.displayName || '').slice(0, 30), sub: !!a.isChatSponsor });
       fresh++;
       const cc = globalThis.JANG.detect(m.snippet.displayMessage), at = Date.parse(m.snippet.publishedAt) || Date.now();
-      if (cc && at - (lastVote.get(a.channelId) || 0) >= 3000) { lastVote.set(a.channelId, at); state.voteNo = (state.voteNo || 0) + 1; state.votes = [...(Array.isArray(state.votes) ? state.votes : []), { n: state.voteNo, cc, name: String(a.displayName || '').slice(0, 24) }].slice(-300); }
+      if (cc && at - (lastVote.get(a.channelId) || 0) >= 3000) { lastVote.set(a.channelId, at); state.voteNo = (state.voteNo || 0) + 1; lastVoteAt = Date.now(); state.votes = [...(Array.isArray(state.votes) ? state.votes : []), { n: state.voteNo, cc, name: String(a.displayName || '').slice(0, 24) }].slice(-300); }
     }
     firstChat = false;
     state.chat = state.chat.slice(-30);
   }
-  const key = state.likes + '|' + state.startedAt + '|' + state.chat.map(c => c.id).join();
+  const key = state.likes + '|' + state.startedAt + '|' + state.voteNo + '|' + state.chat.map(c => c.id).join();
   if (key !== lastKey || Date.now() - lastPub > 120000) { publish(); lastKey = key; console.log(new Date().toISOString(), 'yozildi: like', state.likes, 'yangi chat', fresh, 'tomoshabin', state.viewers); }
 }
 
@@ -73,5 +85,5 @@ await ensureBranch();
 console.log('events kuzatuvchi boshlandi, video', VID, 'har', POLL / 1000, 's');
 while (true) {
   try { await step(); } catch (e) { console.warn(new Date().toISOString(), 'xato:', String(e.message).split('\n')[0]); }
-  await new Promise(r => setTimeout(r, POLL));
+  await new Promise(r => setTimeout(r, 3000));
 }
