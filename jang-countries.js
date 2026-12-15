@@ -2,55 +2,55 @@
 (function (g) {
   // kod | ko'rinadigan nom | qabul qilinadigan yozuvlar (vergul bilan)
   const RAW = `
-uz|O'zbekiston|uzbekistan,uzbekiston,ozbekiston,o'zbekiston,uzb,uz,ozbek,o'zbek,uzbek,узбекистан,ўзбекистон,узб
-kz|Qozog'iston|kazakhstan,kazakstan,qazaqstan,qozogiston,qozog'iston,kazakh,qozoq,kz,казахстан,қазақстан,қозоғистон
-kg|Qirg'iziston|kyrgyzstan,kirgizstan,qirgiziston,qirg'iziston,kyrgyz,kg,киргизия,кыргызстан,қирғизистон
-tj|Tojikiston|tajikistan,tojikiston,tojik,tj,таджикистан,тоҷикистон,тожикистон
-tm|Turkmaniston|turkmenistan,turkmaniston,turkmen,туркмения,туркменистан,туркманистон
-ru|Rossiya|russia,rossiya,россия,russian,рф
-tr|Turkiya|turkey,turkiye,türkiye,turkiya,turk,tr,турция,туркия
-az|Ozarbayjon|azerbaijan,azerbaycan,ozarbayjon,azeri,az,азербайджан,озарбайжон
-in|Hindiston|india,hindiston,hindustan,bharat,indian,индия,भारत,इंडिया,ҳиндистон
-pk|Pokiston|pakistan,pokiston,pakistani,pk,пакистан,پاکستان,покистон
+uz|Uzbekistan|uzbekistan,uzbekiston,ozbekiston,o'zbekiston,uzb,uz,ozbek,o'zbek,uzbek,узбекистан,ўзбекистон,узб
+kz|Kazakhstan|kazakhstan,kazakstan,qazaqstan,qozogiston,qozog'iston,kazakh,qozoq,kz,казахстан,қазақстан,қозоғистон
+kg|Kyrgyzstan|kyrgyzstan,kirgizstan,qirgiziston,qirg'iziston,kyrgyz,kg,киргизия,кыргызстан,қирғизистон
+tj|Tajikistan|tajikistan,tojikiston,tojik,tj,таджикистан,тоҷикистон,тожикистон
+tm|Turkmenistan|turkmenistan,turkmaniston,turkmen,туркмения,туркменистан,туркманистон
+ru|Russia|russia,rossiya,россия,russian,рф
+tr|Turkey|turkey,turkiye,türkiye,turkiya,turk,tr,турция,туркия
+az|Azerbaijan|azerbaijan,azerbaycan,ozarbayjon,azeri,az,азербайджан,озарбайжон
+in|India|india,hindiston,hindustan,bharat,indian,индия,भारत,इंडिया,ҳиндистон
+pk|Pakistan|pakistan,pokiston,pakistani,pk,пакистан,پاکستان,покистон
 bd|Bangladesh|bangladesh,bangla,bd,бангладеш,বাংলাদেশ
 np|Nepal|nepal,nepali,непал,नेपाल
-lk|Shri-Lanka|srilanka,sri lanka
-af|Afg'oniston|afghanistan,afgoniston,afg'oniston,afghan,афганистан,افغانستان,афғонистон
-ir|Eron|iran,eron,irani,иран,ایران,эрон
-iq|Iroq|iraq,iroq,ирак,العراق
-sa|Saudiya|saudi,saudiarabia,saudi arabia,saudiya,ksa,السعودية,саудовская
-ae|BAA|uae,dubai,baa,emirates,оаэ,الإمارات
-eg|Misr|egypt,misr,masr,египет,مصر,миср
-ma|Marokash|morocco,maroc,marokash,марокко,المغرب
-dz|Jazoir|algeria,algerie,jazoir,алжир,الجزائر
-ng|Nigeriya|nigeria,nigeriya,naija,нигерия
-za|JAR|south africa,southafrica,юар
-ke|Keniya|kenya,keniya,кения
-us|AQSH|usa,us,america,united states,amerika,aqsh,сша,америка,америка қўшма штатлари
-ca|Kanada|canada,kanada,канада
-mx|Meksika|mexico,méxico,meksika,мексика
-br|Braziliya|brazil,brasil,braziliya,br,бразилия
+lk|Sri Lanka|srilanka,sri lanka,shri-lanka,shri lanka
+af|Afghanistan|afghanistan,afgoniston,afg'oniston,afghan,афганистан,افغانستان,афғонистон
+ir|Iran|iran,eron,irani,иран,ایران,эрон
+iq|Iraq|iraq,iroq,ирак,العراق
+sa|Saudi Arabia|saudi,saudiarabia,saudi arabia,saudiya,ksa,السعودية,саудовская
+ae|UAE|uae,dubai,baa,emirates,оаэ,الإمارات
+eg|Egypt|egypt,misr,masr,египет,مصر,миср
+ma|Morocco|morocco,maroc,marokash,марокко,المغرب
+dz|Algeria|algeria,algerie,jazoir,алжир,الجزائر
+ng|Nigeria|nigeria,nigeriya,naija,нигерия
+za|South Africa|south africa,southafrica,юар,jar
+ke|Kenya|kenya,keniya,кения
+us|USA|usa,us,america,united states,amerika,aqsh,сша,америка,америка қўшма штатлари
+ca|Canada|canada,kanada,канада
+mx|Mexico|mexico,méxico,meksika,мексика
+br|Brazil|brazil,brasil,braziliya,br,бразилия
 ar|Argentina|argentina,аргентина
-co|Kolumbiya|colombia,kolumbiya,колумбия
+co|Colombia|colombia,kolumbiya,колумбия
 pe|Peru|peru,перу
-gb|Britaniya|uk,england,britain,united kingdom,angliya,британия,англия
-de|Germaniya|germany,deutschland,germaniya,германия
-fr|Fransiya|france,fransiya,франция
-es|Ispaniya|spain,españa,espana,ispaniya,испания
-it|Italiya|italy,italia,italiya,италия
-pt|Portugaliya|portugal,portugaliya,португалия
-pl|Polsha|poland,polska,polsha,польша
-ua|Ukraina|ukraine,ukraina,украина,україна
+gb|UK|uk,england,britain,united kingdom,angliya,британия,англия,britaniya
+de|Germany|germany,deutschland,germaniya,германия
+fr|France|france,fransiya,франция
+es|Spain|spain,españa,espana,ispaniya,испания
+it|Italy|italy,italia,italiya,италия
+pt|Portugal|portugal,portugaliya,португалия
+pl|Poland|poland,polska,polsha,польша
+ua|Ukraine|ukraine,ukraina,украина,україна
 by|Belarus|belarus,беларусь,белоруссия
-cn|Xitoy|china,xitoy,китай,中国,хитой
-jp|Yaponiya|japan,yaponiya,япония,日本
-kr|Koreya|korea,koreya,south korea,корея,한국,жанубий корея
-id|Indoneziya|indonesia,indoneziya,индонезия
-ph|Filippin|philippines,pilipinas,filippin,филиппины
-vn|Vyetnam|vietnam,viet nam,vyetnam,вьетнам
-th|Tailand|thailand,tailand,таиланд,ไทย
-my|Malayziya|malaysia,malayziya,малайзия
-au|Avstraliya|australia,avstraliya,австралия`;
+cn|China|china,xitoy,китай,中国,хитой
+jp|Japan|japan,yaponiya,япония,日本
+kr|South Korea|korea,koreya,south korea,корея,한국,жанубий корея
+id|Indonesia|indonesia,indoneziya,индонезия
+ph|Philippines|philippines,pilipinas,filippin,филиппины
+vn|Vietnam|vietnam,viet nam,vyetnam,вьетнам
+th|Thailand|thailand,tailand,таиланд,ไทย
+my|Malaysia|malaysia,malayziya,малайзия
+au|Australia|australia,avstraliya,австралия`;
 
   const list = RAW.trim().split('\n').map(l => { const [code, name, al] = l.split('|'); return { code, name, aliases: al.split(',') }; });
   const byCode = Object.fromEntries(list.map(c => [c.code, c]));

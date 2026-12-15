@@ -126,19 +126,19 @@ aside .card{padding:9px 16px}
   <header>
     <div>
       <h1>COUNTRY BATTLE</h1>
-      <div class="sub"><span class="live">LIVE</span>Davlatlar jangi · Битва стран</div>
+      <div class="sub"><span class="live">LIVE</span>Which country wins? Vote in chat</div>
     </div>
     <div id="duel"></div>
   </header>
   <div id="board"></div>
   <aside>
-    <div class="card how"><h3>💬 CHATGA YOZING · TYPE IN CHAT</h3><div class="say"><span id="typed"></span><i></i><b>➤</b></div><div id="got">&nbsp;</div><div class="tiny">kod, nom yoki bayroq · 1 vote / 3 sec</div></div>
-    <div class="card"><h3>👍 LIKE GOAL → ×2 FOR 2 MIN</h3><div id="likes">—</div><div class="likebar"><i id="likefill"></i></div><div class="tiny">Jami · Total votes: <b id="total">0</b></div></div>
-    <div class="card" id="infocard"><h3 id="infotitle">⭐ TOP FAN · ENG FAOL</h3><div id="winner">—</div><div id="boosters" hidden></div></div>
+    <div class="card how"><h3>💬 TYPE IN CHAT</h3><div class="say"><span id="typed"></span><i></i><b>➤</b></div><div id="got">&nbsp;</div><div class="tiny">code, name or flag · 1 vote / 3 sec</div></div>
+    <div class="card"><h3>👍 LIKE GOAL → ×2 FOR 2 MIN</h3><div id="likes">—</div><div class="likebar"><i id="likefill"></i></div><div class="tiny">Total votes: <b id="total">0</b></div></div>
+    <div class="card" id="infocard"><h3 id="infotitle">⭐ TOP FAN</h3><div id="winner">—</div><div id="boosters" hidden></div></div>
     <div class="card" id="qrbox" style="display:none"><h3>⚡ BOOST YOUR COUNTRY</h3>
-      <div class="tiers"><span><b>1 000</b>+10</span><span><b>5 000</b>+50</span><span><b>10 000</b>+100</span></div>
+      <div class="tiers"><span><b>1,000</b>+10</span><span><b>5,000</b>+50</span><span><b>10,000</b>+100</span></div>
       <div id="qr"></div><div class="url" id="donurl"></div>
-      <div class="hint">Donat xabariga davlat yozing<br>Write your country</div></div>
+      <div class="hint">Write your country in the<br>donation message</div></div>
   </aside>
   <div id="ticker"><span></span></div>
   <div id="sponsor"></div>
@@ -290,7 +290,7 @@ function duel() {
   let html;
   if (likeBoost()) {
     const left = Math.ceil((st.boostUntil - Date.now()) / 1000);
-    html = `<small>🔥 LIKE BONUS</small><div class="vs"><b>×2</b> ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}</div><p>Har ovoz 2 ball · every vote ×2</p>`;
+    html = `<small>🔥 LIKE BONUS</small><div class="vs"><b>×2</b> ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}</div><p>Every vote counts ×2</p>`;
   } else {
     const list = Object.entries(st.score).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, ROWS);
     if (list.length === 1) list.push([SEED.find(cc => cc !== list[0][0]), 0]);
@@ -298,8 +298,8 @@ function duel() {
     const near = list.slice(1).map(([cc, n], i) => ({ cc, ahead: list[i][0], need: list[i][1] - n + 1 })).sort((a, b) => a.need - b.need).slice(0, 3);
     const d = near[duelK % (near.length || 1)];
     html = d
-      ? `<small>⚔️ CLOSEST BATTLE · YAQIN JANG</small><div class="vs">${flagCanvas(d.cc, 66, 46)}<b>+${d.need}</b>➜${flagCanvas(d.ahead, 66, 46)}</div><p>${esc(nameOf(d.cc).slice(0, 14))} passes ${esc(nameOf(d.ahead).slice(0, 14))}</p>`
-      : `<small>⚔️ THE BATTLE IS OPEN</small><div class="vs">BE FIRST!</div><p>Chatga davlatingizni yozing</p>`;
+      ? `<small>⚔️ CLOSEST BATTLE</small><div class="vs">${flagCanvas(d.cc, 66, 46)}<b>+${d.need}</b>➜${flagCanvas(d.ahead, 66, 46)}</div><p>${esc(nameOf(d.cc).slice(0, 14))} passes ${esc(nameOf(d.ahead).slice(0, 14))}</p>`
+      : `<small>⚔️ THE BATTLE IS OPEN</small><div class="vs">BE FIRST!</div><p>Type your country in chat</p>`;
   }
   el.classList.toggle('hot', likeBoost());
   if (el.dataset.k !== html) { el.dataset.k = html; el.innerHTML = html; }
@@ -333,7 +333,7 @@ function onLikes(n) {
 }
 function tally(cc, n, who) {
   st.score[cc] = (st.score[cc] || 0) + n;
-  if (!who || who === 'Anonim') return;
+  if (!who || who === 'Anonymous') return;
   const k = '~' + who;          // '~' — "__proto__" kabi ismlar zarar qilmasin
   st.fans[k] = { n: (st.fans[k]?.n || 0) + n, cc };
   // uzoq efirda xotira cheksiz o'smasin: eng faol 1000 kishi qoladi
@@ -376,7 +376,7 @@ function boost(cc, donor, amount) {
 }
 
 // ---- Qo'llanma: chatga nima yozilishi ko'z oldida "teriladi" ----
-const SAMPLES = ['uz', 'kz', 'russia', 'tr', "o'zbekiston"];
+const SAMPLES = ['uz', 'kz', 'russia', 'tr', 'uzbekistan'];
 let sample = 0, ch = 0;
 (function type() {
   const text = SAMPLES[sample % SAMPLES.length];
@@ -388,7 +388,7 @@ let sample = 0, ch = 0;
 })();
 
 // ---- Pastki yozuv ----
-const LINES = ['💬 Chatga yozing: uz · kz · ru · tr — yoki davlat nomi / bayroq', '💬 Type in chat: uz · kz · ru · tr — or a country name / flag', '👍 Reach the like goal → ×2 points', '⚡ 5 000 UZS = +50 points for your country!', '🏅 Top booster gets their name on screen — donate & write your country', '📣 Call your friends — save your country!', '🌍 Напишите свою страну в чат!'];
+const LINES = ['💬 Type in chat: uz · kz · ru · tr — or a country name / flag', '👍 Reach the like goal → ×2 points', '⚡ 5,000 UZS = +50 points for your country!', '🏅 Top booster gets their name on screen — donate & write your country', '📣 Call your friends — save your country!', '🌍 Write your country in the chat!'];
 let line = 0, holdUntil = 0;
 const setTicker = t => { $('#ticker').className = ''; $('#ticker').innerHTML = `<span>${esc(t)}</span>`; };
 function showVote(cc, name, pts) {
@@ -400,7 +400,7 @@ function showWait(name) {
   if (Date.now() < holdUntil) return;
   holdUntil = Date.now() + 3500;
   $('#ticker').className = 'wait';
-  $('#ticker').innerHTML = `<span>⏳ ${esc(name)} — 1 vote every 3 seconds · 3 soniyada 1 ovoz</span>`;
+  $('#ticker').innerHTML = `<span>⏳ ${esc(name)} — 1 vote every 3 seconds</span>`;
 }
 function say(t) { holdUntil = Date.now() + 5000; setTicker(t); }
 setTicker(LINES[0]);
@@ -502,7 +502,7 @@ function spread(list, ms) {
 }
 
 // ---- Manbalar ----
-const status = t => { $('#status').textContent = t === 'chat ulandi' ? '' : t; };
+const status = t => { $('#status').textContent = t === 'chat connected' ? '' : t; };
 if (DEMO) {
   const pool = 'uz uz uz uz kz kz kz tr tr in in in in ru ru pk bd us br id kg tj sa eg de fr gb it es jp kr cn ua az af ir ng mx ar se pl ph vn'.split(' ');
   const names = ['Aziz', 'Madina', 'Arman', 'Priya', 'Mehmet', 'John', 'Lola', 'Ali'];
@@ -519,7 +519,7 @@ if (DEMO) {
       after = j.seq; boot = j.boot;
       status(j.status);
       onLikes(j.likes ?? NaN);
-    } catch { status('server javob bermayapti (node jang.mjs)'); }
+    } catch { status('server not responding (node jang.mjs)'); }
     setTimeout(poll, 3000);
   };
   poll();
@@ -564,8 +564,8 @@ function showPromo() {
   const p = DEMO && !list.length && promoK % 2 ? { name: '@DemoShop', by: '' } : list[promoK % (list.length || 1)];
   promoK++;
   const html = p
-    ? `<small>📺 SPONSOR · HOMIY</small><b>${esc(p.name)}</b>${p.by ? `<span>${esc(p.by)}</span>` : ''}`
-    : `<small>📺 YOUR CHANNEL HERE · 24H</small><b>${promoMin.toLocaleString('ru-RU')} so‘m</b><span>Donat ismiga @kanal yozing</span>`;
+    ? `<small>📺 SPONSOR</small><b>${esc(p.name)}</b>${p.by ? `<span>${esc(p.by)}</span>` : ''}`
+    : `<small>📺 YOUR CHANNEL HERE · 24H</small><b>${promoMin.toLocaleString('en-US')} UZS</b><span>Write @channel in the donor name</span>`;
   if ($('#sponsor').dataset.k !== html) { $('#sponsor').dataset.k = html; $('#sponsor').innerHTML = html; }
 }
 loadPromo().then(showPromo); setInterval(loadPromo, 30000); setInterval(showPromo, 8000);
@@ -588,12 +588,12 @@ const DON_KEY = 'jangDon';
 let seenDon = null;
 try { const a = JSON.parse(localStorage.getItem(DON_KEY)); if (Array.isArray(a)) seenDon = new Set(a); } catch {}
 function newDonation(d) {
-  const donor = d.anonymous ? 'Anonim' : String(d.name || 'Anonim').slice(0, 24);
+  const donor = d.anonymous ? 'Anonymous' : String(d.name || 'Anonymous').slice(0, 24);
   const amount = Number(d.amount) || 0, uzs = (d.currency || 'UZS') === 'UZS';
   const cc = J.detect(d.message);
   const done = !!cc && uzs && boost(cc, donor, amount);
-  toast(`💚 ${esc(donor)} · ${amount.toLocaleString('ru-RU')} ${esc(d.currency || 'UZS')} · THANK YOU!` +
-    (done ? '' : '<br><span style="font-size:24px">Xabarga davlat yozsangiz, u ko‘tariladi ⚡</span>'), 8000);
+  toast(`💚 ${esc(donor)} · ${amount.toLocaleString('en-US')} ${esc(d.currency || 'UZS')} · THANK YOU!` +
+    (done ? '' : '<br><span style="font-size:24px">Write a country in your message to boost it ⚡</span>'), 8000);
   fireworks();
 }
 let boosters = DEMO ? [['Aziz', 25000], ['Arman', 10000], ['Mehmet', 5000]] : [], showBoosters = false;
@@ -604,9 +604,9 @@ function countBoosters(items) {
 }
 setInterval(() => {
   showBoosters = !showBoosters && boosters.length > 0;
-  $('#infotitle').textContent = showBoosters ? '🏅 TOP BOOSTERS · 24H' : '⭐ TOP FAN · ENG FAOL';
+  $('#infotitle').textContent = showBoosters ? '🏅 TOP BOOSTERS · 24H' : '⭐ TOP FAN';
   $('#winner').hidden = showBoosters; $('#boosters').hidden = !showBoosters;
-  if (showBoosters) $('#boosters').innerHTML = boosters.map(([n, a], i) => `<div><span>${'🥇🥈🥉'.match(/./gu)[i]} ${esc(String(n).slice(0, 14))}</span><em>${a.toLocaleString('ru-RU')}</em></div>`).join('');
+  if (showBoosters) $('#boosters').innerHTML = boosters.map(([n, a], i) => `<div><span>${'🥇🥈🥉'.match(/./gu)[i]} ${esc(String(n).slice(0, 14))}</span><em>${a.toLocaleString('en-US')}</em></div>`).join('');
 }, 8000);
 async function pollDonations() {
   if (DEMO) return;
