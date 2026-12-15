@@ -502,6 +502,7 @@ function spread(list, ms) {
 }
 
 // ---- Manbalar ----
+let hasChat = false;   // jang.mjs (/chat) bor bo'lsa true; yo'q bo'lsa ovozlar GitHub events tarmog'idan olinadi
 const status = t => { $('#status').textContent = t === 'chat connected' ? '' : t; };
 if (DEMO) {
   const pool = 'uz uz uz uz kz kz kz tr tr in in in in ru ru pk bd us br id kg tj sa eg de fr gb it es jp kr cn ua az af ir ng mx ar se pl ph vn'.split(' ');
@@ -515,11 +516,12 @@ if (DEMO) {
   const poll = async () => {
     try {
       const j = await (await fetch('chat?after=' + (after ?? ''), { cache: 'no-store' })).json();
+      hasChat = true;
       if (boot === j.boot && after != null) spread(j.items.map(v => ({ cc: v.cc, name: v.name, cool: v.cool })), 3000);
       after = j.seq; boot = j.boot;
       status(j.status);
       onLikes(j.likes ?? NaN);
-    } catch { status('server not responding (node jang.mjs)'); }
+    } catch { hasChat = false; status(''); }
     setTimeout(poll, 3000);
   };
   poll();
@@ -532,7 +534,7 @@ async function pollEvents() {
     const r = await fetch('https://raw.githubusercontent.com/dostonbekikromov/Youtube-live-count/live-events/events.json?t=' + Date.now(), { cache: 'no-store' });
     if (!r.ok) return;
     const e = await r.json();
-    if (!LOCAL) {
+    if (!hasChat) {
       onLikes(e.likes);
       const votes = e.votes || [];
       if (lastVoteNo != null) spread(votes.filter(v => v.n > lastVoteNo), 28000);
@@ -541,7 +543,7 @@ async function pollEvents() {
     }
   } catch {}
 }
-if (!DEMO && !LOCAL) { pollEvents(); setInterval(pollEvents, 30000); }
+if (!DEMO) { pollEvents(); setInterval(pollEvents, 30000); }
 if (DEMO) { let n = 30; setInterval(() => onLikes(n += 1 + Math.random() * 3 | 0), 2000); }
 
 // ---- Homiy banneri: data/donat.json -> promo, yoki ism "@kanal" bilan promoMin dan katta donat (24 soat) ----
