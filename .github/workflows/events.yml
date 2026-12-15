@@ -1,0 +1,35 @@
+name: Chat votes watcher (Country Battle)
+
+# Reads the live chat of the stream and writes events.json to the live-events branch.
+# The page polls that file, so country codes typed in chat change the numbers on air.
+# Runs as one long job (~5h40m); the next one starts right after it (queued by `concurrency`).
+# Do NOT also run events.mjs on a home computer: two writers conflict.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '*/30 * * * *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: events-watcher
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Watch chat and likes
+        env:
+          YT_API_KEY: ${{ secrets.YT_API_KEY }}
+          GH_TOKEN: ${{ github.token }}
+          POLL_SEC: '60'
+          CHAT_SEC: '60'
+        run: timeout 340m node events.mjs || true
