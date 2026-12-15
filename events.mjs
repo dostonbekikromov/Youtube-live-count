@@ -9,6 +9,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import './jang-countries.js';
+import { scrapeChat } from './chat-scrape.mjs';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const env = k => process.env[k] || (() => { try { return fs.readFileSync(path.join(root, '.env'), 'utf8').match(new RegExp('^\\s*' + k + '\\s*=\\s*(\\S+)', 'm'))?.[1]; } catch {} })();
@@ -25,6 +26,20 @@ const gh = (args, input) => execFileSync('gh', args, { cwd: root, input, stdio: 
 const api = async (p, q) => { spent += p === 'liveChat/messages' ? 5 : 1; const r = await fetch('https://www.googleapis.com/youtube/v3/' + p + '?' + new URLSearchParams({ ...q, key: KEY })); const j = await r.json(); if (!r.ok) throw new Error(p + ' ' + r.status + ' ' + (j.error?.errors?.[0]?.reason || '')); return j; };
 
 let chatIdNow = null;
+// CHAT_SOURCE=scrape: chatni kalitsiz (kvotasiz, tez) o'qiydi; ishlamasa rasmiy API'ga o'zi qaytadi.
+const SCRAPE = env('CHAT_SOURCE') === 'scrape';
+let scrapeAlive = false;
+function onScraped(m) {
+  if (m.owner) return;
+  state.chat.push({ id: m.id, name: String(m.name || '').slice(0, 30), sub: false });
+  state.chat = state.chat.slice(-30);
+  const cc = globalThis.JANG.detect(m.text), at = m.at || Date.now();
+  if (cc && at - (lastVote.get(m.channelId) || 0) >= 3000) {
+    lastVote.set(m.channelId, at); lastVoteAt = Date.now(); state.voteNo = (state.voteNo || 0) + 1;
+    state.votes = [...(Array.isArray(state.votes) ? state.votes : []), { n: state.voteNo, cc, name: String(m.name || '').slice(0, 24) }].slice(-300);
+    console.log(new Date().toISOString(), 'scrape ovoz:', cc, m.name);
+  }
+}
 let state = { updated: null, likes: null, viewers: null, startedAt: null, chat: [], votes: [], voteNo: 0 };
 let lastChat = 0, sha = null, pageToken = null, firstChat = true, lastPub = 0, lastKey = '';
 const seen = new Set();
@@ -61,7 +76,7 @@ async function step() {
   let fresh = 0;
   const chatId = chatIdNow;
   const wantMs = over ? 180000 : Date.now() - lastVoteAt < 180000 ? FAST_MS : CHAT_MS;
-  if (chatId && Date.now() - lastChat >= wantMs) {
+  if (chatId && !scrapeAlive && Date.now() - lastChat >= wantMs) {
     lastChat = Date.now();
     const j = await api('liveChat/messages', { liveChatId: chatId, part: 'snippet,authorDetails', maxResults: '200', ...(pageToken ? { pageToken } : {}) });
     pageToken = j.nextPageToken;
@@ -82,6 +97,7 @@ async function step() {
 }
 
 await ensureBranch();
+if (SCRAPE) scrapeChat(VID, onScraped, t => { console.log(new Date().toISOString(), 'scrape:', t); scrapeAlive = t === 'connected' ? true : /^error/.test(t) ? false : scrapeAlive; });
 console.log('events kuzatuvchi boshlandi, video', VID, 'har', POLL / 1000, 's');
 while (true) {
   try { await step(); } catch (e) { console.warn(new Date().toISOString(), 'xato:', String(e.message).split('\n')[0]); }
