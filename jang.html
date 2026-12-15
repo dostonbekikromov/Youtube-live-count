@@ -544,6 +544,26 @@ async function pollEvents() {
   } catch {}
 }
 if (!DEMO) { pollEvents(); setInterval(pollEvents, 5000); }
+// Sahifa xotirasi bo'sh bo'lsa (OBS keshi tozalangan, yangi brauzer) ballar serverdan tiklanadi:
+// events.json dagi jami ovozlar + donatlar tarixi (x2 vaqtidagi ballar tiklanmaydi)
+async function restoreScores() {
+  if (DEMO || Object.keys(st.score).length) return;
+  try {
+    const e = await (await fetch('https://raw.githubusercontent.com/dostonbekikromov/Youtube-live-count/live-events/events.json?t=' + Date.now(), { cache: 'no-store' })).json();
+    if (Object.keys(st.score).length) return;
+    for (const [cc, n] of Object.entries(e.score || {})) if (J.get(cc)) st.score[cc] = n;
+    st.fans = { ...(e.fans || {}), ...st.fans };
+    const items = (await (await fetch('data/donations.json?t=' + Date.now(), { cache: 'no-store' })).json()).items || [];
+    for (const d of items) {
+      const cc = J.detect(d.message), amount = Number(d.amount) || 0;
+      if (!cc || (d.currency || 'UZS') !== 'UZS' || !J.get(cc)) continue;
+      const pts = Math.floor(amount / PER_UZS) * POINTS;
+      if (pts) tally(cc, pts, d.anonymous ? '' : String(d.name || '').slice(0, 24));
+    }
+    if (Object.keys(st.score).length) { save(); render(); }
+  } catch {}
+}
+restoreScores();
 if (DEMO) { let n = 30; setInterval(() => onLikes(n += 1 + Math.random() * 3 | 0), 2000); }
 
 // ---- Homiy banneri: data/donat.json -> promo, yoki ism "@kanal" bilan promoMin dan katta donat (24 soat) ----
