@@ -7,6 +7,10 @@ name: Chat votes watcher (Country Battle)
 
 on:
   workflow_dispatch:
+    inputs:
+      minutes:
+        description: 'How long to run (test runs: 3)'
+        default: '340'
   schedule:
     - cron: '*/30 * * * *'
 
@@ -32,4 +36,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           POLL_SEC: '60'
           CHAT_SEC: '60'
-        run: timeout 340m node events.mjs || true
+        run: timeout ${{ inputs.minutes || 340 }}m node events.mjs || true
