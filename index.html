@@ -339,8 +339,8 @@ function tally(cc, n, who) {
   // uzoq efirda xotira cheksiz o'smasin: eng faol 1000 kishi qoladi
   if (Object.keys(st.fans).length > 2000) st.fans = Object.fromEntries(Object.entries(st.fans).sort((a, b) => b[1].n - a[1].n).slice(0, 1000));
 }
-function addPoints(cc, n, label, who) {
-  tally(cc, n, who);
+function addPoints(cc, n, label, who, noTally) {
+  if (!noTally) tally(cc, n, who);
   save(); render();
   const r = rows.get(cc);
   if (!r) return null;
@@ -351,9 +351,9 @@ function addPoints(cc, n, label, who) {
   return r;
 }
 const rowPoint = r => [board.offsetLeft + r.tx + 150, board.offsetTop + r.ty + 36];
-function vote(cc, name, n = 1) {
+function vote(cc, name, n = 1, fixed) {
   if (!J.get(cc)) return;
-  const pts = n * mult();
+  const pts = fixed ?? n * mult();
   const r = addPoints(cc, pts, name, name);
   if (name) showVote(cc, name, pts);
   if (r) shot(cc, ...rowPoint(r));
@@ -363,7 +363,7 @@ function boost(cc, donor, amount) {
   if (!J.get(cc)) return false;
   const pts = Math.floor(amount / PER_UZS) * POINTS * mult();
   if (!pts) return false;
-  const r = addPoints(cc, pts, '⚡' + donor, donor);
+  const r = addPoints(cc, pts, '⚡' + donor, donor, feedMode());   // oqim rejimida ballni oqim beradi
   say(`⚡ ${donor} boosted ${nameOf(cc).toUpperCase()} +${pts}!`);
   if (!r) return true;
   r.el.querySelector('.boost')?.remove();
@@ -502,7 +502,19 @@ function spread(list, ms) {
 }
 
 // ---- Manbalar ----
-let hasChat = false;   // jang.mjs (/chat) bor bo'lsa true; yo'q bo'lsa ovozlar GitHub events tarmog'idan olinadi
+let hasChat = false;
+const feedMode = () => !hasChat && !DEMO;   // ballar GitHub oqimidan (events.json) olinadi: sahifa xotirasi muhim emas
+let feedScore = null, pend = {}, donPts = {};
+// Ko'rsatiladigan ball = oqimdagi jami - hali animatsiya qilinmagan ovozlar + donat ballari
+function applyFeed() {
+  if (!feedScore) return;
+  const s = {};
+  for (const cc of new Set([...Object.keys(feedScore), ...Object.keys(donPts)])) {
+    const n = (feedScore[cc] || 0) - (pend[cc] || 0) + (donPts[cc] || 0);
+    if (n > 0 && J.get(cc)) s[cc] = n;
+  }
+  st.score = s; save(); render();
+}   // jang.mjs (/chat) bor bo'lsa true; yo'q bo'lsa ovozlar GitHub events tarmog'idan olinadi
 const status = t => { $('#status').textContent = t === 'chat connected' ? '' : t; };
 if (DEMO) {
   const pool = 'uz uz uz uz kz kz kz tr tr in in in in ru ru pk bd us br id kg tj sa eg de fr gb it es jp kr cn ua az af ir ng mx ar se pl ph vn'.split(' ');
@@ -537,13 +549,41 @@ async function pollEvents() {
     if (!hasChat) {
       onLikes(e.likes);
       const votes = e.votes || [];
-      if (lastVoteNo != null) spread(votes.filter(v => v.n > lastVoteNo), 8000);
+      if (e.score) {
+        const now = (lastVoteNo != null ? votes.filter(v => v.n > lastVoteNo) : []).slice(-60);
+        for (const v of now) pend[v.cc] = (pend[v.cc] || 0) + (v.w || 1);
+        feedScore = e.score;
+        if (e.fans) st.fans = e.fans;
+        st.boostUntil = Math.max(st.boostUntil || 0, e.boostUntil || 0);
+        applyFeed();
+        now.forEach((v, i) => setTimeout(() => { const w = v.w || 1; pend[v.cc] = Math.max(0, (pend[v.cc] || 0) - w); vote(v.cc, v.name, 1, w); }, i * 8000 / now.length));
+      } else if (lastVoteNo != null) spread(votes.filter(v => v.n > lastVoteNo), 8000);
       lastVoteNo = e.voteNo || 0;
       status('');
     }
   } catch {}
 }
 if (!DEMO) { pollEvents(); setInterval(pollEvents, 5000); }
+// Sahifa xotirasi bo'sh bo'lsa (OBS keshi tozalangan, yangi brauzer) ballar serverdan tiklanadi:
+// events.json dagi jami ovozlar + donatlar tarixi (x2 vaqtidagi ballar tiklanmaydi)
+async function restoreScores() {
+  if (DEMO || Object.keys(st.score).length) return;
+  try {
+    const e = await (await fetch('https://raw.githubusercontent.com/dostonbekikromov/Youtube-live-count/live-events/events.json?t=' + Date.now(), { cache: 'no-store' })).json();
+    if (Object.keys(st.score).length) return;
+    for (const [cc, n] of Object.entries(e.score || {})) if (J.get(cc)) st.score[cc] = n;
+    st.fans = { ...(e.fans || {}), ...st.fans };
+    const items = (await (await fetch('data/donations.json?t=' + Date.now(), { cache: 'no-store' })).json()).items || [];
+    for (const d of items) {
+      const cc = J.detect(d.message), amount = Number(d.amount) || 0;
+      if (!cc || (d.currency || 'UZS') !== 'UZS' || !J.get(cc)) continue;
+      const pts = Math.floor(amount / PER_UZS) * POINTS;
+      if (pts) tally(cc, pts, d.anonymous ? '' : String(d.name || '').slice(0, 24));
+    }
+    if (Object.keys(st.score).length) { save(); render(); }
+  } catch {}
+}
+restoreScores();
 if (DEMO) { let n = 30; setInterval(() => onLikes(n += 1 + Math.random() * 3 | 0), 2000); }
 
 // ---- Homiy banneri: data/donat.json -> promo, yoki ism "@kanal" bilan promoMin dan katta donat (24 soat) ----
@@ -615,6 +655,14 @@ async function pollDonations() {
   try {
     const items = (await (await fetch('data/donations.json?t=' + Date.now(), { cache: 'no-store' })).json()).items || [];
     countBoosters(items);
+    donPts = {};
+    for (const d of items) {
+      const cc = J.detect(d.message);
+      if (!cc || (d.currency || 'UZS') !== 'UZS' || !J.get(cc)) continue;
+      const pts = Math.floor((Number(d.amount) || 0) / PER_UZS) * POINTS;
+      if (pts) donPts[cc] = (donPts[cc] || 0) + pts;
+    }
+    applyFeed();
     if (seenDon) for (const d of [...items].reverse()) {
       // Uzoq tanaffusdan keyin eski donatlar qayta chiqmasin (vaqt UTC, 30 daqiqa)
       if (!seenDon.has(d.id) && Date.now() - Date.parse(d.time + 'Z') < 30 * 60000) newDonation(d);

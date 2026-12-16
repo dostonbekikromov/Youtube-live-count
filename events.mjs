@@ -44,9 +44,10 @@ let state = { updated: null, likes: null, viewers: null, startedAt: null, chat: 
 function recordVote(cc, who) {
   const name = String(who || '').slice(0, 24);
   state.voteNo = (state.voteNo || 0) + 1;
-  state.votes = [...(Array.isArray(state.votes) ? state.votes : []), { n: state.voteNo, cc, name }].slice(-300);
-  state.score = state.score || {}; state.score[cc] = (state.score[cc] || 0) + 1;
-  if (name) { state.fans = state.fans || {}; const f = state.fans['~' + name]; state.fans['~' + name] = { n: (f?.n || 0) + 1, cc }; }
+  const w = Date.now() < (state.boostUntil || 0) ? 2 : 1;   // like bonusi paytida har ovoz 2 ball
+  state.votes = [...(Array.isArray(state.votes) ? state.votes : []), { n: state.voteNo, cc, name, w }].slice(-300);
+  state.score = state.score || {}; state.score[cc] = (state.score[cc] || 0) + w;
+  if (name) { state.fans = state.fans || {}; const f = state.fans['~' + name]; state.fans['~' + name] = { n: (f?.n || 0) + w, cc }; }
   if (Object.keys(state.fans || {}).length > 600) state.fans = Object.fromEntries(Object.entries(state.fans).sort((x, y) => y[1].n - x[1].n).slice(0, 300));
 }
 let lastChat = 0, sha = null, pageToken = null, firstChat = true, lastPub = 0, lastKey = '';
@@ -79,6 +80,10 @@ async function step() {
     state.likes = Number(v.statistics?.likeCount ?? 0);
     state.viewers = Number(v.liveStreamingDetails?.concurrentViewers ?? 0);
     state.startedAt = v.liveStreamingDetails?.actualStartTime || state.startedAt;
+    // har 50 like'da 2 daqiqa ×2 (sahifadagi LIKE GOAL bilan bir xil)
+    const lvl = Math.floor(state.likes / 50);
+    if (state.likeLevel != null && lvl > state.likeLevel) state.boostUntil = Date.now() + 120000;
+    state.likeLevel = Math.max(state.likeLevel ?? lvl, lvl);
     chatIdNow = v.liveStreamingDetails?.activeLiveChatId || null;
   }
   let fresh = 0;
