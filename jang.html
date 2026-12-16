@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Country Battle — LIVE</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
+*{box-sizing:border-box;margin:0;padding:0;cursor:none!important}
 html,body{height:100%;overflow:hidden;background:#05071a;color:#fff;font-family:"Segoe UI","Inter",Arial,sans-serif}
 #stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;
   background:radial-gradient(1100px 700px at 10% 0,#1b2a7a88,transparent 65%),radial-gradient(1000px 700px at 100% 100%,#6a1b7a77,transparent 65%),#05071a}
@@ -184,7 +184,7 @@ function img(cc) {
 // Bayroq ustunga (chapda) mahkamlangan: to'lqin erkin uchiga qarab kuchayadi, burmalarda soya va yaltirash bor
 function drawFlag(c, cc, ox, oy, w, h, t, amp) {
   const im = img(cc), ok = im.complete && im.naturalWidth;
-  const step = Math.max(2, w / 48);
+  const step = Math.max(3, w / (w > 200 ? 40 : 18));
   for (let i = 0; i < w; i += step) {
     const u = i / w, ph = u * 7.5 - t * 6, dy = Math.sin(ph) * amp * (.15 + u * .85), shade = Math.cos(ph) * (.15 + u * .85);
     const sw = Math.min(step + .7, w - i);
@@ -418,7 +418,7 @@ setInterval(() => {
 const bg = $('#bg'), fx = $('#fx');
 bg.width = fx.width = W; bg.height = fx.height = H;
 const bx = bg.getContext('2d'), x = fx.getContext('2d');
-const stars = Array.from({ length: 110 }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 2.4 + .6, v: Math.random() * .5 + .12, p: Math.random() * 6 }));
+const stars = Array.from({ length: 50 }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 2.4 + .6, v: Math.random() * .5 + .12, p: Math.random() * 6 }));
 let parts = [], shots = [], rockets = [];
 const COL = ['#ffd60a', '#3ddc84', '#5b8cff', '#ff5d6c', '#c77dff', '#fff'];
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -446,11 +446,15 @@ function fireworks() { for (let i = 0; i < 5; i++) setTimeout(() => rocket(), i 
 function shot(cc, tx, ty) { img(cc); if (shots.length < 24) shots.push({ cc, t: 0, sx: rnd(W * .1, W * .9), sy: H + 60, tx, ty, h: rnd(120, 320) }); }
 
 let prevT = performance.now();
+let lastF = 0, lastFlag = 0;
 function frame(now) {
+  requestAnimationFrame(frame);
+  if (now - lastF < 30) return;   // ~30 kadr/s: serverda qotmaslik uchun
+  lastF = now;
   const dt = Math.min(3, (now - prevT) / 16.67); prevT = now;
   const sec = now / 1000;
   springRows(dt);
-  paintFlags(sec);
+  if (now - lastFlag > 90) { lastFlag = now; paintFlags(sec); }   // bayroqlar ~11 kadr/s
   bx.clearRect(0, 0, W, H);
   for (const s of stars) {
     s.y -= s.v * dt; if (s.y < -5) { s.y = H + 5; s.x = Math.random() * W; }
@@ -491,7 +495,6 @@ function frame(now) {
     return p.life > 0 && p.y < H + 40;
   });
   x.globalAlpha = 1;
-  requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 
