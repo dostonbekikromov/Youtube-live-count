@@ -2,7 +2,7 @@
 # Xvfb + Chrome (kiosk) + ffmpeg x11grab -> YouTube RTMP
 # Fon musiqa: audio/playlist.json (yoki audio/ papkasidagi fayllar) dan olinadi va EFIRNI UZMASDAN almashadi.
 set -u
-W=${WIDTH:-1920}; H=${HEIGHT:-1080}; FPS=${FPS:-30}; VB=${VIDEO_KBPS:-4500}
+W=${WIDTH:-1280}; H=${HEIGHT:-720}; FPS=${FPS:-24}; VB=${VIDEO_KBPS:-2500}   # yengil sozlama: sekin serverda qotmasin
 export DISPLAY=:99
 
 # Skript joylashgan papkadan (/opt/livecount ham, /var/www/livecount ham ishlaydi)
@@ -69,7 +69,7 @@ sleep 15   # sahifa to'liq yuklansin
 ffmpeg -loglevel warning -thread_queue_size 512 \
   -f x11grab -framerate $FPS -video_size ${W}x${H} -i :99 \
   -thread_queue_size 1024 -f s16le -ar 44100 -ac 2 -i "$FIFO" \
-  -c:v libx264 -preset veryfast -tune zerolatency -pix_fmt yuv420p \
+  -c:v libx264 -preset ultrafast -tune zerolatency -pix_fmt yuv420p \
   -b:v ${VB}k -maxrate ${VB}k -bufsize $((VB*2))k -g $((FPS*2)) -r $FPS \
   -af "aresample=async=1:first_pts=0" -c:a aac -b:a 128k -ar 44100 \
   -f flv "${RTMP_URL}/${STREAM_KEY}"
