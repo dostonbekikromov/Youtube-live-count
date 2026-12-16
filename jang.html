@@ -118,6 +118,8 @@ aside .card{padding:9px 16px}
 .v #qrbox svg{width:104px;height:104px}
 .v aside{top:1225px;left:40px;right:40px;width:auto;display:grid;grid-template-columns:1fr 1fr;align-content:start}
 .v #ticker{bottom:40px;font-size:29px}
+/* Yengil rejim (standart): videokartasiz serverda doimiy animatsiya yo'q, faqat voqea bo'lganda harakat. ?full=1 — to'liq rejim (OBS, kuchli kompyuter) */
+.lite h1,.lite .live,.lite .bar::after,.lite .say i,.lite #duel.hot,.lite #qrbox{animation:none}
 </style>
 </head>
 <body>
@@ -152,7 +154,7 @@ aside .card{padding:9px 16px}
 (() => {
 'use strict';
 const P = new URLSearchParams(location.search);
-const DEMO = P.has('demo'), VERT = P.has('vertical');
+const DEMO = P.has('demo'), VERT = P.has('vertical'), LITE = !P.has('full');
 const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
 // Kompyuter (yotiq) ko'rinishda 2 ustunda 20 davlat, vertikalda 10. ?rows=10 bilan o'zgartirish mumkin.
 const ROWS = Math.max(3, Math.min(VERT ? 10 : 20, Number(P.get('rows')) || (VERT ? 10 : 20))), PER_COL = 10, TWO = ROWS > PER_COL, COL_W = 720;
@@ -166,6 +168,7 @@ const PER_UZS = 1000, POINTS = 10;    // har 1 000 so'm = +10 ball
 
 stage.style.width = W + 'px'; stage.style.height = H + 'px';
 if (VERT) stage.classList.add('v');
+if (LITE) stage.classList.add('lite');
 if (TWO) board.classList.add('two');
 function fit() { const k = Math.min(innerWidth / W, innerHeight / H); stage.style.transform = `translate(${(innerWidth - W * k) / 2}px,${(innerHeight - H * k) / 2}px) scale(${k})`; }
 addEventListener('resize', fit); fit();
@@ -204,7 +207,11 @@ function drawPole(c, px, top, bottom, r) {
 const flagCanvas = (cc, w, h) => `<canvas class="fl" data-cc="${cc}" width="${w}" height="${h}"></canvas>`;
 function paintFlags(t) {
   for (const cv of stage.querySelectorAll('canvas.fl')) {
+    // Yengil rejim: bayroq bir marta chiziladi (rasm yuklangach yana bir marta), faqat ovoz olgan qatorda hilpiraydi
+    const im = img(cv.dataset.cc), key = cv.dataset.cc + (im.complete && im.naturalWidth ? 1 : 0);
+    if (LITE && cv._k === key && !cv.closest('.hit')) continue;
     if (!cv.offsetParent) continue;
+    cv._k = key;
     const c = cv.getContext('2d'), w = cv.width, h = cv.height, pole = Math.max(3, w * .045), fw = w - pole * 2.5, fh = h * .74, top = h * .13;
     c.clearRect(0, 0, w, h);
     drawFlag(c, cv.dataset.cc, pole * 1.8, top, fw, fh, t + cv.dataset.cc.charCodeAt(1), h * .07);
@@ -263,6 +270,10 @@ function render() {
 }
 function springRows(dt) {
   for (const r of rows.values()) {
+    // Joyiga yetib, tinch turgan qatorga tegilmaydi (aks holda har kadrda butun ekran qayta chiziladi)
+    if (r.still && r.sy === r.ty && r.sx === r.tx && r.sb === r.tb && r.sn === r.n && r.si === r.i) continue;
+    r.still = r.o >= 1 && Math.abs(r.ty - r.y) + Math.abs(r.vy) < .05 && Math.abs(r.tx - r.x) + Math.abs(r.vx) < .05 && Math.abs(r.tb - r.b) + Math.abs(r.vb) < .0005 && Math.abs(r.n - r.num) < .05;
+    if (r.still) { r.y = r.ty; r.x = r.tx; r.b = r.tb; r.num = r.n; r.vy = r.vx = r.vb = 0; r.sy = r.ty; r.sx = r.tx; r.sb = r.tb; r.sn = r.n; r.si = r.i; }
     for (let k = 0; k < 3; k++) {            // barqaror bo'lishi uchun kichik qadamlar
       const d = dt / 3;
       r.vy += ((r.ty - r.y) * .045 - r.vy * .27) * d; r.y += r.vy * d;
@@ -446,7 +457,7 @@ function fireworks() { for (let i = 0; i < 5; i++) setTimeout(() => rocket(), i 
 function shot(cc, tx, ty) { img(cc); if (shots.length < 24) shots.push({ cc, t: 0, sx: rnd(W * .1, W * .9), sy: H + 60, tx, ty, h: rnd(120, 320) }); }
 
 let prevT = performance.now();
-let lastF = 0, lastFlag = 0;
+let lastF = 0, lastFlag = 0, starsDone = false, fxOn = true;
 function frame(now) {
   requestAnimationFrame(frame);
   if (now - lastF < 48) return;   // ~20 kadr/s: sekin serverda qotmaslik uchun
@@ -454,13 +465,15 @@ function frame(now) {
   const dt = Math.min(3, (now - prevT) / 16.67); prevT = now;
   const sec = now / 1000;
   springRows(dt);
-  if (now - lastFlag > 450) { lastFlag = now; paintFlags(sec); }   // bayroqlar ~11 kadr/s
-  bx.clearRect(0, 0, W, H);
-  for (const s of stars) {
+  if (now - lastFlag > 450) { lastFlag = now; paintFlags(sec); }   // bayroqlar ~2 kadr/s
+  if (!LITE || !starsDone) { starsDone = true; bx.clearRect(0, 0, W, H); for (const s of stars) {
     s.y -= s.v * dt; if (s.y < -5) { s.y = H + 5; s.x = Math.random() * W; }
     bx.globalAlpha = .25 + .35 * Math.abs(Math.sin(now / 900 + s.p));
     bx.fillStyle = '#9fb4ff'; bx.beginPath(); bx.arc(s.x, s.y, s.r, 0, 6.283); bx.fill();
-  }
+  } }
+  const busy = parts.length + shots.length + rockets.length > 0;
+  if (busy !== fxOn) { fxOn = busy; fx.style.display = busy ? '' : 'none'; }   // bo'sh qatlam ekranga qo'shilmaydi
+  if (!busy) return;
   x.clearRect(0, 0, W, H);
   rockets = rockets.filter(k => {
     k.t += .024 * dt;
