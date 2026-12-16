@@ -418,7 +418,7 @@ setInterval(() => {
 const bg = $('#bg'), fx = $('#fx');
 bg.width = fx.width = W; bg.height = fx.height = H;
 const bx = bg.getContext('2d'), x = fx.getContext('2d');
-const stars = Array.from({ length: 50 }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 2.4 + .6, v: Math.random() * .5 + .12, p: Math.random() * 6 }));
+const stars = Array.from({ length: 18 }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 2.4 + .6, v: Math.random() * .5 + .12, p: Math.random() * 6 }));
 let parts = [], shots = [], rockets = [];
 const COL = ['#ffd60a', '#3ddc84', '#5b8cff', '#ff5d6c', '#c77dff', '#fff'];
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -449,12 +449,12 @@ let prevT = performance.now();
 let lastF = 0, lastFlag = 0;
 function frame(now) {
   requestAnimationFrame(frame);
-  if (now - lastF < 30) return;   // ~30 kadr/s: serverda qotmaslik uchun
+  if (now - lastF < 48) return;   // ~20 kadr/s: sekin serverda qotmaslik uchun
   lastF = now;
   const dt = Math.min(3, (now - prevT) / 16.67); prevT = now;
   const sec = now / 1000;
   springRows(dt);
-  if (now - lastFlag > 90) { lastFlag = now; paintFlags(sec); }   // bayroqlar ~11 kadr/s
+  if (now - lastFlag > 450) { lastFlag = now; paintFlags(sec); }   // bayroqlar ~11 kadr/s
   bx.clearRect(0, 0, W, H);
   for (const s of stars) {
     s.y -= s.v * dt; if (s.y < -5) { s.y = H + 5; s.x = Math.random() * W; }
