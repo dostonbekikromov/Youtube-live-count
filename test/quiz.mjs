@@ -1,13 +1,14 @@
 import assert from 'node:assert';
-import { tick, record, QUIZ_OPEN, QUIZ_EVERY } from '../jang-quiz.js';
-const s = {}, t = Date.parse('2026-12-20T10:00:00Z');
-tick(s, t, ['jp', 'br'], () => 0); assert.equal(s.quiz.cc, 'jp');
-s.quiz.cc = 'fr'; record(s, 'uz', 'Ali', t - 0 + QUIZ_OPEN + 1);          // viktorina yopiq: oddiy ovoz
-assert.equal(s.score.uz, 1); assert.equal(s.home['~Ali'], 'uz');
-tick(s, t + QUIZ_EVERY, ['jp'], () => 0); assert.equal(s.quiz.id, 2);
-record(s, 'br', 'Ali', t + QUIZ_EVERY + 1); assert.equal(s.home['~Ali'], 'uz');   // noto'g'ri taxmin
-record(s, 'jp', 'Ali', t + QUIZ_EVERY + 2); assert.equal(s.score.uz, 11); assert.equal(s.quiz.winner.to, 'uz');
-record(s, 'jp', 'Vali', t + QUIZ_EVERY + 3); assert.equal(s.score.jp, 1);          // ikkinchi javob bonus olmaydi
-s.boostUntil = t + QUIZ_EVERY + 9999; record(s, 'de', 'Vali', t + QUIZ_EVERY + 4); assert.equal(s.score.de, 2);
-tick(s, t + 24 * 3600000); assert.equal(s.yesterday.cc, 'uz'); assert.deepEqual(s.today.score, {});
+import { tick, record } from '../jang-quiz.js';
+const J = globalThis.JANG, s = {}, t = Math.ceil(Date.parse('2026-12-20T10:00:00Z') / 300000) * 300000;
+const ans = J.quizAt(t).cc, other = ans === 'uz' ? 'kz' : 'uz';
+record(s, other, 'Ali', t + 200000);                       // viktorina yopiq: oddiy ovoz
+assert.equal(s.score[other], 1); assert.equal(s.home['~Ali'], other);
+const n = t + 300000, a2 = J.quizAt(n).cc, wrong = ['de', 'fr', 'it'].find(c => c !== a2 && c !== other);
+record(s, wrong, 'Ali', n + 1); assert.equal(s.home['~Ali'], other);    // noto'g'ri taxmin
+record(s, a2, 'Ali', n + 2); assert.equal(s.lastWin.to, other); assert.equal(s.score[other], a2 === other ? 12 : 11);
+const before = s.score[a2]; record(s, a2, 'Vali', n + 3); assert.equal(s.score[a2], (before || 0) + 1);   // ikkinchi javob bonus olmaydi
+s.boostUntil = n + 9999; const x = s.score.ng || 0; if (a2 !== 'ng') { record(s, 'ng', 'Vali', n + 4); assert.equal(s.score.ng, x + 2); }
+assert.equal(new Set(Array.from({ length: 300 }, (_, i) => J.quizAt(i * 300000).cc)).size > 30, true);
+tick(s, t + 24 * 3600000); assert.ok(s.yesterday.cc); assert.deepEqual(s.today.score, {});
 console.log('quiz: OK');

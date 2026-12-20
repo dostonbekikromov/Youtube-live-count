@@ -238,7 +238,7 @@ img.fl{object-fit:cover;border:3px solid #1b1420;border-radius:7px;background:#f
   <div id="status"></div>
 </div>
 <script src="qr.js"></script>
-<script src="jang-countries.js"></script>
+<script src="jang-countries.js?v=2"></script>
 <script>
 (() => {
 'use strict';
@@ -646,12 +646,16 @@ if (DEMO) {
 }
 
 // GitHub "live-events" tarmog'i: like -> salyut; Pages'da ovozlar ham shu yerdan (events.mjs -> votes)
-let lastVoteNo = null;
-async function pollEvents() {
+let lastVoteNo = null, lastUpdated = '';
+async function pollEvents(fresh) {
   try {
-    const r = await fetch('https://raw.githubusercontent.com/dostonbekikromov/Youtube-live-count/live-events/events.json?t=' + Date.now(), { cache: 'no-store' });
+    const r = fresh === true
+      ? await fetch('https://api.github.com/repos/dostonbekikromov/Youtube-live-count/contents/events.json?ref=live-events', { cache: 'no-store', headers: { Accept: 'application/vnd.github.raw+json' } })
+      : await fetch('https://raw.githubusercontent.com/dostonbekikromov/Youtube-live-count/live-events/events.json?t=' + Date.now(), { cache: 'no-store' });
     if (!r.ok) return;
     const e = await r.json();
+    if (e.updated && e.updated < lastUpdated) return;
+    lastUpdated = e.updated || lastUpdated;
     onExtra(e);
     if (!hasChat) {
       onLikes(e.likes);
@@ -670,7 +674,7 @@ async function pollEvents() {
     }
   } catch {}
 }
-if (!DEMO) { pollEvents(); setInterval(pollEvents, 5000); }
+if (!DEMO) { pollEvents(true); setInterval(() => pollEvents(), 5000); setInterval(() => pollEvents(true), 65000); }
 // Sahifa xotirasi bo'sh bo'lsa (OBS keshi tozalangan, yangi brauzer) ballar serverdan tiklanadi:
 // events.json dagi jami ovozlar + donatlar tarixi (x2 vaqtidagi ballar tiklanmaydi)
 async function restoreScores() {
@@ -796,20 +800,21 @@ function showLeader() {
 setInterval(showLeader, 1000);
 // ---- Bayroq viktorinasi (events.json -> quiz) ----
 const flagUrl = cc => { const im = img(cc); return im.complete && im.naturalWidth ? im.src : 'https://flagcdn.com/w320/' + cc + '.png'; };
-let quiz = null, quizSeen = 0;
+let win = null, winShown = 0, winAt = 0, quizSeen = 0;
 function showQuiz() {
-  const el = $('#quiz'), q = quiz, now = Date.now();
+  const el = $('#quiz'), now = Date.now(), q = J.quizAt(now), w = win && win.id === winShown && now - winAt < 20000 ? win : null;
   let html = '';
-  if (q && J.get(q.cc)) {
-    const w = q.winner;
-    if (w && now - w.at < 25000) html = '<b>✅ ' + esc(nameOf(q.cc)) + '!</b><img class="fl" data-cc="' + q.cc + '" alt="" src="' + flagUrl(q.cc) + '"><span>' + esc(w.name) + ' wins +10</span><span>for ' + esc(J.get(w.to) ? nameOf(w.to) : '') + '</span>';
-    else if (!w && now < q.until) html = '<b>🧠 WHICH COUNTRY?</b><img class="fl" data-cc="' + q.cc + '" alt="" src="' + flagUrl(q.cc) + '"><span>First right answer = +10</span>';
-    else if (!w && now < q.until + 15000) html = '<b>⏰ It was ' + esc(nameOf(q.cc)) + '</b><img class="fl" data-cc="' + q.cc + '" alt="" src="' + flagUrl(q.cc) + '"><span>Next quiz soon!</span>';
+  if (quizSeen !== q.id && now < q.until) { quizSeen = q.id; say('🧠 New flag quiz! Type the country name in chat'); }
+  if (J.get(q.cc)) {
+    if (w) html = '<b>✅ ' + esc(nameOf(w.cc)) + '!</b><img class="fl" data-cc="' + w.cc + '" alt="" src="' + flagUrl(w.cc) + '"><span>' + esc(w.name) + ' wins +10</span><span>for ' + esc(J.get(w.to) ? nameOf(w.to) : '') + '</span>';
+    else if (win?.id !== q.id && now < q.until) html = '<b>🧠 WHICH COUNTRY?</b><img class="fl" data-cc="' + q.cc + '" alt="" src="' + flagUrl(q.cc) + '"><span>First right answer = +10</span>';
+    else if (win?.id !== q.id && now >= q.until && now < q.until + 15000) html = '<b>⏰ It was ' + esc(nameOf(q.cc)) + '</b><img class="fl" data-cc="' + q.cc + '" alt="" src="' + flagUrl(q.cc) + '"><span>Next quiz soon!</span>';
   }
   el.hidden = !html;
   if (el.dataset.k !== html) { el.dataset.k = html; el.innerHTML = html; }
 }
 setInterval(showQuiz, 1000);
+LINES.push('🧠 Flag quiz every 5 minutes: first right answer = +10!');
 
 // ---- Kun chempioni: bugungi (UTC) chat ovozlari + bugungi donatlar ----
 let today = null, dayDon = {};
@@ -825,11 +830,8 @@ function showDay() {
 }
 setInterval(showDay, 2000);
 function onExtra(e) {
-  if (e.quiz) {
-    if (!quizSeen) LINES.push('🧠 Flag quiz every 5 minutes: first right answer = +10!');
-    if (quizSeen !== e.quiz.id && Date.now() < e.quiz.until) say('🧠 New flag quiz! Type the country name in chat');
-    quizSeen = e.quiz.id; quiz = e.quiz; showQuiz();
-  }
+  const w = e.lastWin;
+  if (w && J.get(w.cc) && w.id !== winShown && J.quizAt(Date.now()).id - w.id <= 1) { win = w; winShown = w.id; winAt = Date.now(); showQuiz(); }
   if (e.today) today = e.today;
 }
 

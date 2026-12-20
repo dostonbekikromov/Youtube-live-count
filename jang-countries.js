@@ -102,3 +102,12 @@ au|Australia|australia,avstraliya,австралия`;
 
   g.JANG = { list, byCode, get, detect };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
+
+// Bayroq viktorinasi: savol soatga qarab tanlanadi (har 5 daqiqa, 150 s ochiq), sahifa ma'lumot kutmaydi
+(function (g) {
+  const POOL = 'jp br in us gb fr de it es ca mx ar tr kr cn ru ua pl nl se ch gr eg sa za ng ke ma id vn th ph pk bd au nz pt no co pe cl uz kz'.split(' ');
+  g.JANG.quizAt = now => {
+    const id = Math.floor(now / 300000);
+    return { id, cc: POOL[(Math.imul(id, 2654435761) >>> 8) % POOL.length], until: id * 300000 + 150000 };
+  };
+})(globalThis);
