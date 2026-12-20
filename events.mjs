@@ -10,6 +10,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import './jang-countries.js';
 import { scrapeChat } from './chat-scrape.mjs';
+import { tick, record } from './jang-quiz.js';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const env = k => process.env[k] || (() => { try { return fs.readFileSync(path.join(root, '.env'), 'utf8').match(new RegExp('^\\s*' + k + '\\s*=\\s*(\\S+)', 'm'))?.[1]; } catch {} })();
@@ -40,16 +41,8 @@ function onScraped(m) {
   }
 }
 let state = { updated: null, likes: null, viewers: null, startedAt: null, chat: [], votes: [], voteNo: 0 };
-// Jami ballar (davlat -> ovoz soni) va eng faollar shu yerda saqlanadi: sahifa xotirasi tozalansa ham tiklanadi
-function recordVote(cc, who) {
-  const name = String(who || '').slice(0, 24);
-  state.voteNo = (state.voteNo || 0) + 1;
-  const w = Date.now() < (state.boostUntil || 0) ? 2 : 1;   // like bonusi paytida har ovoz 2 ball
-  state.votes = [...(Array.isArray(state.votes) ? state.votes : []), { n: state.voteNo, cc, name, w }].slice(-300);
-  state.score = state.score || {}; state.score[cc] = (state.score[cc] || 0) + w;
-  if (name) { state.fans = state.fans || {}; const f = state.fans['~' + name]; state.fans['~' + name] = { n: (f?.n || 0) + w, cc }; }
-  if (Object.keys(state.fans || {}).length > 600) state.fans = Object.fromEntries(Object.entries(state.fans).sort((x, y) => y[1].n - x[1].n).slice(0, 300));
-}
+// Ballar, bayroq viktorinasi va kun chempioni hisobi jang-quiz.js da
+const recordVote = (cc, who) => record(state, cc, who);
 let lastChat = 0, sha = null, pageToken = null, firstChat = true, lastPub = 0, lastKey = '';
 const seen = new Set();
 const lastVote = new Map();   // Davlatlar jangi: bitta odam 3 soniyada 1 ovoz
@@ -105,7 +98,8 @@ async function step() {
     firstChat = false;
     state.chat = state.chat.slice(-30);
   }
-  const key = state.likes + '|' + state.startedAt + '|' + state.voteNo + '|' + state.chat.map(c => c.id).join();
+  tick(state);
+  const key = state.quiz.id + '|' + (state.quiz.winner?.name || '') + '|' + state.likes + '|' + state.startedAt + '|' + state.voteNo + '|' + state.chat.map(c => c.id).join();
   if (key !== lastKey || Date.now() - lastPub > 120000) { publish(); lastKey = key; console.log(new Date().toISOString(), 'yozildi: like', state.likes, 'yangi chat', fresh, 'tomoshabin', state.viewers); }
 }
 
