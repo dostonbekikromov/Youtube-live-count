@@ -208,6 +208,30 @@ img.fl{object-fit:cover;border:3px solid #1b1420;border-radius:7px;background:#f
 #party h2{font-size:58px;font-weight:900;line-height:1.1;color:#1b1420}
 #party p{font-size:34px;font-weight:900;color:#e3242b}
 @keyframes party{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-22px) rotate(4deg)}}
+/* ---- yangi joylashuv: 1-7 katta, 8-20 ixcham ---- */
+#stage:not(.v) .two .row{width:600px;height:54px;border-width:4px;border-radius:16px;gap:10px;padding:0 10px}
+#stage:not(.v) .two .row .pos{width:40px;font-size:26px}
+#stage:not(.v) .two .row .fl{width:58px;height:40px}
+#stage:not(.v) .two .row .nm{width:230px;font-size:29px}
+#stage:not(.v) .two .row .sc{font-size:34px;min-width:80px}
+#stage:not(.v) .two .row .code{font-size:22px;min-width:50px}
+#stage:not(.v) .two .row.big{width:790px;height:100px;border-width:5px;border-radius:26px;gap:16px;padding:0 18px}
+#stage:not(.v) .two .row.big .pos{width:58px;font-size:44px}
+#stage:not(.v) .two .row.big .fl{width:108px;height:76px}
+#stage:not(.v) .two .row.big .nm{width:290px;font-size:42px}
+#stage:not(.v) .two .row.big .sc{font-size:56px;min-width:110px}
+#stage:not(.v) .two .row.big .code{font-size:32px;min-width:70px}
+#stage:not(.v) .two .row.big .nm{flex:1;width:auto;margin-bottom:14px}
+#stage:not(.v) .two .row.big .code{margin-bottom:14px}
+#stage:not(.v) .two .row.big .track{position:absolute;left:216px;right:150px;bottom:8px;height:16px;border:3px solid #1b1420}
+#stage:not(.v) .two .row:not(.big) .track{display:none}
+#stage:not(.v) .two .row:not(.big) .nm{flex:1;width:auto}
+#stage:not(.v) .two .row.p1{background:linear-gradient(90deg,#ffd23f,#fff3b0)}
+#stage:not(.v) .two .row.p2{background:linear-gradient(90deg,#d5dbe6,#fff)}
+#stage:not(.v) .two .row.p3{background:linear-gradient(90deg,#f0b27a,#fff)}
+#stage:not(.v) .two .row.zero{background:#fff6d6}
+#stage:not(.v) .two .row.zero .sc,#stage:not(.v) .two .row.zero .pos{color:#9a8b6a}
+#stage:not(.v) .two .row.hit{background:#c9f7dc}
 </style>
 </head>
 <body>
@@ -323,6 +347,9 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catc
 const rows = new Map();
 let leader = null;
 const ROW_H = () => VERT ? 84 : 76;
+const BIG = 7;
+const place = i => !TWO ? { x: Math.floor(i / PER_COL) * COL_W, y: (i % PER_COL) * ROW_H() }
+  : i < BIG ? { x: 0, y: i * 109 } : { x: 805, y: (i - BIG) * 58.4 };
 const hue = cc => (cc.charCodeAt(0) * 37 + cc.charCodeAt(1) * 71) % 360;
 // Ovoz bo'lmasa ham jadval to'la turadi: shu davlatlar 0 ball bilan kutadi, ovoz olgani ularni siqib chiqaradi
 const SEED = 'uz kz kg tj tm ru tr az in pk bd id sa eg us br de fr gb kr'.split(' ');
@@ -339,12 +366,14 @@ function render() {
       el.innerHTML = `<div class="pos"></div>${flagCanvas(cc, 96, 68)}<div class="nm">${esc(nameOf(cc))}</div>${JANG.detect(cc) === cc ? `<div class="code">${cc}</div>` : ''}<div class="track"><div class="bar"></div></div><div class="sc"></div>`;
       el.style.setProperty('--h', hue(cc));
       board.appendChild(el);
-      r = { el, x: Math.floor(i / PER_COL) * COL_W, vx: 0, tx: 0, y: PER_COL * ROW_H(), vy: 0, ty: 0, b: 0, vb: 0, tb: 0, num: 0, n: 0, o: 0 };
+      r = { el, x: place(i).x, vx: 0, tx: 0, y: PER_COL * ROW_H(), vy: 0, ty: 0, b: 0, vb: 0, tb: 0, num: 0, n: 0, o: 0 };
       rows.set(cc, r);
     }
-    r.tx = Math.floor(i / PER_COL) * COL_W; r.ty = (i % PER_COL) * ROW_H(); r.tb = n ? Math.max(.04, n / max) : 0; r.n = n; r.i = i;
+    r.tx = place(i).x; r.ty = place(i).y; r.tb = n ? Math.max(.04, n / max) : 0; r.n = n; r.i = i;
     r.el.classList.toggle('first', i === 0 && n > 0);
-    r.el.querySelector('.pos').textContent = i === 0 && n > 0 ? '👑' : i + 1;
+    r.el.classList.toggle('big', TWO && i < BIG); r.el.classList.toggle('zero', !n);
+    for (const k of [1, 2, 3]) r.el.classList.toggle('p' + k, TWO && i === k - 1 && n > 0);
+    r.el.querySelector('.pos').textContent = n > 0 && i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1;
   });
   for (const [cc, r] of rows) if (!keep.has(cc)) { r.el.remove(); rows.delete(cc); }
   $('#total').textContent = top.reduce((a, [, n]) => a + n, 0);
