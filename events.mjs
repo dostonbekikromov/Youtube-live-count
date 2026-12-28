@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 import './jang-countries.js';
 import { scrapeChat } from './chat-scrape.mjs';
 import { tick, record } from './jang-quiz.js';
+import { cleanText } from './chat-filter.js';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const env = k => process.env[k] || (() => { try { return fs.readFileSync(path.join(root, '.env'), 'utf8').match(new RegExp('^\\s*' + k + '\\s*=\\s*(\\S+)', 'm'))?.[1]; } catch {} })();
@@ -32,7 +33,8 @@ const SCRAPE = env('CHAT_SOURCE') === 'scrape';
 let scrapeAlive = false;
 function onScraped(m) {
   if (m.owner) return;
-  state.chat.push({ id: m.id, name: String(m.name || '').slice(0, 30), sub: false });
+  state.chat.push({ id: m.id, name: String(m.name || '').slice(0, 30), sub: false, text: cleanText(m.text) });
+  authors.set(m.id, m.channelId); if (authors.size > 500) authors.delete(authors.keys().next().value);
   state.chat = state.chat.slice(-30);
   const cc = globalThis.JANG.detect(m.text), at = m.at || Date.now();
   if (cc && at - (lastVote.get(m.channelId) || 0) >= 3000) {
@@ -41,6 +43,11 @@ function onScraped(m) {
   }
 }
 let state = { updated: null, likes: null, viewers: null, startedAt: null, chat: [], votes: [], voteNo: 0 };
+const authors = new Map();
+// moderator o'chirgan xabar (yoki bloklangan odam) efirdan ham olinadi
+function onDeleted({ id, author }) {
+  state.chat = state.chat.filter(c => c.id !== id && (!author || authors.get(c.id) !== author));
+}
 // Ballar, bayroq viktorinasi va kun chempioni hisobi jang-quiz.js da
 const recordVote = (cc, who) => record(state, cc, who);
 let lastChat = 0, sha = null, pageToken = null, firstChat = true, lastPub = 0, lastKey = '';
@@ -90,7 +97,7 @@ async function step() {
       if (seen.has(m.id)) continue; seen.add(m.id);
       const a = m.authorDetails || {};
       if (firstChat || m.snippet?.type !== 'textMessageEvent' || a.isChatOwner) continue;   // eski xabarlar va egasi o'tkazib yuboriladi
-      state.chat.push({ id: m.id, name: String(a.displayName || '').slice(0, 30), sub: !!a.isChatSponsor });
+      state.chat.push({ id: m.id, name: String(a.displayName || '').slice(0, 30), sub: !!a.isChatSponsor, text: cleanText(m.snippet.displayMessage) });
       fresh++;
       const cc = globalThis.JANG.detect(m.snippet.displayMessage), at = Date.parse(m.snippet.publishedAt) || Date.now();
       if (cc && at - (lastVote.get(a.channelId) || 0) >= 3000) { lastVote.set(a.channelId, at); lastVoteAt = Date.now(); recordVote(cc, a.displayName); }
@@ -104,7 +111,7 @@ async function step() {
 }
 
 await ensureBranch();
-if (SCRAPE) scrapeChat(VID, onScraped, t => { console.log(new Date().toISOString(), 'scrape:', t); scrapeAlive = t === 'connected' ? true : /^error/.test(t) ? false : scrapeAlive; });
+if (SCRAPE) scrapeChat(VID, onScraped, t => { console.log(new Date().toISOString(), 'scrape:', t); scrapeAlive = t === 'connected' ? true : /^error/.test(t) ? false : scrapeAlive; }, undefined, onDeleted);
 console.log('events kuzatuvchi boshlandi, video', VID, 'har', POLL / 1000, 's');
 while (true) {
   try { await step(); } catch (e) { console.warn(new Date().toISOString(), 'xato:', String(e.message).split('\n')[0]); }

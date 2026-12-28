@@ -23,7 +23,7 @@ async function init(vid) {
 }
 
 // onMsg({ id, name, channelId, owner, text, at }) is called for NEW messages only (history at connect time is skipped).
-export async function scrapeChat(vid, onMsg, log = () => {}, stop = { stop: false }) {
+export async function scrapeChat(vid, onMsg, log = () => {}, stop = { stop: false }, onDelete = () => {}) {
   const seen = new Set();
   let first = true;
   while (!stop.stop) {
@@ -39,6 +39,9 @@ export async function scrapeChat(vid, onMsg, log = () => {}, stop = { stop: fals
         const lc = (await r.json()).continuationContents?.liveChatContinuation;
         if (!lc) throw new Error('chat ended or token expired');
         for (const a of lc.actions || []) {
+          const del = a.markChatItemAsDeletedAction?.targetItemId || a.removeChatItemAction?.targetItemId;
+          const ban = a.markChatItemsByAuthorAsDeletedAction?.externalChannelId || a.removeChatItemByAuthorAction?.externalChannelId;
+          if (del || ban) onDelete({ id: del, author: ban });
           const m = a.addChatItemAction?.item?.liveChatTextMessageRenderer;
           if (!m || seen.has(m.id)) continue;
           seen.add(m.id);
