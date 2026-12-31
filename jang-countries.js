@@ -85,6 +85,9 @@ au|Australia|australia,avstraliya,австралия`;
     'pa pm qo re sh si so sr st ta to tv um un va ye').split(' '));
   for (const a of AZ) for (const b of AZ) { const c = a + b; if (!SKIP.has(c) && get(c) && !byAlias.has(c)) byAlias.set(c, c); }
 
+  // "am" oddiy so'z, shuning uchun Armaniston kodi "arm". Faqat xabarning o'zi shu bo'lsa sanaladi ("my arm" emas).
+  const OWN = { am: 'arm' };
+
   function detect(text) {
     const s = String(text || '');
     const flag = s.match(/[\u{1F1E6}-\u{1F1FF}]{2}/u);
@@ -94,6 +97,7 @@ au|Australia|australia,avstraliya,австралия`;
     }
     const t = norm(s);
     if (!t) return null;
+    for (const [cc, k] of Object.entries(OWN)) if (t.split(' ').every(x => x === k)) return cc;
     if (byAlias.has(t)) return byAlias.get(t);
     const w = t.split(' ');
     if (w.every(x => byAlias.has(x))) return byAlias.get(w[0]);   // "kz kz", "kz, uz": birinchisi sanaladi
@@ -106,7 +110,7 @@ au|Australia|australia,avstraliya,австралия`;
     return null;
   }
 
-  g.JANG = { list, byCode, get, detect };
+  g.JANG = { list, byCode, get, detect, code: cc => OWN[cc] || (detect(cc) === cc ? cc : '') };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
 // Bayroq viktorinasi: savol soatga qarab tanlanadi (har 5 daqiqa, 150 s ochiq), sahifa ma'lumot kutmaydi

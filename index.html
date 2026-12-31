@@ -277,7 +277,7 @@ img.fl{object-fit:cover;border:3px solid #1b1420;border-radius:7px;background:#f
   <div id="status"></div>
 </div>
 <script src="qr.js"></script>
-<script src="jang-countries.js?v=3"></script>
+<script src="jang-countries.js?v=4"></script>
 <script>
 (() => {
 'use strict';
@@ -378,7 +378,7 @@ function render() {
     let r = rows.get(cc);
     if (!r) {
       const el = document.createElement('div'); el.className = 'row';
-      el.innerHTML = `<div class="pos"></div>${flagCanvas(cc, 96, 68)}<div class="nm">${esc(nameOf(cc))}</div>${JANG.detect(cc) === cc ? `<div class="code">${cc}</div>` : ''}<div class="track"><div class="bar"></div></div><div class="sc"></div>`;
+      el.innerHTML = `<div class="pos"></div>${flagCanvas(cc, 96, 68)}<div class="nm">${esc(nameOf(cc))}</div>${JANG.code(cc) ? `<div class="code">${JANG.code(cc)}</div>` : ''}<div class="track"><div class="bar"></div></div><div class="sc"></div>`;
       el.style.setProperty('--h', hue(cc));
       board.appendChild(el);
       r = { el, x: place(i).x, vx: 0, tx: 0, y: PER_COL * ROW_H(), vy: 0, ty: 0, b: 0, vb: 0, tb: 0, num: 0, n: 0, o: 0 };
