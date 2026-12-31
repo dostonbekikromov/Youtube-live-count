@@ -79,6 +79,12 @@ au|Australia|australia,avstraliya,австралия`;
     for (const d of locales) { const k = norm(d.of(code.toUpperCase()) || ''); if (k.length > 2 && !byAlias.has(k)) byAlias.set(k, code); }
   }
 
+  // Qolgan davlatlarning 2 harfli kodi ham ovoz. Chatdagi oddiy so'z yoki qisqartmaga o'xshaganlari (no, my, it, gg, gm...) va
+  // davlat bo'lmaganlari (eu, un...) qo'shilmaydi: ular nomi yoki bayrog'i bilan taniladi.
+  const SKIP = new Set(('ac ad ai am an as at bb be bf by cc cp dg do ea eh er eu gf gg gl gm gn hm ic im io is it je ki la li ma me mm mo mr ms my na ne no ' +
+    'pa pm qo re sh si so sr st ta to tv um un va ye').split(' '));
+  for (const a of AZ) for (const b of AZ) { const c = a + b; if (!SKIP.has(c) && get(c) && !byAlias.has(c)) byAlias.set(c, c); }
+
   function detect(text) {
     const s = String(text || '');
     const flag = s.match(/[\u{1F1E6}-\u{1F1FF}]{2}/u);
