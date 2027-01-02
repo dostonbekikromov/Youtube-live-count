@@ -96,7 +96,7 @@ async function step() {
     for (const m of j.items || []) {
       if (seen.has(m.id)) continue; seen.add(m.id);
       const a = m.authorDetails || {};
-      if (firstChat || m.snippet?.type !== 'textMessageEvent' || a.isChatOwner) continue;   // eski xabarlar va egasi o'tkazib yuboriladi
+      if ((firstChat && !(Date.parse(m.snippet?.publishedAt) > since)) || m.snippet?.type !== 'textMessageEvent' || a.isChatOwner) continue;   // avval ko'rilgan davrdagi xabarlar va egasi o'tkazib yuboriladi
       state.chat.push({ id: m.id, name: String(a.displayName || '').slice(0, 30), sub: !!a.isChatSponsor, text: cleanText(m.snippet.displayMessage) });
       fresh++;
       const cc = globalThis.JANG.detect(m.snippet.displayMessage), at = Date.parse(m.snippet.publishedAt) || Date.now();
@@ -111,6 +111,8 @@ async function step() {
 }
 
 await ensureBranch();
+// kuzatuvchi o'chiq paytda yozilgan xabarlar ham sanaladi: oxirgi yozilgan vaqtdan keyingilari
+const since = Date.parse(state.updated) || Infinity;
 if (SCRAPE) scrapeChat(VID, onScraped, t => { console.log(new Date().toISOString(), 'scrape:', t); scrapeAlive = t === 'connected' ? true : /^error/.test(t) ? false : scrapeAlive; }, undefined, onDeleted);
 console.log('events kuzatuvchi boshlandi, video', VID, 'har', POLL / 1000, 's');
 while (true) {

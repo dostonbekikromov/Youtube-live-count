@@ -2,7 +2,7 @@
 (function (g) {
   // kod | ko'rinadigan nom | qabul qilinadigan yozuvlar (vergul bilan)
   const RAW = `
-uz|Uzbekistan|uzbekistan,uzbekiston,ozbekiston,o'zbekiston,uzb,uz,ozbek,o'zbek,uzbek,узбекистан,ўзбекистон,узб
+uz|Uzbekistan|uzbekistan,uzbekiston,uzbekuston,ozbekiston,o'zbekiston,uzb,uz,ozbek,o'zbek,uzbek,узбекистан,ўзбекистон,узб
 kz|Kazakhstan|kazakhstan,kazakstan,qazaqstan,qozogiston,qozog'iston,kazakh,qozoq,kz,казахстан,қазақстан,қозоғистон
 kg|Kyrgyzstan|kyrgyzstan,kirgizstan,qirgiziston,qirg'iziston,kyrgyz,kg,киргизия,кыргызстан,қирғизистон
 tj|Tajikistan|tajikistan,tojikiston,tojik,tj,таджикистан,тоҷикистон,тожикистон
